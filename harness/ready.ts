@@ -6,8 +6,10 @@ import type { AddressInfo } from 'node:net'
 import { createRequire } from 'node:module'
 import { extname, join, normalize } from 'node:path'
 import type { Browser, Page } from 'playwright-core'
-import { VULKAN_ARGS } from '../scripts/gpu/smoke/checks.ts'
 import { type ProfileName, profiles } from './profiles.ts'
+
+/** Chromium flags that draw with Vulkan on a GPU machine. */
+const VULKAN_ARGS = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--no-sandbox']
 
 const types: Record<string, string> = {
   '.html': 'text/html',
