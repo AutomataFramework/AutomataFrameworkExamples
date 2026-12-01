@@ -13,6 +13,9 @@ Closed milestones and standing permissions. Carried forward from
   (first-time setup is lane 2).
 - RunPod CI for this repo within the cap below (the owner, the approved roadmap, 2026-11-27). Fork code never
   runs on a pod, even after queueing.
+- Stage 0 spike (the owner, decision card 2026-12-01 16:49 UTC): deploy one test room server to the owner's Fly.io
+  account, smallest machine, stopped when idle; stop and report if it passes $5 a month. Add one test game to the
+  owner's Ruken maker account, for test play only and never sent live, with the room host as its one website.
 
 ## Budgets
 
