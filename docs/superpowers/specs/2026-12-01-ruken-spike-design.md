@@ -86,7 +86,7 @@ Each is checked by a program unless it says "owner's walk". Automated browser ch
 7. **The room server on Fly.io** is one app on the owner's account, on the smallest machine, set to stop when nobody
    is connected and to start on the first connection. A check run after deploy reads the app's machines and passes
    only when each is the smallest size and auto-stop is on; a second read after the idle time shows it stopped.
-8. **On Ruken (owner's walk, with a session driving the owner's Mac where it can):** the game loads in Ruken's test
+8. **On Ruken (the owner's walk, by hand, from written steps; a session on the Mac does only the account steps):** the game loads in Ruken's test
    play; the number survives a page reload; a real gamepad moves the square and adds one (and the findings say which
    button, if any, Ruken keeps for its own menu); a second device (phone) joins the same room and both show
    "2 players here". Safari on the iPhone and Chrome or Dia on the Mac.
@@ -128,7 +128,9 @@ Written by the plan session, 2026-12-01, from Examples `main` 7d965c9, Framework
 (all three read through Graphify), and from the pinned packages in `node_modules` (`0.0.1-preview.16.sha-dfb9cf4`).
 The implementer follows it with superpowers:executing-plans and ticks the boxes here as the tracking document.
 
-**Progress: 0% (0 of 10 tasks).**
+**Progress: 0% (0 of 10 tasks).** Plan audit 1 (`docs/superpowers/audits/2026-12-01-ruken-spike-1-plan-audit.md`)
+failed 2032030 on three findings; this text carries their fixes (I1 in Task 5, I2 in permission 6 and Task 9, I3 in
+Task 10) and its nits.
 
 **Goal.** One test game, built into a folder Ruken can copy, that loads, keeps a save, takes a gamepad and joins an
 online room, proven first against a local stand-in for Ruken and then on Ruken itself.
@@ -162,23 +164,26 @@ deploy and the walk, plus the owner's own time on the walk.
 The spec lists two permissions. The plan needs these as well; the coordinator asks each by name before the task that
 uses it starts.
 
-3. **CI workflow files in Examples change** (lane 3): one new job in `ci.yml` and a new `deploy.yml`. Task 1. The
-   standing merge permission in `history.md` names lane 3 merges once the audit, the review and CI pass; the
-   coordinator confirms it reads that way for workflow files, or asks.
+3. **CI workflow files in Examples change** (lane 3): one new job in `ci.yml` and a new `deploy.yml`. Task 1.
+   Covered by the standing merge permission in `history.md` (plan audit 1); no card.
 4. **A Fly deploy token as the Actions secret `FLY_API_TOKEN`**, scoped to the one app. This is the second way
    permission 1 offers, and the plan picks it: `release` wants a deploy workflow with a one-command rollback, and on a
-   public repo no session builds or runs repo code on the owner's Mac. The Mac only creates the app and the token.
+   public repo no session builds or runs repo code on the owner's Mac. The Mac only creates the app and the token,
+   with the three commands in Task 9, which the card names. Asked by name: a credential.
 5. **Ruken's GitHub app may read `AutomataFrameworkExamples`**, if it does not already (`checkReachable` in
-   RukenApp refuses a repo its installation does not hold). Task 10.
+   RukenApp refuses a repo its installation does not hold, public or not). This one repository, contents read.
+   Asked by name. Task 10.
+6. **The uptime check waits.** `release` asks for one once a service is deployed, and names this server. The plan
+   asks the owner to put it off to a queue item that must land before any example a player uses relies on the room
+   server: it needs a Cloudflare cron and a GitHub token in a Worker (a new credential), no player depends on this
+   server yet, and a timed call would keep waking a machine criterion 7 wants stopped when idle. Task 9 does not
+   deploy until the owner has said yes to this, or the check is built. Asked by name: it sets a rule aside.
 
 ### Not in this plan, reported
 
-- **The uptime check** `release` asks for once a service is deployed. It needs a Cloudflare cron and a GitHub token
-  in a Worker, no player depends on this server yet, and a timed call would keep waking a machine the spec wants
-  stopped when idle. It is a queue item for the coordinator, to land before any example a player uses relies on the
-  room server. The plan audit rules on this deviation.
-- **Typecheck.** `CLAUDE.md` names `bun check`, but this repo has no such script and no `tsconfig.json`. The plan adds
-  none; commits say `Checked:` without it.
+- **The uptime check**, if the owner says yes to permission 6. It is not the plan's call.
+- **Typecheck.** `CLAUDE.md` names `bun check`, but this repo has no such script and no `tsconfig.json` (queued by
+  pull request #25). The plan adds none; commits say `Checked:` without it.
 - **Spanish.** The game is English only, as the four small examples are. A game default the spike does not cover.
 - **The feature map** (`docs/superpowers/features.md`) does not exist yet, so no journey is added to it.
 - **The queue** lists this item as lane 2; the spec and this plan treat it as lane 3.
@@ -217,7 +222,7 @@ spikes/ruken-test-game/             the game's source
   index.html                        one screen: top line, canvas, number, button, "Try again"
   style.css                         a three-row grid, so nothing overlaps at any size
   main.ts                           wiring only: the one file that touches window and document
-  vite.config.ts                    base './', outDir ../../ruken/test-game, emptyOutDir, no sourcemap
+  vite.config.ts                    base './', outDir ../../ruken/test-game, assetsDir 'files', emptyOutDir, no sourcemap
   public/automata.json              id "ruken-test-game", size [320, 180], languages ["en"], content: controls
   public/controls.json              move (stick: arrows, stick:left, dpad), add (button: Space, Enter, button:0)
   src/config.ts                     where the room server is
@@ -236,12 +241,13 @@ scripts/check-ruken-built.ts        rebuilds and compares with the committed fol
 scripts/check-fly-room.ts           the Fly app's machines: one, smallest, auto-stop, stopped when idle
 tests/                              mirrors each of the above (bun)
 .github/workflows/ci.yml, deploy.yml
-docs/ruken-spike.md                 the findings
+docs/ruken-spike.md                 the findings; docs/ruken-spike-walk.md, the owner's steps
 ```
 
 Changed files that exist today: `harness/pieces.ts` (a second piece), root `package.json` (scripts, one dependency,
 lint ignore for `ruken/test-game/**`), `harness/ready.ts` (`types` gains `export`), `pnpm-workspace.yaml` (`servers/*`), `pnpm-lock.yaml`, `knip.json` (entries
-for `spikes/` and `servers/`, ignore the built folder), `.claude/skills/verify/SKILL.md`, `.github/workflows/ci.yml`.
+for `spikes/` and `servers/`, ignore the built folder), `.claude/skills/verify/SKILL.md` and
+`.claude/skills/this-repo/SKILL.md` (its layout names `spikes/`, `ruken/` and `servers/`), `.github/workflows/ci.yml`.
 
 ### Reaches (Graphify, Examples 7d965c9)
 
@@ -262,20 +268,21 @@ One implementer runs them in order; a unit waits on another where it reads its o
 
 | Unit | Waits on | Owns | Output | Its check |
 |---|---|---|---|---|
-| A. Workflows | spec merged, permission 3 | `.github/workflows/` | pull request A | CI on A is green with `ruken` skipped; B's run is its proof |
+| A. Workflows | spec merged (A takes #22's place among the 3 open) | `.github/workflows/` | pull request A | CI on A is green with `ruken` skipped; B's run is its proof |
 | B. Stand-in | nothing | `harness/ruken/` | `startStandIn` | `tests/harness/ruken/stand-in.test.ts` |
 | C. Room server | nothing | `servers/test-room/` | `startRoomServer` | `tests/servers/test-room/*.test.ts` |
 | D. Game | C (protocol) | `spikes/ruken-test-game/` | the source | `tests/spikes/ruken-test-game/**` |
 | E. Built folder | D | `ruken/test-game/`, two scripts | the folder | `pnpm check:ruken` |
 | F. Journeys | B, C, E | `harness/cases/ruken/` | piece 2 | `pnpm test:ruken` |
 | G. Fly check | nothing | `scripts/check-fly-room.ts` | the check | its bun test, then the deploy run |
-| H. Deploy | pull request B merged, permissions 1 and 4 | the Fly app | the host | criterion 7 in the deploy run |
-| I. Walk and findings | H, permissions 2 and 5 | `docs/ruken-spike.md` | pull request C | criteria 8 and 9 |
+| H. Deploy | pull request B merged, permissions 1, 4 and 6 | the Fly app | the host | criterion 7 in the deploy run |
+| I. Walk and findings | H, permissions 2 and 5, the owner's own walk | `docs/ruken-spike.md` | pull request C | criteria 8 and 9 |
 
 Three pull requests, because `build` lands a CI workflow change before the code that needs it and the findings
 cannot be written before the walk: **A** workflows only (lane 3), **B** the implementation (lane 3, the one review),
 **C** the findings (a doc, lane 1). B is built while A waits, and opens once A is merged, so its first run has the
-`ruken` job.
+`ruken` job. A's own run skips that job, so B's run is the first to use its container and steps: a fix to them is
+another workflow-only pull request before B, never a change inside B.
 
 ### Review focus
 
@@ -295,7 +302,7 @@ What the spec implies but its criteria do not test. Each has its test in the tas
 
 ---
 
-### Task 1: The workflows (pull request A, lane 3, waits on permission 3)
+### Task 1: The workflows (pull request A, lane 3)
 
 **Files:** modify `.github/workflows/ci.yml`; create `.github/workflows/deploy.yml`. Nothing else.
 
@@ -317,7 +324,7 @@ What the spec implies but its criteria do not test. Each has its test in the tas
   https://<host>/health`; then `node scripts/check-fly-room.ts automata-examples-rooms --wait-stopped 900`.
   `FLY_API_TOKEN` comes from the secret and is never printed.
 - [ ] Open A as a draft with `## Lane` 3, `## Acceptance criteria`, `## Reaches`. Check: its own CI run is green and
-  prints `ruken` as not applying. One review, then a merge commit under permission 3.
+  prints `ruken` as not applying. One review, then a merge commit under the standing merge permission.
 
 ### Task 2: Ruken's stand-in
 
@@ -346,15 +353,16 @@ export function startStandIn(options: {
 `content-security-policy: frame-ancestors <site>; connect-src 'self' blob: data:<connect>`,
 `cross-origin-resource-policy: same-origin`, `x-content-type-options: nosniff`, `referrer-policy: no-referrer`,
 `x-robots-tag: noindex`, `cache-control: private, max-age=<secondsLeft>`. The games host answers `GET` and `HEAD`
-only; 403 for a request whose `service-worker` header is `script`, for an unknown pass and for an unknown game; 308
-from `/g-<game>/<pass>` to the same with a slash; `index.html` for a folder; file types from `harness/ready.ts`
+only (405 otherwise), with Ruken's codes: 403 for a request whose `service-worker` header is `script`, for an unknown
+pass and for a pass used on another game; 404 for a path that is not `/g-<id>/...` and for a missing file; 400 for a
+name `normalizePath` refuses; 308 from `/g-<game>/<pass>` to the same with a slash; `index.html` for a folder; file types from `harness/ready.ts`
 (export `types` for this). The site's page is one `<iframe allow="gamepad">` filling the window, with the `search`
 passed on to the frame. The games host must answer at `http://localhost:<port>` in Chromium, which may try `::1`
 first: listen on both loopback addresses.
 
 - [ ] Write `stand-in.test.ts` first, with real requests to a started stand-in over a two-file fixture folder:
   the header set above, equal by value; `connectSources(['a.example'])` is `' https://a.example wss://a.example'`;
-  the 403s, the 308 and a 405 for `POST`; a request to `/main.js` at the top of the games host lands in `strays`;
+  the 403s, the 404s, the 400, the 308 and a 405 for `POST`; a request to `/main.js` at the top of the games host lands in `strays`;
   a second pass serves the same files. Run `bun test tests/harness/ruken` and see it fail because the file is
   missing.
 - [ ] Write `stand-in.ts` until it passes. Commit.
@@ -374,7 +382,8 @@ first: listen on both loopback addresses.
   It starts a stand-in on `ruken/test-game` (failing with "ruken/test-game is not there. Run pnpm build:ruken." when
   it is missing), opens the play page in the profile, waits for `window.__automata.ready` inside the frame, and
   collects into `problems` every console error, every page error, every `securitypolicyviolation` in the frame and
-  every stray. `room` is a local origin such as `http://127.0.0.1:4000`: it goes to the game as `room=` in the
+  every stray. Case files import the room server inside `run()`, never at the top, because `bun test` imports every
+  case through `loadCases`. `room` is a local origin such as `http://127.0.0.1:4000`: it goes to the game as `room=` in the
   search and into the stand-in's `connect` as that origin and its `ws:` twin, so no case ever calls the real server. It also gives `padStandIn(context)`, written as Framework's `packages/shell/tests/lib/fixture.ts`
   `padStandIn` is: 17 buttons, 4 axes, `window.__pad`, `navigator.getGamepads` answering with it.
 - [ ] `loads.ts`, three node cases, `ruken/loads-on-phone`, `-tablet`, `-computer` (criterion 3), each with a room
@@ -424,6 +433,10 @@ data and writes no player's address to its log. `main.ts` is `startRoomServer({ 
 `Dockerfile`: `node:24-slim` pinned by a digest read from the registry, the workspace's lockfile, `pnpm install
 --frozen-lockfile --filter test-room --prod`, `CMD ["node", "main.ts"]`; the build context is the repo root.
 
+- [ ] Before anything else, prove the pinned `@colyseus/core` and `@colyseus/ws-transport` start and take one
+  `@colyseus/sdk` client under bun 1.4.4 (what `pnpm test` runs) and under Node (what Fly and the cases run). If
+  bun cannot, `room-server.test.ts` starts the server as a Node child process instead, and the plan's tracking line
+  says so.
 - [ ] `protocol.test.ts` first: `spotFrom` gives null for `null`, `'a'`, `{ x: 1 }`, `{ x: NaN, y: 0 }` and
   `{ x: Infinity, y: 0 }`; `{ x: -5, y: 999 }` becomes `{ x: 0, y: 164 }`; `{ x: 304, y: 164 }` is kept.
 - [ ] `room-server.test.ts` first, with two real `@colyseus/sdk` clients against `startRoomServer({ port: 0 })`:
@@ -501,8 +514,14 @@ Decisions the signatures leave open:
   spec's wider rule: no top-of-site address in `index.html` (an `src`, `href`, `action` or `poster` starting with
   one `/`), in CSS (`url(/`), or in JS (a quoted string starting with one `/` and ending in a file ending Ruken
   serves). Its command reads a folder, finding links with `lstat` and LFS pointers by their first line.
-- **check-ruken-built.ts** exports `folderDifferences(a: string, b: string): string[]` (missing, extra, changed).
-  Its command builds into a temporary folder and fails, listing them, when it differs from `ruken/test-game/`.
+- **vite.config.ts** sets `build.assetsDir` to `files`. Vite's default, `assets`, is one of the folder names
+  `scripts/check-content-license.ts` treats as content whatever the file ending, and the built folder is committed,
+  so built scripts there would fail the `checks` job. A content notice there would wrongly mark MIT code as all
+  rights reserved.
+- **check-ruken-built.ts** exports `folderDifferences(a: string, b: string): string[]` (missing, extra, changed)
+  and `contentFiles(paths: string[]): string[]`, the built paths for which `isContent` from
+  `scripts/check-content-license.ts` is true. Its command builds into a temporary folder and fails, listing them,
+  when it differs from `ruken/test-game/` or when `contentFiles` of the committed folder is not empty.
 
 - [ ] Unit tests first, each seen failing: `play.test.ts` (moves and stops at each edge; one count for a press held
   30 ticks; two for two presses); `save.test.ts` over an in-memory `KeyValue` (round trip of 3; empty slot gives 0;
@@ -514,8 +533,10 @@ Decisions the signatures leave open:
 - [ ] `check-ruken-files.test.ts` first: a good fixture passes, and one fixture per rule fails with that rule's
   words (no `index.html`, a link, an LFS pointer, 1,501 files, a 50,000,001 byte file, over 400 MB in all, a `..`
   path, `src="/main.js"`, `url(/a.png)` in CSS, `"/assets/a.js"` in JS). `check-ruken-built.test.ts`: equal folders
-  give `[]`; a changed, a missing and an extra file are each named.
-- [ ] Write the code until they pass. `pnpm build:ruken`, then `pnpm check:ruken` passes. Build twice into two
+  give `[]`; a changed, a missing and an extra file are each named; `contentFiles` names `assets/a.js` and
+  `files/a.png` and passes `files/a.js` and `index.html`.
+- [ ] Write the code until they pass. `pnpm build:ruken`, then `pnpm check:ruken` and
+  `node scripts/check-content-license.ts` pass. Build twice into two
   temporary folders and show `folderDifferences` is empty; if Node 24 can be had in the container
   (`pnpm env use --global 24.21.0`), build with it too. A difference between CI's build and the committed one is
   fixed by pinning what differs, never by loosening the comparison.
@@ -533,11 +554,13 @@ able to fail by breaking the code on purpose, then putting it back.
   `other-game` is served as a second game on the same games host; after three adds in the first, the second reads 0.
 - [ ] `ruken/pad-moves-and-adds` (criterion 5, computer): the stand-in pad's left stick moves the square right and
   not up or down; button 0 pressed and let go adds exactly 1.
-- [ ] `ruken/keys-move-and-add-once` (criterion 5, review focus 1, computer): arrows move the square; Tab reaches
+- [ ] `ruken/keys-move-and-add-once` (criterion 5, review focus 1, computer): the case first clicks the game, as a
+  person would, so the frame holds the focus (this case and every other that presses keys); arrows move the square; Tab reaches
   the button and its outline is at least 2 pixels and not `none`; Space adds exactly 1 and Enter adds exactly 1 with
   the focus on the button; after a mouse click the button shows no outline.
 - [ ] `ruken/touch-drags-and-taps` (criterion 5, phone and tablet): a CDP touch drag on the canvas moves the square;
-  a tap on the button adds exactly 1.
+  a tap on the button adds exactly 1. On `computer`, a mouse drag on the canvas moves the square too, and a click on
+  the button adds exactly 1 (the owner's rule: mouse and the Mac trackpad are first class).
 - [ ] `ruken/two-players-see-each-other` (criterion 6): a room server in-process; one page on `computer` and one on
   `phone`; both read "You're online. 2 players here."; the first moves and the second's `__room().others[0]`
   follows within 2 seconds; `problems` stays empty, so the connection passed the stand-in's `connect-src`.
@@ -556,7 +579,7 @@ able to fail by breaking the code on purpose, then putting it back.
 
 **Produces:** `machineProblems(machines: FlyMachine[]): string[]` and `allStopped(machines: FlyMachine[]): boolean`,
 over the shape Fly's Machines API returns from `GET https://api.machines.dev/v1/apps/<app>/machines` (read Fly's
-API page for the field names; do not write them from memory). The command reads that address with `FLY_API_TOKEN`,
+API page for the field names and for how a deploy token is sent in the request; do not write either from memory). The command reads that address with `FLY_API_TOKEN`,
 prints one line a machine, fails on any problem, and with `--wait-stopped <seconds>` asks again every 15 seconds
 until every machine is stopped or the time runs out.
 
@@ -574,6 +597,7 @@ until every machine is stopped or the time runs out.
 - [ ] Fill `.claude/skills/verify/SKILL.md` for this repo's first screen: start (`pnpm install --frozen-lockfile`,
   `pnpm build:ruken`, a room server and a stand-in), the main screen, the journeys in a person's words, stop, and
   the failures met while building. Time one clean start with `date`.
+- [ ] Add `spikes/`, `ruken/` and `servers/` to the layout in `.claude/skills/this-repo/SKILL.md`.
 - [ ] Drive the game by hand through `verify` at the three sizes: move, add, reload, second page, stop the server,
   "Try again". Fix what a person would trip on.
 - [ ] `pnpm lint`, `pnpm knip`, `pnpm test`, `pnpm check:games`, `pnpm check:ruken`, `pnpm test:ruken`.
@@ -582,8 +606,10 @@ until every machine is stopped or the time runs out.
   Important finding; the same reviewer rechecks. Merge commit once green and the review passed, under the standing merge
   permission. Watch `main` after.
 
-### Task 9: Deploy (waits on pull request B merged and permissions 1 and 4)
+### Task 9: Deploy (waits on pull request B merged and permissions 1, 4 and 6)
 
+- [ ] Check that the owner's yes to permission 6 is on record (or that the uptime check is built). Without it, stop
+  here and report.
 - [ ] On the owner's Mac through Remote Control, by the owner's typed word, three commands and nothing from the repo:
   `fly apps create automata-examples-rooms`,
   `fly tokens create deploy -a automata-examples-rooms -x 8760h | gh secret set FLY_API_TOKEN -R
@@ -593,21 +619,43 @@ until every machine is stopped or the time runs out.
 - [ ] Replace the Fly check's hand-written fixture with the real response (no token in it). Record the standing
   permission and the app in `history.md` through the coordinator.
 
-### Task 10: The walk and the findings (pull request C; waits on permissions 2 and 5)
+### Task 10: The walk and the findings (pull request C; waits on permissions 2 and 5 and the owner's walk)
 
-- [ ] On Ruken, in the owner's browser on the Mac: a new game from `AutomataFramework/AutomataFrameworkExamples`,
-  branch `main`, folder `ruken/test-game`, with the one website `automata-examples-rooms.fly.dev`. It stays a
-  draft and is never sent for review.
-- [ ] Criterion 8, each step with a screenshot or recording kept for the findings: test play loads; the first-frame
-  time is read from the browser's performance panel; three adds survive a reload, and on the iPhone also closing
-  Safari and opening it again (Safari may keep a framed game's storage only for the session); a real gamepad moves
-  the square and A adds one, and each button Ruken keeps is named; the iPhone joins and both read "2 players
-  here"; the frame's real `permissions-policy` header and `allow` attribute are copied down.
-- [ ] Read Fly's bill for the app on the owner's Fly billing page. Over $5 a month: stop and report.
-- [ ] Write `docs/ruken-spike.md` (criterion 9): the four, each pass or fail with its evidence; where the stand-in
-  matched Ruken and where it did not; and every change Stage 1a needs, among them a rooms package, `run()` sizing a
-  canvas to its container, saves in a framed game on Safari, and what Ruken's policy allows. Open C as a draft, lane
-  1; it merges on green. The owner's review of the finished result follows.
+This repo is public, so no session plays the game, measures it or runs anything of it on the owner's Mac
+(`release`, "Where work runs"). A session on the Mac does only the owner's account steps. Every play and every
+measurement is the owner's, by hand, from written steps. A step the owner does not do is reported as not measured,
+never as met.
+
+- [ ] **Session, on the Mac, account steps only, by the owner's typed word:** Ruken's GitHub app is given this one
+  repository (permission 5); on Ruken a new game is made from `AutomataFramework/AutomataFrameworkExamples`, branch
+  `main`, folder `ruken/test-game`, with the one website `automata-examples-rooms.fly.dev`. It stays a draft and is
+  never sent for review. The session stops at the game's page, before Play.
+- [ ] **Session, in the cloud:** write the owner's walk as `docs/ruken-spike-walk.md`, numbered plain steps a
+  drunk grandma could follow, each saying what to do, what should be seen and what to capture, and post it to the
+  owner with the game's address. The steps, in order:
+  1. On the Mac, start a screen recording, open the game's page on Ruken and press its test play. Stop the recording
+     once the yellow square shows. (Loads; the first-frame time is read from this recording, in the cloud.)
+  2. Press the big button three times, reload the page, press test play again. Screenshot the number.
+  3. Plug in or pair the gamepad. Push the left stick, then press A. Then press each other button once and note any
+     that opens something of Ruken's. Record the screen for this step.
+  4. On the iPhone, in Safari, sign in to Ruken and open the same test play while the Mac still shows the game.
+     Screenshot both screens showing "2 players here".
+  5. On the iPhone, press the button three times, close Safari fully, open it again and open the test play.
+     Screenshot the number. (Safari may keep a framed game's storage only for the session.)
+  6. Drag a finger on the iPhone and watch the Mac: say whether the other square moved.
+- [ ] **Owner, by hand:** the walk above, sending the screenshots and recordings in the thread.
+- [ ] **Session, in the cloud:** read the first-frame time from the recording in step 1 (the frames between the
+  press and the square), and each result from what the owner sent. The frame's real `permissions-policy` header and
+  `allow` attribute are read from RukenApp's source by a session that has that repo, which the coordinator arranges;
+  if none can, they are reported as not read.
+- [ ] **Session, on the Mac, account step:** read Fly's bill for the app on the owner's Fly billing page. Over $5 a
+  month: stop and report.
+- [ ] Write `docs/ruken-spike.md` (criterion 9): the four, each pass, fail or not measured, with its evidence; where
+  the stand-in matched Ruken and where it did not; that the pad half of criterion 5 is proven on Ruken only by the
+  walk, because a stubbed pad answers whatever the frame's policy says; and every change Stage 1a needs, among them
+  a rooms package, `run()` sizing a canvas to its container, saves in a framed game on Safari, and what Ruken's
+  policy allows. Open C as a draft, lane 1, with the walk file; it merges on green. The owner's review of the
+  finished result follows.
 
 ### How each criterion is proven
 
@@ -620,5 +668,5 @@ until every machine is stopped or the time runs out.
 | 5 Gamepad, keys, touch | `ruken/pad-moves-and-adds`, `ruken/keys-move-and-add-once`, `ruken/touch-drags-and-taps` |
 | 6 Online room | `ruken/two-players-see-each-other`, `ruken/alone-then-try-again` |
 | 7 Fly.io server | the deploy run's `check-fly-room.ts` steps |
-| 8 On Ruken | the walk, Task 10 |
+| 8 On Ruken | the owner's walk by hand, Task 10 |
 | 9 Findings | `docs/ruken-spike.md`, pull request C |
