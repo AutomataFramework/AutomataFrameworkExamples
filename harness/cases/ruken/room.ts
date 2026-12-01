@@ -2,11 +2,13 @@
 // alone until "Try again" finds it.
 import type { Case } from '../../cases.ts'
 import {
+  frames,
   freePort,
   holdUntilMoved,
   lineReads,
   noProblems,
   openOnRuken,
+  play,
   startRoom,
   withBrowser,
   withRoom,
@@ -70,8 +72,14 @@ export const cases: Case[] = [
           await page.mouse.click(field!.x + field!.width / 2, field!.y + field!.height / 2)
           await holdUntilMoved(page, frame, 'ArrowRight', 'x', 1)
           room = await startRoom(port)
-          await frame.click('#retry')
+          // Enter on a focused "Try again" tries again and adds nothing to the number.
+          const before = (await play(frame)).count
+          await frame.focus('#retry')
+          await page.keyboard.press('Enter')
           await lineReads(frame, "You're online. 1 player here.")
+          await frames(frame, 10)
+          const after = (await play(frame)).count
+          if (after !== before) throw new Error(`Enter on "Try again" changed the number from ${before} to ${after}.`)
           await room.close()
           room = undefined
           await lineReads(frame, ALONE)
