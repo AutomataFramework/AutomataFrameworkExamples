@@ -14,6 +14,7 @@ export const GAME = 'rukentest1'
 export const PASSES = ['pass-one', 'pass-two']
 
 export type OnRuken = {
+  context: BrowserContext
   page: Page
   frame: Frame
   standIn: StandIn
@@ -58,6 +59,9 @@ export async function freePort(): Promise<number> {
   return room.port
 }
 
+/** What every frame in one browser context has reported. */
+const reported = new WeakMap<BrowserContext, string[]>()
+
 /** Opens the test game on the stand-in in one profile and waits for its first frame. */
 export async function openOnRuken(
   browser: Browser,
@@ -68,6 +72,8 @@ export async function openOnRuken(
     game?: string
     folders?: Record<string, string>
     standIn?: StandIn
+    /** A browser already holding this game's saves, as a person's own browser would: a second pass, a second game. */
+    context?: BrowserContext
     before?: (context: BrowserContext) => Promise<void>
   },
 ): Promise<OnRuken> {
@@ -83,19 +89,29 @@ export async function openOnRuken(
       connect: ` ${room} ${room.replace(/^http/, 'ws')}`,
     }))
   const ownStandIn = options.standIn === undefined
-  const found: string[] = []
-  const context = await browser.newContext(profiles[profile])
+  const ownContext = options.context === undefined
+  const context = options.context ?? (await browser.newContext(profiles[profile]))
+  const found = reported.get(context) ?? []
+  let opened: Page | undefined
+  const closeAll = async () => {
+    await (ownContext ? context.close() : opened?.close())
+    if (ownStandIn) await standIn.close()
+  }
   try {
-    // Reported from inside every frame, the game's own included, though it is on another site.
-    await context.exposeBinding('__problem', (_source, words: string) => void found.push(words))
-    await context.addInitScript(() => {
-      const report = (window as unknown as { __problem: (words: string) => void }).__problem
-      document.addEventListener('securitypolicyviolation', (e) =>
-        report(`The page's rules refused ${e.blockedURI || 'something'} (${e.violatedDirective}).`),
-      )
-    })
-    await options.before?.(context)
+    if (ownContext) {
+      reported.set(context, found)
+      // Reported from inside every frame, the game's own included, though it is on another site.
+      await context.exposeBinding('__problem', (_source, words: string) => void found.push(words))
+      await context.addInitScript(() => {
+        const report = (window as unknown as { __problem: (words: string) => void }).__problem
+        document.addEventListener('securitypolicyviolation', (e) =>
+          report(`The page's rules refused ${e.blockedURI || 'something'} (${e.violatedDirective}).`),
+        )
+      })
+      await options.before?.(context)
+    }
     const page = await context.newPage()
+    opened = page
     page.on('console', (message) => {
       if (message.type() === 'error') found.push(`Console error: ${message.text()}`)
     })
@@ -110,20 +126,17 @@ export async function openOnRuken(
       timeout: 30_000,
     })
     return {
+      context,
       page,
       frame,
       standIn,
       get problems() {
         return [...found, ...standIn.strays.map((path) => `The game asked for ${path}, outside its own folder.`)]
       },
-      async close() {
-        await context.close()
-        if (ownStandIn) await standIn.close()
-      },
+      close: closeAll,
     }
   } catch (error) {
-    await context.close()
-    if (ownStandIn) await standIn.close()
+    await closeAll()
     throw error
   }
 }
@@ -174,3 +187,39 @@ export const frames = (frame: Frame, count = 3): Promise<void> =>
       }),
     count,
   )
+
+/** Waits until the number on the screen reads `n`. */
+export async function countReads(frame: Frame, n: number, timeout = 10_000): Promise<void> {
+  await frame.waitForFunction((want) => document.getElementById('count')?.textContent === String(want), n, { timeout })
+}
+
+/** Presses the big button with the mouse `times` times, waiting for the number to follow each press. */
+export async function addByClicks(frame: Frame, times: number): Promise<void> {
+  for (let i = 0; i < times; i++) {
+    const before = (await play(frame)).count
+    // oxlint-disable-next-line no-await-in-loop -- each press waits for the one before
+    await frame.click('#add')
+    // oxlint-disable-next-line no-await-in-loop -- each press waits for the one before
+    await countReads(frame, before + 1)
+  }
+}
+
+/** Holds a key on the game until the square has moved along `axis`, then lets go; says where it ended. */
+export async function holdUntilMoved(page: Page, frame: Frame, key: string, axis: 'x' | 'y', sign: 1 | -1) {
+  const from = await play(frame)
+  await page.keyboard.down(key)
+  try {
+    await frame.waitForFunction(
+      ([start, which, way]) => {
+        const game = (window as unknown as { __automata: { state(): { game: Record<string, number> } } }).__automata.state().game
+        return ((game[which as string] ?? 0) - (start as number)) * (way as number) >= 10
+      },
+      [from[axis], axis, sign] as const,
+      { timeout: 10_000 },
+    )
+  } finally {
+    await page.keyboard.up(key)
+  }
+  await frames(frame)
+  return { from, to: await play(frame) }
+}

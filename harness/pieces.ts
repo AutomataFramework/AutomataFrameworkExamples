@@ -9,7 +9,19 @@ export const pieces: string[][] = [
     '1a/move-by-touch',
     '1a/move-by-gamepad',
   ],
-  ['ruken/loads-on-phone', 'ruken/loads-on-tablet', 'ruken/loads-on-computer'],
+  [
+    'ruken/loads-on-phone',
+    'ruken/loads-on-tablet',
+    'ruken/loads-on-computer',
+    'ruken/keeps-save-across-pass',
+    'ruken/save-kept-apart-by-game',
+    'ruken/pad-moves-and-adds',
+    'ruken/keys-move-and-add-once',
+    'ruken/touch-drags-and-taps',
+    'ruken/plays-without-storage-or-pads',
+    'ruken/two-players-see-each-other',
+    'ruken/alone-then-try-again',
+  ],
 ]
 
 /** The ids in piece `n` (counted from 1), or why there is no such piece. */
