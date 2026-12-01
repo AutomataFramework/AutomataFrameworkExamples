@@ -8,7 +8,7 @@ Expected duration: under 1 hour of build after the plan audit.
 
 `bun check` failed on `main` for every file and nothing noticed, because no CI job runs it. PR #32 (merged at 49f6e22)
 made it real and green and added `pnpm typecheck`. `pnpm lint` (oxlint, `--deny-warnings`) is not run in CI either. The
-kit's `release` skill expects lint, typecheck, build and tests to run in CI, gathered by the one gate. Until they run
+kit's `release` skill expects lint, typecheck, build and tests to run in CI in parallel, gathered by the one gate. Until they run
 there, a type error or a lint error can merge. Both pass on `main` at 49f6e22 today.
 
 ## Outcome
@@ -18,23 +18,24 @@ and the `gate` fails when either fails.
 
 ## Acceptance criteria
 
-1. A test in `tests/workflows/checks.test.ts` fails on `main` today and passes after the change: the `checks` job (which
-   the `gate` already needs, and which already installs Bun 1.4.4) has a step that runs `pnpm lint` and one that runs
-   `pnpm typecheck`, both after `pnpm install --frozen-lockfile`.
-2. The step's action pins are unchanged: every `uses:` in the job stays pinned to a 40-character commit (the same check
-   as `tests/workflows/ruken.test.ts`).
+1. A test in `tests/workflows/checks.test.ts` fails on `main` today and passes after the change: `ci.yml` has a job
+   `static`, beside `checks`, with the same `if: needs.plan.outputs.docs != 'true'`, that installs with
+   `pnpm install --frozen-lockfile` and then runs `pnpm lint` and `pnpm typecheck`; and `gate` needs `static`, passes
+   it in its env, prints it, and requires it to be `success` when the run is not docs-only and `skipped` when it is.
+2. Every `uses:` in the new job is pinned to a 40-character commit, the same ones `checks` uses (the same check as
+   `tests/workflows/ruken.test.ts`).
 3. Each check fails by itself: on the branch, `pnpm typecheck` exits non-zero when a type error is added to a harness
    file, and `pnpm lint` exits non-zero when an unused variable is added to one (each shown locally, then reverted;
    never pushed).
-4. CI on the pull request is green, with both new steps shown running in the `checks` job's log.
-5. Nothing else in `ci.yml` changes: `git diff main -- .github/workflows/ci.yml` shows only the two added steps (and
-   the comment line at the top of the file, if the header list of what `checks` runs is updated).
+4. CI on the pull request is green, with the `static` job's log showing both commands ran, and `gate` printing its
+   result.
+5. Nothing else in `ci.yml` changes: `git diff main -- .github/workflows/ci.yml` shows only the new job, the `gate`
+   lines for it (needs, env, echo, the docs rule) and the header comment naming it.
 
 ## Boundaries
 
-- Two steps in the existing `checks` job, not new jobs: it already runs with Node 24 and Bun 1.4.4 and installs the
-  dependencies, so lint and the typecheck add seconds, and `gate` needs no change. The kit's "parallel jobs" form is
-  not worth a second install for checks this quick; if they grow, they split into jobs then.
+- A new job, `static`, runs in parallel with `checks`, `games` and `ruken`, and only `gate` collects them, as the kit's
+  `release` skill says. It uses the same pinned setup as `checks` (pnpm, Bun 1.4.4, Node 24.21.0) and its own install.
 - Lint keeps its current rules and its `ruken/**` ignore; no rule is loosened to get green.
 - `.claude/hooks/` stays out of the typecheck (kit code, tested by the `rules` job).
 
@@ -42,7 +43,7 @@ and the `gate` fails when either fails.
 
 | # | Unit | Waits on | Files | Output | Check |
 |---|---|---|---|---|---|
-| 1 | Failing test | this spec merged | `tests/workflows/checks.test.ts` | a test that reads `ci.yml`, takes the `checks` job and expects `pnpm lint` and `pnpm typecheck` after the install, and no unpinned `uses:` | `bun test tests/workflows/` fails with only the new test failing |
-| 2 | The steps | 1 | `.github/workflows/ci.yml` | `- run: pnpm lint` and `- run: pnpm typecheck` after `pnpm install --frozen-lockfile` in `checks`; the header comment says `checks` runs them too | the test from 1 passes; `pnpm lint`, `pnpm typecheck`, `pnpm test` pass |
+| 1 | Failing test | this spec merged | `tests/workflows/checks.test.ts` | a test that reads `ci.yml`: the `static` job's docs condition, install, `pnpm lint` and `pnpm typecheck` after it, no unpinned `uses:`; and `gate`'s needs, env, echo and docs rule for `static` | `bun test tests/workflows/` fails with only the new test failing |
+| 2 | The job | 1 | `.github/workflows/ci.yml` | the `static` job beside `checks`; `gate`'s needs, env (`STATIC`), echo and docs rule; the header comment names it | the test from 1 passes; `pnpm lint`, `pnpm typecheck`, `pnpm test` pass |
 | 3 | Shown to fail | 2 | none pushed | criterion 3, run locally | each exits non-zero with its added error, zero after the revert |
-| 4 | Pull request | 3 | the body | draft PR with `## Lane` 3, criteria, `## Reaches` (`ci.yml` `checks` job, `gate` through it, `tests/workflows/`) | CI green on the head; one review; merge on PASS |
+| 4 | Pull request | 3 | the body | draft PR with `## Lane` 3, criteria, `## Reaches` (`ci.yml`: the new `static` job and `gate`; `tests/workflows/`) | CI green on the head with `static` run; one review; merge on PASS |
