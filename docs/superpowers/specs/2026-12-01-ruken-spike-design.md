@@ -128,7 +128,7 @@ Written by the plan session, 2026-12-01, from Examples `main` 7d965c9, Framework
 (all three read through Graphify), and from the pinned packages in `node_modules` (`0.0.1-preview.16.sha-dfb9cf4`).
 The implementer follows it with superpowers:executing-plans and ticks the boxes here as the tracking document.
 
-**Progress: 0% (0 of 10 tasks).** Plan audit 1 (`docs/superpowers/audits/2026-12-01-ruken-spike-1-plan-audit.md`)
+**Progress: 70% (7 of 10 tasks; Task 8 is in review on #29).** Pull request A merged as #27. Bun 1.4.4 and Node both start the pinned Colyseus server and take an SDK client, so `room-server.test.ts` runs it in-process under bun. Plan audit 1 (`docs/superpowers/audits/2026-12-01-ruken-spike-1-plan-audit.md`)
 failed 2032030 on three findings; this text carries their fixes (I1 in Task 5, I2 in permission 6 and Task 9, I3 in
 Task 10) and its nits.
 
@@ -306,16 +306,16 @@ What the spec implies but its criteria do not test. Each has its test in the tas
 
 **Files:** modify `.github/workflows/ci.yml`; create `.github/workflows/deploy.yml`. Nothing else.
 
-- [ ] `ci.yml`, job `plan`: a new output `ruken`, true unless `harness/cases/ruken` is clearly not found at the
+- [x] `ci.yml`, job `plan`: a new output `ruken`, true unless `harness/cases/ruken` is clearly not found at the
   commit, written the way the `games` step is (only an HTTP 404 turns it off).
-- [ ] `ci.yml`, new job `ruken`: `needs: plan`, runs when `docs != 'true'` and `ruken == 'true'`, 15 minutes, in the
+- [x] `ci.yml`, new job `ruken`: `needs: plan`, runs when `docs != 'true'` and `ruken == 'true'`, 15 minutes, in the
   container `mcr.microsoft.com/playwright:v1.65.1-noble` pinned by the digest Framework's `ci.yml` `browser` job
   uses (read it there, `--user 1001 --ipc=host`). Steps: checkout, pnpm, Node 24.21.0, bun 1.4.4,
   `pnpm install --frozen-lockfile`, `pnpm check:ruken`, `pnpm test:ruken`; on failure it uploads the cases'
   screenshots as an artifact. Actions pinned to the commits `ci.yml` already uses.
-- [ ] `ci.yml`, job `gate`: `needs` gains `ruken`; it must be `success` when it applies and `skipped` when it does
+- [x] `ci.yml`, job `gate`: `needs` gains `ruken`; it must be `success` when it applies and `skipped` when it does
   not, as `games` is judged.
-- [ ] `deploy.yml`: `on: workflow_dispatch` only, with one optional input `rollback` (a Fly release, such as `v3`).
+- [x] `deploy.yml`: `on: workflow_dispatch` only, with one optional input `rollback` (a Fly release, such as `v3`).
   `permissions: contents: read`. `concurrency: deploy-test-room`, never cancelled. One job, 25 minutes, that
   refuses any ref but `refs/heads/main`. Steps: checkout; flyctl from `superfly/flyctl-actions/setup-flyctl` pinned
   to a commit read with `git ls-remote`; then `flyctl deploy --remote-only --ha=false --config
@@ -323,7 +323,7 @@ What the spec implies but its criteria do not test. Each has its test in the tas
   image>` (from `flyctl releases --image --json`) when `rollback` is set; then `curl --fail
   https://<host>/health`; then `node scripts/check-fly-room.ts automata-examples-rooms --wait-stopped 900`.
   `FLY_API_TOKEN` comes from the secret and is never printed.
-- [ ] Open A as a draft with `## Lane` 3, `## Acceptance criteria`, `## Reaches`. Check: its own CI run is green and
+- [x] Open A as a draft with `## Lane` 3, `## Acceptance criteria`, `## Reaches`. Check: its own CI run is green and
   prints `ruken` as not applying. One review, then a merge commit under the standing merge permission.
 
 ### Task 2: Ruken's stand-in
@@ -360,23 +360,23 @@ name `normalizePath` refuses; 308 from `/g-<game>/<pass>` to the same with a sla
 passed on to the frame. The games host must answer at `http://localhost:<port>` in Chromium, which may try `::1`
 first: listen on both loopback addresses.
 
-- [ ] Write `stand-in.test.ts` first, with real requests to a started stand-in over a two-file fixture folder:
+- [x] Write `stand-in.test.ts` first, with real requests to a started stand-in over a two-file fixture folder:
   the header set above, equal by value; `connectSources(['a.example'])` is `' https://a.example wss://a.example'`;
   the 403s, the 404s, the 400, the 308 and a 405 for `POST`; a request to `/main.js` at the top of the games host lands in `strays`;
   a second pass serves the same files. Run `bun test tests/harness/ruken` and see it fail because the file is
   missing.
-- [ ] Write `stand-in.ts` until it passes. Commit.
+- [x] Write `stand-in.ts` until it passes. Commit.
 
 ### Task 3: The first journey, failing
 
 **Files:** create `harness/cases/ruken/loads.ts`, `harness/ruken/play.ts` (the cases' shared helpers); modify
 `harness/pieces.ts`, root `package.json`.
 
-- [ ] `harness/pieces.ts`: a second piece holding the three `loads` ids (Task 6 adds the rest), and its comment says
+- [x] `harness/pieces.ts`: a second piece holding the three `loads` ids (Task 6 adds the rest), and its comment says
   piece 2 runs on a GitHub runner. `package.json` scripts: `"test:ruken": "node harness/run.ts --piece 2"`,
   `"build:ruken": "vite build spikes/ruken-test-game"`,
   `"check:ruken": "node scripts/check-ruken-files.ts ruken/test-game && node scripts/check-ruken-built.ts"`.
-- [ ] `harness/ruken/play.ts` produces, for every case:
+- [x] `harness/ruken/play.ts` produces, for every case:
   `openOnRuken(browser, profile, options: { room: string; pass?: string; game?: string; folders?: Record<string,
   string>; before?: (context) => Promise<void> }): Promise<{ page; frame; standIn; problems: string[]; close() }>`.
   It starts a stand-in on `ruken/test-game` (failing with "ruken/test-game is not there. Run pnpm build:ruken." when
@@ -386,12 +386,12 @@ first: listen on both loopback addresses.
   case through `loadCases`. `room` is a local origin such as `http://127.0.0.1:4000`: it goes to the game as `room=` in the
   search and into the stand-in's `connect` as that origin and its `ws:` twin, so no case ever calls the real server. It also gives `padStandIn(context)`, written as Framework's `packages/shell/tests/lib/fixture.ts`
   `padStandIn` is: 17 buttons, 4 axes, `window.__pad`, `navigator.getGamepads` answering with it.
-- [ ] `loads.ts`, three node cases, `ruken/loads-on-phone`, `-tablet`, `-computer` (criterion 3), each with a room
+- [x] `loads.ts`, three node cases, `ruken/loads-on-phone`, `-tablet`, `-computer` (criterion 3), each with a room
   server in-process (Task 4; until then the case fails earlier): the first frame is drawn; the top line
   (`getByRole('status')`) reads "You're online. 1 player here."; `problems` is empty; no service
   worker is registered; and the measured boxes of the top line, the canvas, the number, the button and (when shown)
   "Try again" do not intersect, with the button at least 48 CSS pixels high.
-- [ ] Run `pnpm test:ruken`: it fails on the missing folder. That is the failing test the rest builds under. Commit.
+- [x] Run `pnpm test:ruken`: it fails on the missing folder. That is the failing test the rest builds under. Commit.
 
 The other cases, added in Task 6, all in `harness/cases/ruken/`: `ruken/keeps-save-across-pass`,
 `ruken/save-kept-apart-by-game`, `ruken/pad-moves-and-adds`, `ruken/keys-move-and-add-once`,
@@ -433,18 +433,18 @@ data and writes no player's address to its log. `main.ts` is `startRoomServer({ 
 `Dockerfile`: `node:24-slim` pinned by a digest read from the registry, the workspace's lockfile, `pnpm install
 --frozen-lockfile --filter test-room --prod`, `CMD ["node", "main.ts"]`; the build context is the repo root.
 
-- [ ] Before anything else, prove the pinned `@colyseus/core` and `@colyseus/ws-transport` start and take one
+- [x] Before anything else, prove the pinned `@colyseus/core` and `@colyseus/ws-transport` start and take one
   `@colyseus/sdk` client under bun 1.4.4 (what `pnpm test` runs) and under Node (what Fly and the cases run). If
   bun cannot, `room-server.test.ts` starts the server as a Node child process instead, and the plan's tracking line
   says so.
-- [ ] `protocol.test.ts` first: `spotFrom` gives null for `null`, `'a'`, `{ x: 1 }`, `{ x: NaN, y: 0 }` and
+- [x] `protocol.test.ts` first: `spotFrom` gives null for `null`, `'a'`, `{ x: 1 }`, `{ x: NaN, y: 0 }` and
   `{ x: Infinity, y: 0 }`; `{ x: -5, y: 999 }` becomes `{ x: 0, y: 164 }`; `{ x: 304, y: 164 }` is kept.
-- [ ] `room-server.test.ts` first, with two real `@colyseus/sdk` clients against `startRoomServer({ port: 0 })`:
+- [x] `room-server.test.ts` first, with two real `@colyseus/sdk` clients against `startRoomServer({ port: 0 })`:
   both see 2 players; a move by one reaches the other, clamped; a message that is not a spot changes nothing; the
   31st message inside one second (clock passed in) is dropped; a 9th player lands in a second room; the 65th
   connection is refused; a player silent for `IDLE_MS` (clock passed in) is removed; `/health` answers 200 `ok`;
   a matchmaking request with `Origin: http://localhost:1` is allowed; after `close()` the port is free.
-- [ ] Write the server until both pass (`bun test tests/servers`). Commit.
+- [x] Write the server until both pass (`bun test tests/servers`). Commit.
 
 ### Task 5: The game and its built folder
 
@@ -523,24 +523,24 @@ Decisions the signatures leave open:
   `scripts/check-content-license.ts` is true. Its command builds into a temporary folder and fails, listing them,
   when it differs from `ruken/test-game/` or when `contentFiles` of the committed folder is not empty.
 
-- [ ] Unit tests first, each seen failing: `play.test.ts` (moves and stops at each edge; one count for a press held
+- [x] Unit tests first, each seen failing: `play.test.ts` (moves and stops at each edge; one count for a press held
   30 ticks; two for two presses); `save.test.ts` over an in-memory `KeyValue` (round trip of 3; empty slot gives 0;
   damaged text gives 0 and the next `keep` works; another game's save gives 0; a store that throws on `set` makes
   `keep` false and nothing throws); `room.test.ts` with a fake `RoomHandle` and a hand-moved clock (the three
   states; timeout; `retry` only from `alone`; `onLeave`; `moveTo` sends at most once per 100 ms and never an
   unchanged spot; `roomLine` for 1, 2 and `alone`); `config.test.ts` (`room=` honoured on `localhost`, ignored on
   `example.com`).
-- [ ] `check-ruken-files.test.ts` first: a good fixture passes, and one fixture per rule fails with that rule's
+- [x] `check-ruken-files.test.ts` first: a good fixture passes, and one fixture per rule fails with that rule's
   words (no `index.html`, a link, an LFS pointer, 1,501 files, a 50,000,001 byte file, over 400 MB in all, a `..`
   path, `src="/main.js"`, `url(/a.png)` in CSS, `"/assets/a.js"` in JS). `check-ruken-built.test.ts`: equal folders
   give `[]`; a changed, a missing and an extra file are each named; `contentFiles` names `assets/a.js` and
   `files/a.png` and passes `files/a.js` and `index.html`.
-- [ ] Write the code until they pass. `pnpm build:ruken`, then `pnpm check:ruken` and
+- [x] Write the code until they pass. `pnpm build:ruken`, then `pnpm check:ruken` and
   `node scripts/check-content-license.ts` pass. Build twice into two
   temporary folders and show `folderDifferences` is empty; if Node 24 can be had in the container
   (`pnpm env use --global 24.21.0`), build with it too. A difference between CI's build and the committed one is
   fixed by pinning what differs, never by loosening the comparison.
-- [ ] `pnpm test:ruken`: the three `loads` cases pass. Commit the source and the built folder together.
+- [x] `pnpm test:ruken`: the three `loads` cases pass. Commit the source and the built folder together.
 
 ### Task 6: The other journeys
 
@@ -548,29 +548,29 @@ Decisions the signatures leave open:
 failing or passing for the right reason, and fixed in the game where it fails. A case that passes at once is shown
 able to fail by breaking the code on purpose, then putting it back.
 
-- [ ] `ruken/keeps-save-across-pass` (criterion 4, computer): add one three times, open the same game under a
+- [x] `ruken/keeps-save-across-pass` (criterion 4, computer): add one three times, open the same game under a
   second pass, and the number reads 3.
-- [ ] `ruken/save-kept-apart-by-game` (criterion 4): a copy of the built folder whose `automata.json` id is
+- [x] `ruken/save-kept-apart-by-game` (criterion 4): a copy of the built folder whose `automata.json` id is
   `other-game` is served as a second game on the same games host; after three adds in the first, the second reads 0.
-- [ ] `ruken/pad-moves-and-adds` (criterion 5, computer): the stand-in pad's left stick moves the square right and
+- [x] `ruken/pad-moves-and-adds` (criterion 5, computer): the stand-in pad's left stick moves the square right and
   not up or down; button 0 pressed and let go adds exactly 1.
-- [ ] `ruken/keys-move-and-add-once` (criterion 5, review focus 1, computer): the case first clicks the game, as a
+- [x] `ruken/keys-move-and-add-once` (criterion 5, review focus 1, computer): the case first clicks the game, as a
   person would, so the frame holds the focus (this case and every other that presses keys); arrows move the square; Tab reaches
   the button and its outline is at least 2 pixels and not `none`; Space adds exactly 1 and Enter adds exactly 1 with
   the focus on the button; after a mouse click the button shows no outline.
-- [ ] `ruken/touch-drags-and-taps` (criterion 5, phone and tablet): a CDP touch drag on the canvas moves the square;
+- [x] `ruken/touch-drags-and-taps` (criterion 5, phone and tablet): a CDP touch drag on the canvas moves the square;
   a tap on the button adds exactly 1. On `computer`, a mouse drag on the canvas moves the square too, and a click on
   the button adds exactly 1 (the owner's rule: mouse and the Mac trackpad are first class).
-- [ ] `ruken/two-players-see-each-other` (criterion 6): a room server in-process; one page on `computer` and one on
+- [x] `ruken/two-players-see-each-other` (criterion 6): a room server in-process; one page on `computer` and one on
   `phone`; both read "You're online. 2 players here."; the first moves and the second's `__room().others[0]`
   follows within 2 seconds; `problems` stays empty, so the connection passed the stand-in's `connect-src`.
-- [ ] `ruken/alone-then-try-again` (criterion 6, review focus 4): with no server the line reads "Can't reach other
+- [x] `ruken/alone-then-try-again` (criterion 6, review focus 4): with no server the line reads "Can't reach other
   players. Playing alone." and the square still moves; the server starts on the same port, "Try again" is pressed,
   and the line reads "You're online. 1 player here."; the server closes and the line returns to "Can't reach...".
   This case checks page errors and policy violations only: a refused connection is a console error by design.
-- [ ] `ruken/plays-without-storage-or-pads` (review focus 2): with `localStorage` and `navigator.getGamepads` made
+- [x] `ruken/plays-without-storage-or-pads` (review focus 2): with `localStorage` and `navigator.getGamepads` made
   to throw before the game starts, it loads, the arrows move the square and Space adds 1, with no page error.
-- [ ] `pnpm test:ruken` passes whole, three times in a row. A case that fails once and passes again is a flake:
+- [x] `pnpm test:ruken` passes whole, three times in a row. A case that fails once and passes again is a flake:
   record it in `docs/superpowers/flaky/` and fix it, never retry it. Commit.
 
 ### Task 7: The Fly check and the workflow tests
@@ -583,24 +583,24 @@ API page for the field names and for how a deploy token is sent in the request; 
 prints one line a machine, fails on any problem, and with `--wait-stopped <seconds>` asks again every 15 seconds
 until every machine is stopped or the time runs out.
 
-- [ ] `check-fly-room.test.ts` first: one `shared-cpu-1x` machine with 256 MB, auto-stop `stop`, auto-start on and
+- [x] `check-fly-room.test.ts` first: one `shared-cpu-1x` machine with 256 MB, auto-stop `stop`, auto-start on and
   no minimum running gives `[]`; and one problem each for two machines, 512 MB, a `performance` cpu, 2 cpus,
   auto-stop off, auto-start off and a minimum of 1. `allStopped` is true only when every state is `stopped`.
-- [ ] `tests/workflows/ruken.test.ts` first, reading the two workflow files as text: `gate` needs `ruken`; the
+- [x] `tests/workflows/ruken.test.ts` first, reading the two workflow files as text: `gate` needs `ruken`; the
   `ruken` job's image and every `uses:` are pinned (a digest, a 40-character commit); `deploy.yml` has no trigger
   but `workflow_dispatch`, one `permissions:` block of `contents: read`, the `main`-only guard, `--ha=false`, and
   never echoes the token.
-- [ ] Write the script until both pass. Commit.
+- [x] Write the script until both pass. Commit.
 
 ### Task 8: Verify, the pull request, the review (pull request B)
 
-- [ ] Fill `.claude/skills/verify/SKILL.md` for this repo's first screen: start (`pnpm install --frozen-lockfile`,
+- [x] Fill `.claude/skills/verify/SKILL.md` for this repo's first screen: start (`pnpm install --frozen-lockfile`,
   `pnpm build:ruken`, a room server and a stand-in), the main screen, the journeys in a person's words, stop, and
   the failures met while building. Time one clean start with `date`.
-- [ ] Add `spikes/`, `ruken/` and `servers/` to the layout in `.claude/skills/this-repo/SKILL.md`.
-- [ ] Drive the game by hand through `verify` at the three sizes: move, add, reload, second page, stop the server,
+- [x] Add `spikes/`, `ruken/` and `servers/` to the layout in `.claude/skills/this-repo/SKILL.md`.
+- [x] Drive the game by hand through `verify` at the three sizes: move, add, reload, second page, stop the server,
   "Try again". Fix what a person would trip on.
-- [ ] `pnpm lint`, `pnpm knip`, `pnpm test`, `pnpm check:games`, `pnpm check:ruken`, `pnpm test:ruken`.
+- [x] `pnpm lint`, `pnpm knip`, `pnpm test`, `pnpm check:games`, `pnpm check:ruken`, `pnpm test:ruken`.
 - [ ] Open B as a draft: `## Lane` 3, the spec's criteria 1 to 6 with the check that proves each, `## Reaches` from
   this plan made current, and the tests it adds. Delete the live-state file. One fresh reviewer; fix every
   Important finding; the same reviewer rechecks. Merge commit once green and the review passed, under the standing merge

@@ -1,3 +1,5 @@
 # The sample games are packages of their own (from slice 1a). The starter the harness makes at build time is not.
+# The room servers the examples reach are packages too.
 packages:
   - games/*
+  - servers/*

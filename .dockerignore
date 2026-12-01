@@ -1,0 +1,7 @@
+# The room server's image needs only the workspace files and servers/test-room (see servers/test-room/Dockerfile).
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!servers/test-room/
+servers/test-room/node_modules

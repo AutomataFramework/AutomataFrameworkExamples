@@ -9,6 +9,9 @@ description: Use before any work in this repo: its layout, stack, CI checks, key
 
 - `examples/` (`core`, `input`, `shapes` so far), `games/`, `harness/` (`pnpm check:games`, `pnpm build:games`, `pnpm newcomer`), `tests/`, `scripts/`.
 - `harness/ready.ts` draws with Vulkan when it finds a GPU.
+- `spikes/ruken-test-game/` (the Ruken test game's source), `ruken/test-game/` (its built folder, committed, which
+  Ruken copies; `pnpm build:ruken`, `pnpm check:ruken`), `servers/test-room/` (the Colyseus room server deployed to
+  Fly by `deploy.yml`), `harness/ruken/` (Ruken's stand-in; `pnpm test:ruken`, `pnpm serve:ruken`).
 
 ## Stack
 

@@ -1,0 +1,16 @@
+{
+  "name": "test-room",
+  "private": true,
+  "type": "module",
+  "description": "The shared examples/test room server: one Colyseus room that shows who is here and where.",
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@colyseus/core": "0.18.30",
+    "@colyseus/schema": "5.0.52",
+    "@colyseus/ws-transport": "0.18.5"
+  }
+}

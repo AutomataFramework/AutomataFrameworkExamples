@@ -1,15 +1,30 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "scripts/**/*.ts",
-    "harness/cases/*/*.ts",
-    "tests/**/*.test.ts"
-  ],
-  "project": [
-    "scripts/**/*.ts",
-    "harness/**/*.ts",
-    "tests/**/*.ts"
-  ],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/**/*.ts",
+        "harness/cases/*/*.ts",
+        "tests/**/*.test.ts",
+        "spikes/*/main.ts",
+        "spikes/*/vite.config.ts"
+      ],
+      "project": [
+        "scripts/**/*.ts",
+        "harness/**/*.ts",
+        "tests/**/*.ts",
+        "spikes/**/*.ts"
+      ]
+    },
+    "servers/test-room": {
+      "entry": [
+        "main.ts"
+      ],
+      "project": [
+        "**/*.ts"
+      ]
+    }
+  },
   "ignoreBinaries": [
     "nvidia-smi"
   ],
@@ -21,6 +36,7 @@
     "vite"
   ],
   "ignore": [
-    ".claude/**"
+    ".claude/**",
+    "ruken/**"
   ]
 }
