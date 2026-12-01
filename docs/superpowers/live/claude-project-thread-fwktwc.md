@@ -1,0 +1,4 @@
+- Task: run lint and the typecheck in Examples CI (spec 2026-12-01-examples-typecheck-ci-design.md).
+- Last commit: ce98603 (2026-12-01T18:35:08Z)
+- Next: open the draft PR, CI green, one review, merge.
+- Open decisions: none.
