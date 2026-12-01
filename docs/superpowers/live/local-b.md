@@ -1,4 +1,0 @@
-- Task: Stage 0 Ruken spike, PR B (game, room server, stand-in, Ruken journeys)
-- Last commit: beef6c2 (2026-12-01T17:21:30Z)
-- Next: harness piece 2 and the Ruken journeys (plan Tasks 3 and 6), then check-fly-room (Task 7)
-- Open decisions: none; PR A (#27) auto-merge queued
