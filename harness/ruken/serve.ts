@@ -11,8 +11,8 @@ const standIn = await startStandIn({
 })
 const search = `?room=${encodeURIComponent(room.origin)}`
 console.log(`Room server: ${room.origin}`)
-console.log(`Play: ${standIn.play(GAME, PASSES[0]!, search)}`)
-console.log(`Second pass: ${standIn.play(GAME, PASSES[1]!, search)}`)
+console.log(`Play: ${standIn.play(GAME, PASSES[0], search)}`)
+console.log(`Second pass: ${standIn.play(GAME, PASSES[1], search)}`)
 const stop = async () => {
   await standIn.close()
   await room.close()
