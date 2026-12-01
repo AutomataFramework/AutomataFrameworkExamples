@@ -23,6 +23,8 @@ Closed milestones and standing permissions. Carried forward from
   (account snekprty). First deployed 2026-12-01 17:54 UTC by `deploy.yml` run 46708502459 from `main` 4ffb136: one
   shared-cpu-1x 256 MB machine in ord, auto-stop "stop", min 0, confirmed stopped 18:03:41 UTC. Actions secret
   `FLY_API_TOKEN` (deploy token for that one app, 8760h) set by the owner on the Mac at 17:53 UTC. PRs #27 and #29.
+- Stage 0 spike done (recorded 2026-12-01 19:38 UTC): the Ruken test game, PR #38 merged at 0b5f54a, room server on
+  the Fly app above. The gamepad and second-device checks are assumed to pass, not tested (owner, 19:31 UTC).
 
 ## Budgets
 
