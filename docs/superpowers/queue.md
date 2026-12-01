@@ -4,6 +4,6 @@ The work list, in roadmap order. The coordinator reads it on every wake and star
 
 | Item | Lane | Waits on | Status |
 |---|---|---|---|
-| [FIRST ITEM] | [LANE] | nothing | waiting |
-
-Kinds of first item a project often starts with: [OPEN FLAKES DOWN TO THE CAP], [APPROVED PICTURES FOR EVERY SCREEN], [ONE LIST OF SCREENS THAT EVERY WHOLE-SITE CHECK READS], [UPTIME CHECK AND ONE-COMMAND ROLLBACK].
+| Kit v8 setup: rules, hooks, CI gate, previews | 2 | nothing | building |
+| Stage 0 spike: a test game on Ruken that loads, keeps a save across a reload, takes a gamepad and connects an online room | 2 | kit v8 setup in Framework and Examples | waiting |
+| GPU pod check rebuilt from the old RunPod gate (`1e7df06`), with a sweep for stray `ax-ci-*` pods | 3 | kit v8 setup | waiting |
