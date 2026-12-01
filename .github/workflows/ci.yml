@@ -1,9 +1,9 @@
 # The merge gate on GitHub's runners, which are free on this public repo. `plan` decides which checks a change needs:
 # a pull request that changes only Markdown people read (CLAUDE.md and docs/) skips `checks`. `checks` runs the Node tests and the
-# content-licence check, `commit-authors` checks the names and words of a pull request, and `gate` is the one check
-# `main` requires: it passes only when every job that applies ran and passed. The private-names check is its own
-# workflow (`private-names.yml`), because it needs a secret that a fork's pull request must never reach. Every action
-# is pinned to a commit.
+# content-licence check, `static` runs lint and the typecheck beside it, `commit-authors` checks the names and words
+# of a pull request, and `gate` is the one check `main` requires: it passes only when every job that applies ran and
+# passed. The private-names check is its own workflow (`private-names.yml`), because it needs a secret that a fork's
+# pull request must never reach. Every action is pinned to a commit.
 name: ci
 
 on:
@@ -104,6 +104,26 @@ jobs:
       - name: Every content file is under a content notice
         run: node scripts/check-content-license.ts
 
+  static:
+    needs: plan
+    if: needs.plan.outputs.docs != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.21.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+
   games:
     needs: plan
     if: needs.plan.outputs.docs != 'true' && needs.plan.outputs.games == 'true'
@@ -190,7 +210,7 @@ jobs:
       - run: bun test ./.claude/hooks/
 
   gate:
-    needs: [rules, plan, checks, games, ruken, commit-authors]
+    needs: [rules, plan, checks, static, games, ruken, commit-authors]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -201,6 +221,7 @@ jobs:
           RULES: ${{ needs.rules.result }}
           DOCS: ${{ needs.plan.outputs.docs }}
           CHECKS: ${{ needs.checks.result }}
+          STATIC: ${{ needs.static.result }}
           GAMES: ${{ needs.games.result }}
           HAS_GAMES: ${{ needs.plan.outputs.games }}
           RUKEN: ${{ needs.ruken.result }}
@@ -208,10 +229,11 @@ jobs:
           AUTHORS: ${{ needs.commit-authors.result }}
           EVENT: ${{ github.event_name }}
         run: |
-          echo "plan: $PLAN (docs only: $DOCS), checks: $CHECKS, games: $GAMES (applies: $HAS_GAMES), ruken: $RUKEN (applies: $HAS_RUKEN), commit-authors: $AUTHORS"
+          echo "plan: $PLAN (docs only: $DOCS), checks: $CHECKS, static: $STATIC, games: $GAMES (applies: $HAS_GAMES), ruken: $RUKEN (applies: $HAS_RUKEN), commit-authors: $AUTHORS"
           [ "$PLAN" = success ] || exit 1
           [ "$RULES" = success ] || exit 1
           if [ "$DOCS" = true ]; then [ "$CHECKS" = skipped ] || exit 1; else [ "$CHECKS" = success ] || exit 1; fi
+          if [ "$DOCS" = true ]; then [ "$STATIC" = skipped ] || exit 1; else [ "$STATIC" = success ] || exit 1; fi
           if [ "$DOCS" != true ] && [ "$HAS_GAMES" = true ]; then [ "$GAMES" = success ] || exit 1; else [ "$GAMES" = skipped ] || exit 1; fi
           if [ "$DOCS" != true ] && [ "$HAS_RUKEN" = true ]; then [ "$RUKEN" = success ] || exit 1; else [ "$RUKEN" = skipped ] || exit 1; fi
           if [ "$EVENT" = push ]; then [ "$AUTHORS" = skipped ]; else [ "$AUTHORS" = success ]; fi
