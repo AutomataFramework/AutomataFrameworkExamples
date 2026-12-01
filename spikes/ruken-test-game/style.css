@@ -1,0 +1,16 @@
+/* One screen in three rows: the room line, the game, the number with its button. Nothing overlaps at any size. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: system-ui, sans-serif; }
+.screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; gap: 12px; padding: 12px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.top p { margin: 0; font-size: 1.25rem; }
+.field { min-height: 0; display: flex; align-items: center; justify-content: center; }
+/* `run()` sizes a canvas to the whole window; here it fits its row instead. */
+#game { width: 100% !important; height: 100% !important; object-fit: contain; image-rendering: auto; touch-action: none; }
+.bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
+#count { font-size: 3rem; font-weight: 700; min-width: 2ch; text-align: center; }
+button { min-height: 56px; padding: 12px 24px; border: 0; border-radius: 12px; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+#add { background: #ffec27; color: #1d2b53; }
+#retry { background: #29adff; color: #1d2b53; min-height: 48px; }
+button:focus { outline: none; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

@@ -28,7 +28,7 @@ export function gameHeaders(site: string, connect: string, secondsLeft: number):
 }
 
 /** A path Ruken can serve: no empty, `.` or `..` part and no backslash, as its `normalizePath` refuses them. */
-function normalizePath(path: string): string | null {
+export function normalizePath(path: string): string | null {
   if (path.length > MAX_PATH_LENGTH || path.includes('\\')) return null
   const parts = path.split('/')
   if (parts.some((part) => part === '' || part === '.' || part === '..')) return null

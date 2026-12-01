@@ -6,12 +6,15 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "test": "bun test",
-    "lint": "oxlint --deny-warnings",
+    "lint": "oxlint --deny-warnings --ignore-pattern 'ruken/**'",
     "knip": "knip",
     "check:games": "node harness/run.ts check",
     "build:games": "node harness/run.ts build",
     "harness": "node harness/run.ts",
-    "newcomer": "node harness/newcomer.ts"
+    "newcomer": "node harness/newcomer.ts",
+    "build:ruken": "vite build spikes/ruken-test-game",
+    "check:ruken": "node scripts/check-ruken-files.ts ruken/test-game && node scripts/check-ruken-built.ts",
+    "test:ruken": "node harness/run.ts --piece 2"
   },
   "devDependencies": {
     "@automataframework/2d": "0.0.1-preview.16.sha-dfb9cf4",

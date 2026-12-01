@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "controls",
+  "kind": "controls",
+  "actions": [
+    {
+      "id": "move",
+      "label": "Move",
+      "kind": "stick",
+      "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+      "pad": ["stick:left", "dpad"]
+    },
+    { "id": "add", "label": "Add one", "kind": "button", "keys": ["Space", "Enter"], "pad": ["button:0"] }
+  ],
+  "players": []
+}

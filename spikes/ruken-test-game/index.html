@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Test game</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="screen">
+      <header class="top">
+        <p id="room-line" role="status">Finding other players...</p>
+        <button id="retry" type="button" hidden>Try again</button>
+      </header>
+      <div class="field"><canvas id="game" width="320" height="180" aria-label="The game"></canvas></div>
+      <footer class="bottom">
+        <output id="count" aria-label="Your number">0</output>
+        <button id="add" type="button">Tap or press A to add one</button>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
