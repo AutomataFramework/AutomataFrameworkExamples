@@ -96,7 +96,7 @@ export async function startStandIn(options: {
 
   const page = (src: string) => `<!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Play</title></head>
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Play</title><link rel="icon" href="data:," /></head>
   <body style="margin:0">
     <iframe allow="gamepad" src="${src}" title="Game" style="border:0;display:block;width:100vw;height:100vh"></iframe>
   </body>
