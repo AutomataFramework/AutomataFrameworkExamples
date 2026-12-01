@@ -1,7 +1,7 @@
 - Task: plan audit of the Stage 0 Ruken spike, the Plan section of `docs/superpowers/specs/2026-12-01-ruken-spike-design.md`.
-- Last commit examined: 2032030 (head of pull request #22, branch `claude/project-thread-nqqa8j`).
-- Next step: the plan session fixes the three Important findings; this auditor rechecks only the fix.
-- Open decisions: the owner's yes to defer the uptime check (finding I2); permissions 4 and 5 asked by name.
+- Last commit examined: 0f183a5 (the fix recheck; first round at 2032030), pull request #22.
+- Next step: none for this auditor; the plan passed.
+- Open decisions: the owner's yes to permissions 4, 5 and 6, asked by name before Tasks 9 and 10.
 
 # Plan audit 1: Stage 0 spike, a test game on Ruken
 
@@ -126,3 +126,19 @@ caller; a text search agrees). The patterns named fit the code they describe.
 4. **Found on the way:** see P1 to P3. All three are reported, not fixed here, as `CLAUDE.md` asks.
 
 The builder as Opus 5.5, high, fits Settings ("high for a job marked hard").
+
+## Recheck of the fix: 0f183a5 PASS
+
+Read only the fix diff, 62d172b..0f183a5, 2026-12-01.
+
+- **I1 fixed.** `vite.config.ts` sets `build.assetsDir` to `files`, which is not in `CONTENT_FOLDERS`.
+  `check-ruken-built.ts` gains `contentFiles`, built on `isContent` (exported, and the script's `main()` runs only
+  when called directly, so importing it is safe), with a test that names `assets/a.js` and `files/a.png` and passes
+  `files/a.js` and `index.html`; `check:ruken` fails on any content file, and Task 5 runs the licence check too.
+- **I2 fixed.** Permission 6 asks the owner by name to put off the uptime check, with its reasons, and Task 9's first
+  step stops and reports without that yes on record.
+- **I3 fixed.** Task 10 says no session plays, measures or runs the game on the Mac; the Mac session does the
+  account steps only (Ruken's app on this repo, the draft game, the Fly bill) by the owner's typed word and stops
+  before Play; the owner walks by hand from `docs/ruken-spike-walk.md`, and an undone step is reported as not
+  measured.
+- **Nits:** N1 to N8 are taken in as written. Criterion 8's wording in the spec now matches Task 10.
