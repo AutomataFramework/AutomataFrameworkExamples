@@ -1,0 +1,4 @@
+- Task: make `bun check` real and green in Examples (tsconfig, types, fix the 6 type errors).
+- Last commit: 11bfe3d (2026-12-01T18:16:25Z)
+- Next: commit, push, open the draft pull request, one review (lane 2).
+- Open decisions: adding the typecheck to CI is a CI workflow change (lane 3), asked of the owner separately.
