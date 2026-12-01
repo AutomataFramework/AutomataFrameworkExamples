@@ -20,6 +20,9 @@ const TEXT_ENDINGS = /\.(html|css|js|mjs)$/
 /** A quoted or `url(...)` address that starts at the top of the site and names a file (it has an ending). */
 const FROM_THE_TOP = /["'`(]\s*\/(?!\/)([\w\-./]+\.[A-Za-z0-9]+)(?=[\s"'`)?#])/g
 
+/** In HTML, a src, href, action or poster that starts at the top of the site, quoted or not, with or without an ending. */
+const HTML_FROM_THE_TOP = /\b(?:src|href|action|poster)\s*=\s*["']?\/(?!\/)([^"'\s>]*)/gi
+
 const count = (n: number) => n.toLocaleString('en-US')
 
 /** Everything wrong with one folder, from its file list and the text of its HTML, CSS and JS. Pure. */
@@ -45,7 +48,8 @@ export function rukenFileProblems(files: readonly GameFile[], texts: Readonly<Re
   }
   for (const [path, text] of Object.entries(texts)) {
     const seen = new Set<string>()
-    for (const [, address] of text.matchAll(FROM_THE_TOP)) {
+    const found = [...text.matchAll(FROM_THE_TOP), ...(path.endsWith('.html') ? text.matchAll(HTML_FROM_THE_TOP) : [])]
+    for (const [, address] of found) {
       if (address === undefined || seen.has(address)) continue
       seen.add(address)
       problems.push(`${path} asks for /${address} from the top of the site. Ruken needs ./${address}.`)

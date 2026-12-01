@@ -44,6 +44,23 @@ describe("Ruken's file rules", () => {
     expect(problemsWith((g) => g.files.push(file('a/../b.js')))).toEqual(["a/../b.js has a name Ruken can't serve."])
   })
 
+  test('in HTML, src, href, action or poster from the top of the site fails, with or without an ending or quotes', () => {
+    const html = (text: string) => problemsWith((g) => (g.texts['index.html'] = text))
+    expect(html('<a href="/play">Play</a>')).toEqual([
+      'index.html asks for /play from the top of the site. Ruken needs ./play.',
+    ])
+    expect(html('<form action="/save"></form>')).toEqual([
+      'index.html asks for /save from the top of the site. Ruken needs ./save.',
+    ])
+    expect(html('<script src="/main"></script>')).toEqual([
+      'index.html asks for /main from the top of the site. Ruken needs ./main.',
+    ])
+    expect(html('<video poster="/p"></video>')).toEqual(['index.html asks for /p from the top of the site. Ruken needs ./p.'])
+    expect(html('<img src=/a.png>')).toEqual(['index.html asks for /a.png from the top of the site. Ruken needs ./a.png.'])
+    expect(html("<a href='/'>Home</a>")).toEqual(['index.html asks for / from the top of the site. Ruken needs ./.'])
+    expect(html('<script src="//cdn.example/a.js"></script><a href="./play">Play</a>')).toEqual([])
+  })
+
   test('an address from the top of the site fails, in HTML, CSS and JS', () => {
     expect(problemsWith((g) => (g.texts['index.html'] = '<script src="/main.js"></script>'))).toEqual([
       'index.html asks for /main.js from the top of the site. Ruken needs ./main.js.',
