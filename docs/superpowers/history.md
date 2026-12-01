@@ -19,6 +19,10 @@ Closed milestones and standing permissions. Carried forward from
 - Stage 0 spike, more (the owner, decision card 2026-12-01 17:06 UTC): a `FLY_API_TOKEN` Actions secret scoped to the
   one Fly.io app `automata-examples-rooms`, made on the owner's Mac; Ruken's GitHub app installed for this repo only,
   read access. The room server's uptime check waits for its queue item.
+- Fly.io room server (recorded 2026-12-01 18:04 UTC): app `automata-examples-rooms` in the owner's personal Fly org
+  (account snekprty). First deployed 2026-12-01 17:54 UTC by `deploy.yml` run 46708502459 from `main` 4ffb136: one
+  shared-cpu-1x 256 MB machine in ord, auto-stop "stop", min 0, confirmed stopped 18:03:41 UTC. Actions secret
+  `FLY_API_TOKEN` (deploy token for that one app, 8760h) set by the owner on the Mac at 17:53 UTC. PRs #27 and #29.
 
 ## Budgets
 
