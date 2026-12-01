@@ -1,9 +1,10 @@
-# The merge gate on GitHub's runners, which are free on this public repo. `plan` decides which checks a change needs:
-# a pull request that changes only Markdown people read (CLAUDE.md and docs/) skips `checks`. `checks` runs the Node tests and the
-# content-licence check, `static` runs lint and the typecheck beside it, `commit-authors` checks the names and words
-# of a pull request, and `gate` is the one check `main` requires: it passes only when every job that applies ran and
-# passed. The private-names check is its own workflow (`private-names.yml`), because it needs a secret that a fork's
-# pull request must never reach. Every action is pinned to a commit.
+# The merge gate on GitHub's runners, which are free on this public repo. `plan` decides which checks a change
+# needs: a pull request that changes only Markdown people read (CLAUDE.md and docs/) skips `checks`, `static`,
+# `games` and `ruken`. `checks` runs the Node tests and the content-licence check, `static` runs lint and the
+# typecheck beside it, `rules` runs the hook tests on every run, `commit-authors` checks the names and words of a
+# pull request, and `gate` is the one check `main` requires: it passes only when every job that applies ran and
+# passed. The private-names check is its own workflow (`private-names.yml`), because it needs a secret that a
+# fork's pull request must never reach. Every action is pinned to a commit.
 name: ci
 
 on:
