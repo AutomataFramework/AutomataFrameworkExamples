@@ -7,9 +7,9 @@ Expected duration: under 1 hour of build after the plan audit.
 ## Why
 
 `bun check` failed on `main` for every file and nothing noticed, because no CI job runs it. PR #32 (merged at 49f6e22)
-made it real and green and added `pnpm typecheck`. `pnpm lint` (oxlint, `--deny-warnings`) is not run in CI either. The
-kit's `release` skill expects lint, typecheck, build and tests to run in CI in parallel, gathered by the one gate. Until they run
-there, a type error or a lint error can merge. Both pass on `main` at 49f6e22 today.
+made it real and green and added `pnpm typecheck`. `pnpm lint` (oxlint, `--deny-warnings`) is not run in CI either.
+The kit's `release` skill expects lint, typecheck, build and tests to run in CI in parallel, gathered by the one gate.
+Until they run there, a type error or a lint error can merge. Both pass on `main` at 49f6e22 today.
 
 ## Outcome
 

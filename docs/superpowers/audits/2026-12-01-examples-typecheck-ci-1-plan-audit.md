@@ -1,7 +1,7 @@
-Current task: plan audit of the Examples CI lint and typecheck spec (PR #34), round 1.
-Last commit examined: bdeb4e0 (spec), against main 49f6e22.
-Next step: the builder thread "Fix Examples type check" fixes the Important finding; this auditor rechecks only that fix.
-Open decisions: none for the owner, unless the builder picks fix B below.
+Current task: plan audit of the Examples CI lint and typecheck spec (PR #34), round 1, recheck done.
+Last commit examined: 9159bcb (fix), after bdeb4e0 (spec), against main 49f6e22.
+Next step: none; the plan audit passes and the build may start once the spec merges.
+Open decisions: none.
 
 # Plan audit 1: lint and the typecheck in Examples CI
 
@@ -69,3 +69,13 @@ names the new job and `gate`'s list. Say "the header comment" so the diff check 
 
 The builder sends the fix commit to this thread. This auditor reads only the spec diff from bdeb4e0 and posts a new
 verdict line on #34.
+
+## Recheck at 9159bcb
+
+**9159bcb PASS**
+
+Read only the spec diff `bdeb4e0..9159bcb`. Finding 1 is fixed: the spec now plans a `static` job beside `checks`
+with the same docs condition, the same pinned setup and its own install, then `pnpm lint` and `pnpm typecheck`, and
+`gate` gets `static` in its needs, env, echo and docs rule. Criteria 1, 2, 4 and 5, the Boundaries bullet and plan
+rows 1, 2 and 4 all match it, and nothing in them still names steps in `checks`. Finding 2 is fixed: criterion 5 says
+"the header comment". New Nit, not blocking: line 11 of the spec now runs to 129 columns where the rest wraps at 120.
