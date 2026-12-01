@@ -1,0 +1,59 @@
+# Deploys the shared examples/test room server (`servers/test-room/`) to Fly.io, by hand only. Run it with
+# `gh workflow run deploy.yml`; roll back with `gh workflow run deploy.yml -f rollback=v3`, which puts that release's
+# image back. After a deploy it checks the server answers, then that Fly runs it on one smallest machine that stops
+# when nobody is connected (`scripts/check-fly-room.ts`). The token is a Fly deploy token for this one app.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: A Fly release to put back, such as v3. Empty deploys main.
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-test-room
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP: automata-examples-rooms
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - name: Only main deploys
+        env:
+          REF: ${{ github.ref }}
+        run: '[ "$REF" = refs/heads/main ] || { echo "Deploys run from main only, not $REF."; exit 1; }'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.21.0
+      - name: Deploy, or put a release back
+        env:
+          ROLLBACK: ${{ inputs.rollback }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ROLLBACK" ]; then
+            flyctl deploy --remote-only --ha=false --config servers/test-room/fly.toml \
+              --dockerfile servers/test-room/Dockerfile .
+          else
+            version="${ROLLBACK#v}"
+            image="$(flyctl releases --app "$APP" --image --json |
+              jq -r --argjson v "$version" '.[] | select(.Version == $v) | .ImageRef')"
+            [ -n "$image" ] || { echo "No release $ROLLBACK with an image."; exit 1; }
+            flyctl deploy --ha=false --config servers/test-room/fly.toml --image "$image"
+          fi
+      - name: The server answers
+        run: curl --fail --silent --show-error --max-time 20 "https://$APP.fly.dev/health"
+      - name: One smallest machine, stopped when idle
+        run: node scripts/check-fly-room.ts "$APP" --wait-stopped 900
