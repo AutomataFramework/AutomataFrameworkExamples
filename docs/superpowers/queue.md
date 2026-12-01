@@ -4,6 +4,6 @@ The work list, in roadmap order. The coordinator reads it on every wake and star
 
 | Item | Lane | Waits on | Status |
 |---|---|---|---|
-| Kit v8 setup: rules, hooks, CI gate, previews | 2 | nothing | building |
-| Stage 0 spike: a test game on Ruken that loads, keeps a save across a reload, takes a gamepad and connects an online room | 2 | kit v8 setup in Framework and Examples | waiting |
-| GPU pod check rebuilt from the old RunPod gate (`1e7df06`), with a sweep for stray `ax-ci-*` pods | 3 | kit v8 setup | waiting |
+| Kit v8 setup: rules, hooks, CI gate, previews | 2 | nothing | merged |
+| Stage 0 spike: a test game on Ruken that loads, keeps a save across a reload, takes a gamepad and connects an online room | 2 | nothing | waiting |
+| GPU pod check rebuilt from the old RunPod gate (`1e7df06`), with a sweep for stray `ax-ci-*` pods | 3 | nothing | waiting |
