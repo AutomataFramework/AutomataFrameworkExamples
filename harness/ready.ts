@@ -11,7 +11,7 @@ import { type ProfileName, profiles } from './profiles.ts'
 /** Chromium flags that draw with Vulkan on a GPU machine. */
 const VULKAN_ARGS = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--no-sandbox']
 
-const types: Record<string, string> = {
+export const types: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',
