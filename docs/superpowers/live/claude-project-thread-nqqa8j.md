@@ -1,4 +1,0 @@
-- Task: Stage 0 spike spec (Ruken test game), lane 3, staged path.
-- Last commit: 9b504fd (2026-12-01 16:47 UTC)
-- Next: plan session adds the plan to the spec; a fresh session audits it.
-- Open decisions: owner permissions for the Fly.io deploy and the Ruken test game (asked by card).
