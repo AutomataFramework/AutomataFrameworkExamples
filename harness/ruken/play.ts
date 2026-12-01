@@ -11,7 +11,7 @@ import { type StandIn, startStandIn } from './stand-in.ts'
 export const BUILT = join(import.meta.dirname, '..', '..', 'ruken', 'test-game')
 /** The test game's public id on the stand-in: ten letters or digits, as Ruken's are. */
 export const GAME = 'rukentest1'
-export const PASSES = ['pass-one', 'pass-two']
+export const PASSES = ['pass-one', 'pass-two'] as const
 
 export type OnRuken = {
   context: BrowserContext
@@ -79,7 +79,7 @@ export async function openOnRuken(
 ): Promise<OnRuken> {
   if (!existsSync(join(BUILT, 'index.html'))) throw new Error('ruken/test-game is not there. Run pnpm build:ruken.')
   const game = options.game ?? GAME
-  const pass = options.pass ?? PASSES[0]!
+  const pass = options.pass ?? PASSES[0]
   const room = options.room
   const standIn =
     options.standIn ??

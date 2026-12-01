@@ -58,7 +58,7 @@ async function dragAndTap(page: Page, frame: Frame, profile: ProfileName): Promi
     await page.mouse.move(start.x + 80, start.y, { steps: 5 })
   } else {
     const cdp = await page.context().newCDPSession(page)
-    const touch = (type: string, x: number) =>
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number) =>
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: start.y }] })
     await touch('touchStart', start.x)
     for (let step = 1; step <= 5; step++) await touch('touchMove', start.x + step * 16)
@@ -193,14 +193,15 @@ export const cases: Case[] = [
         withBrowser(async (browser) => {
           const on = await openOnRuken(browser, 'computer', {
             room: room.origin,
-            before: (context) =>
-              context.addInitScript(() => {
+            before: async (context) => {
+              await context.addInitScript(() => {
                 const refuse = () => {
                   throw new DOMException('Refused here.', 'SecurityError')
                 }
                 Object.defineProperty(window, 'localStorage', { get: refuse })
                 Object.defineProperty(navigator, 'getGamepads', { value: refuse })
-              }),
+              })
+            },
           })
           try {
             const { page, frame } = on

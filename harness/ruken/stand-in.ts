@@ -54,7 +54,7 @@ const listen = (server: Server, port: number, host: string): Promise<number> =>
 
 export async function startStandIn(options: {
   folders: Record<string, string>
-  passes: string[]
+  passes: readonly string[]
   connect: string
 }): Promise<StandIn> {
   const strays: string[] = []

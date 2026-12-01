@@ -8,10 +8,11 @@ import { IDLE_MS, MAX_MESSAGES_PER_SECOND, MAX_PLAYERS, spotFrom } from './proto
 const Square = schema({ x: t.number(), y: t.number() }, 'Square')
 const Here = schema({ players: t.map(Square) }, 'Here')
 
+type HereState = InstanceType<typeof Here>
 type Seen = { last: number; windowStart: number; inWindow: number }
 
 export function makeTestRoom(deps: { now: () => number; sweepMs: number; connected: { count: number; most: number } }) {
-  return class TestRoom extends Room {
+  return class TestRoom extends Room<{ state: HereState }> {
     override maxClients = MAX_PLAYERS
     readonly #seen = new Map<string, Seen>()
 

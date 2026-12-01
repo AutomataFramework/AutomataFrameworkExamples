@@ -6,6 +6,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "test": "bun test",
+    "typecheck": "bun check",
     "lint": "oxlint --deny-warnings --ignore-pattern 'ruken/**'",
     "knip": "knip",
     "check:games": "node harness/run.ts check",
@@ -22,6 +23,8 @@
     "@automataframework/core": "0.0.1-preview.16.sha-dfb9cf4",
     "@automataframework/tools": "0.0.1-preview.16.sha-dfb9cf4",
     "@colyseus/sdk": "0.18.10",
+    "@types/bun": "1.4.5",
+    "@types/node": "24.19.4",
     "create-automata": "0.0.1-preview.16.sha-dfb9cf4",
     "knip": "6.48.0",
     "oxlint": "1.95.0",
