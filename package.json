@@ -17,6 +17,7 @@
     "@automataframework/2d": "0.0.1-preview.16.sha-dfb9cf4",
     "@automataframework/core": "0.0.1-preview.16.sha-dfb9cf4",
     "@automataframework/tools": "0.0.1-preview.16.sha-dfb9cf4",
+    "@colyseus/sdk": "0.18.10",
     "create-automata": "0.0.1-preview.16.sha-dfb9cf4",
     "knip": "6.48.0",
     "oxlint": "1.95.0",
