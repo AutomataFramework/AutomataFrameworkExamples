@@ -16,6 +16,9 @@ Closed milestones and standing permissions. Carried forward from
 - Stage 0 spike (the owner, decision card 2026-12-01 16:49 UTC): deploy one test room server to the owner's Fly.io
   account, smallest machine, stopped when idle; stop and report if it passes $5 a month. Add one test game to the
   owner's Ruken maker account, for test play only and never sent live, with the room host as its one website.
+- Stage 0 spike, more (the owner, decision card 2026-12-01 17:06 UTC): a `FLY_API_TOKEN` Actions secret scoped to the
+  one Fly.io app `automata-examples-rooms`, made on the owner's Mac; Ruken's GitHub app installed for this repo only,
+  read access. The room server's uptime check waits for its queue item.
 
 ## Budgets
 
