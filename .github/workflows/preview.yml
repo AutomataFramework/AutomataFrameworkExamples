@@ -51,7 +51,9 @@ jobs:
         with:
           node-version: 24.21.0
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Install packages (a stalled download stops here after 3 minutes)
+        run: pnpm install --frozen-lockfile
+        timeout-minutes: 3
       - run: pnpm build:games
       - run: pnpm build:splat
       - run: node scripts/preview.ts collect preview/dist
