@@ -19,10 +19,10 @@
     "serve:ruken": "node harness/ruken/serve.ts"
   },
   "devDependencies": {
-    "@automataframework/2d": "0.0.1-preview.88.sha-07dc58e",
-    "@automataframework/core": "0.0.1-preview.88.sha-07dc58e",
-    "@automataframework/shell": "0.0.1-preview.88.sha-07dc58e",
-    "@automataframework/tools": "0.0.1-preview.88.sha-07dc58e",
+    "@automataframework/2d": "0.0.1-preview.89.sha-2d3980a",
+    "@automataframework/core": "0.0.1-preview.89.sha-2d3980a",
+    "@automataframework/shell": "0.0.1-preview.89.sha-2d3980a",
+    "@automataframework/tools": "0.0.1-preview.89.sha-2d3980a",
     "@colyseus/sdk": "0.18.10",
     "@types/bun": "1.4.5",
     "@types/node": "24.19.4",

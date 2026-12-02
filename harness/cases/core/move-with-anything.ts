@@ -3,6 +3,7 @@
 // a person would, with the input it is about, and reads where the square is and what the store holds.
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
+import { pressToTry } from '../../ready.ts'
 import { looksApart } from '../../screen.ts'
 
 type Square = { position2D: { x: number; y: number }; shape2D: { color: string } }
@@ -192,6 +193,7 @@ export const cases: Case[] = [
         Object.defineProperty(navigator, 'getGamepads', { value: () => [pad, null, null, null] })
       })
       await page.reload()
+      await pressToTry(page)
       await newGame(page)
       const hold = (x: number, a: boolean): Promise<void> =>
         page.evaluate(

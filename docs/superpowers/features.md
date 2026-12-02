@@ -19,6 +19,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 
 | Journey | Case file | Case |
 | --- | --- | --- |
+| Opened fresh, the window waits, its first frame dimmed, under "Click to try", with the bar above it (name, Full screen, Mute, See the code); after the click it plays | `harness/cases/core/open-a-window.ts` | `core/window-waits-for-click-to-try` |
 | The window plays by itself: the seconds count and the balls move, seen 3 s apart; Escape stops the loop and Resume starts it | `harness/cases/core/open-a-window.ts` | `core/window-plays-pauses-and-resumes` |
 | On a phone held upright, "Play upright anyway" opens the window, which plays | `harness/cases/core/open-a-window.ts` | `core/window-plays-on-a-phone` |
 

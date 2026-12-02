@@ -50,7 +50,38 @@ async function plays(page: Page): Promise<void> {
   if (one.shot.equals(two.shot)) throw new Error('The two pictures are the same, 3 seconds apart: nothing moved.')
 }
 
+type Framed = { ready: boolean; waiting: boolean; state(): { tick: number } }
+
 export const cases: Case[] = [
+  {
+    id: 'core/window-waits-for-click-to-try',
+    slice: 'core',
+    check:
+      'Opened fresh, the window shows its first frame dimmed under "Click to try", with the bar above (name, Full screen, Mute, See the code); nothing moves until the click, then it plays.',
+    kind: 'page',
+    game,
+    profile: 'computer',
+    async run(page) {
+      // The harness pressed "Click to try" already; a fresh visit shows it again.
+      await page.reload()
+      await page.waitForFunction(() => (window as unknown as { __automata?: Framed }).__automata?.ready === true)
+      const bar = page.getByRole('banner')
+      for (const name of ['Full screen', 'Mute'])
+        if (!(await bar.getByRole('button', { name }).isVisible())) throw new Error(`The bar has no "${name}" button.`)
+      const code = await bar.getByRole('link', { name: 'See the code' }).getAttribute('href')
+      if (!code?.endsWith('/examples/core/open-a-window')) throw new Error(`"See the code" goes to ${code}.`)
+      if (!(await bar.getByText('Open a window', { exact: true }).isVisible())) throw new Error('The bar does not name the example.')
+      const cover = page.getByRole('button', { name: 'Click to try' })
+      if (!(await cover.isVisible())) throw new Error('There is no "Click to try" over the first frame.')
+      const first = await shell(page, (automata) => automata.state().tick)
+      await page.waitForTimeout(1000)
+      const still = await shell(page, (automata) => automata.state().tick)
+      if (still !== first) throw new Error(`The window played before the click (tick ${first}, then ${still}).`)
+      await cover.click()
+      await reaches(page, 'play')
+      await plays(page)
+    },
+  },
   {
     id: 'core/window-plays-pauses-and-resumes',
     slice: 'core',
