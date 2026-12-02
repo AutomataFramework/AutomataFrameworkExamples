@@ -48,6 +48,20 @@ describe('collect', () => {
     expect(page).toContain('<a href="./splat/">Splat</a>')
   })
 
+  test('keeps two examples with the same short name apart, and the front page asks for an example', () => {
+    const root = mkdtempSync(join(tmpdir(), 'preview-'))
+    for (const path of ['examples/input-move/dist', 'examples/physics-move/dist']) {
+      mkdirSync(join(root, path), { recursive: true })
+      writeFileSync(join(root, path, 'index.html'), `<p>${path}</p>`)
+    }
+    const out = join(root, 'out')
+    expect(collect(root, out).map((g) => g.folder)).toEqual(['input-move', 'physics-move'])
+    expect(readFileSync(join(out, 'physics-move', 'index.html'), 'utf8')).toBe('<p>examples/physics-move/dist</p>')
+    const page = readFileSync(join(out, 'index.html'), 'utf8')
+    expect(page).toContain('<h1>Pick an example</h1>')
+    expect(page).not.toContain('Pick a game')
+  })
+
   test('fails when no game was built, so the job never uploads an empty page', () => {
     expect(() => collect(mkdtempSync(join(tmpdir(), 'preview-')), join(tmpdir(), 'none'))).toThrow()
   })
