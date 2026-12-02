@@ -30,6 +30,7 @@ a script, not a case, so it has no row here.
 | With no storage and no pads the game still opens and plays | `harness/cases/ruken/controls.ts` | `ruken/plays-without-storage-or-pads` |
 | Two players in the room see each other move | `harness/cases/ruken/room.ts` | `ruken/two-players-see-each-other` |
 | With no room the game plays alone, and "Try again" finds the room | `harness/cases/ruken/room.ts` | `ruken/alone-then-try-again` |
+| Looked at twice, 3 seconds apart: a moved square has moved and the number holds | `harness/cases/ruken/live.ts` | `ruken/seen-apart` |
 | A save is kept when the game opens with a new pass | `harness/cases/ruken/saves.ts` | `ruken/keeps-save-across-pass` |
 | Another game on the same host does not see this game's save | `harness/cases/ruken/saves.ts` | `ruken/save-kept-apart-by-game` |
 
