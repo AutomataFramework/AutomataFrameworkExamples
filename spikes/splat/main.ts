@@ -80,7 +80,8 @@ if (held) {
 } else {
   let owed = 0
   app.ticker.add((ticker) => {
-    keep(frameTimes, ticker.deltaMS)
+    // elapsedMS is the real gap; deltaMS is capped at 100 ms, which would hide slow frames.
+    keep(frameTimes, ticker.elapsedMS)
     owed += ticker.deltaMS / 1000
     const steps = Math.min(MAX_STEPS, Math.floor(owed / STEP))
     owed = steps === MAX_STEPS ? 0 : owed - steps * STEP
