@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "move-with-anything",
+  "name": "Move with anything",
+  "size": [640, 360],
+  "languages": ["en"],
+  "start": "menu",
+  "content": [
+    { "id": "controls", "kind": "controls", "path": "screens/controls.json" },
+    { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
+    { "id": "page", "kind": "page", "path": "screens/page.json" },
+    { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
+    { "id": "menu", "kind": "screen", "path": "screens/menu.json" },
+    { "id": "pause", "kind": "screen", "path": "screens/pause.json" },
+    { "id": "controls-screen", "kind": "screen", "path": "screens/controls-screen.json" },
+    { "id": "move-controls", "kind": "screen", "path": "screens/move-controls.json" }
+  ],
+  "assets": []
+}
