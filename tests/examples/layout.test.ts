@@ -7,27 +7,8 @@ import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 import { smallExamples } from '../../harness/examples.ts'
-
-const CONFIG_KINDS = new Set(['controls', 'page', 'theme'])
-const SCREEN_KINDS = new Set(['screen', 'flow', 'hud'])
-
-/** The folder under `public/` that a file of this kind belongs in. */
-function folderFor(kind: string): 'config' | 'screens' | 'content' {
-  if (CONFIG_KINDS.has(kind)) return 'config'
-  if (SCREEN_KINDS.has(kind)) return 'screens'
-  return 'content'
-}
-
-type Listed = { id: string; kind: string; path: string }
-
-/** One plain sentence for each listed file that is not in its kind's folder. */
-function layoutProblems(example: string, listed: readonly Listed[]): string[] {
-  return listed.flatMap(({ id, kind, path }) => {
-    const folder = folderFor(kind)
-    if (path.startsWith(`${folder}/`)) return []
-    return [`${example}: "${id}" is a ${kind} file, so it goes in public/${folder}/, not public/${path}.`]
-  })
-}
+// The rule itself lives with the other example rules, which the hook and this test share.
+import { type Listed, folderFor, layoutProblems } from '../../scripts/example-rules.ts'
 
 /** Every example the harness builds (built `dist` folders left out). */
 const examples = (): string[] => smallExamples().map((example) => example.source)
