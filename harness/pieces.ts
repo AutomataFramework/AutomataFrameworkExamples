@@ -5,6 +5,10 @@ export const pieces: string[][] = [
   [
     'core/window-plays-pauses-and-resumes',
     'core/window-plays-on-a-phone',
+    'core/language-first-then-menu',
+    'core/plays-pauses-and-mixes-sound',
+    'core/phone-asks-to-turn-sideways',
+    'core/debug-window-opens',
     'splat/shows-on-phone',
     'splat/shows-on-tablet',
     'splat/shows-on-computer',

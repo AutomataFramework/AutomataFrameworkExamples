@@ -6,6 +6,15 @@ file that is not there, or when a harness case has no row. A new case gets a row
 
 Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 
+## Core: the page around the game (`core`, step 1: `examples/core/page-around-the-game`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| The language is asked first; Español puts the menu and the game's own HUD in Spanish | `harness/cases/core/page-around-the-game.ts` | `core/language-first-then-menu` |
+| New game plays (seconds count, dots move, seen 3 s apart); Escape pauses; Settings, Sound shows the mixer | `harness/cases/core/page-around-the-game.ts` | `core/plays-pauses-and-mixes-sound` |
+| A phone held upright is asked to turn sideways first; "Play upright anyway" reaches the menu | `harness/cases/core/page-around-the-game.ts` | `core/phone-asks-to-turn-sideways` |
+| `?debug` opens the debug window, which lists what it watches; without it there is none | `harness/cases/core/page-around-the-game.ts` | `core/debug-window-opens` |
+
 ## Core: the game loop and its state (`core`, step 2: `examples/core/open-a-window`)
 
 | Journey | Case file | Case |
