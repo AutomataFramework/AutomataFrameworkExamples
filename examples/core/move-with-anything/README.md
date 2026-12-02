@@ -9,7 +9,7 @@ top counts the changes. Controls, on the menu or the pause screen, moves any of 
 
 Everything is in `main.ts`, plus a few small files in `public/` and one word file.
 
-**Actions, not devices.** The game never asks which device was used. `public/screens/controls.json` names two actions:
+**Actions, not devices.** The game never asks which device was used. `public/config/controls.json` names two actions:
 
 - `move`, a stick: the four arrow keys, a gamepad's left stick or its d-pad, and a two-finger scroll (`"mouse":
   ["scroll"]`);
@@ -40,15 +40,16 @@ from it, so a save or a replay brings back the same colour.
 press the new key, pad button or mouse button. "Put the controls back" undoes every change. The choice is kept on the
 device. Escape and Tab can never be taken: they pause and move between buttons.
 
-The page around it is `startGame(game)` from `@automataframework/shell` and the files in `public/` (the screens sit in
-`public/screens/` here; the starter uses `public/content/`):
+The page around it is `startGame(game)` from `@automataframework/shell` and the files in `public/`. How the game is
+set up is in `config/`, what the player sees is in `screens/`, and what the game is made of would go in `content/`
+(this one has none):
 
 - `automata.json`: the name, the size (640 by 360), the language and the files.
-- `screens/controls.json`: the two actions, as above.
+- `config/controls.json`: the two actions, as above.
+- `config/page.json`: turns the flashing-lights warning off, since nothing here flashes.
 - `screens/flow.json`: the menu, play, pause, Controls and "Move the on-screen buttons".
 - `screens/menu.json`: one line on how to play, New game and Controls.
 - `screens/pause.json`, `screens/controls-screen.json`, `screens/move-controls.json`, `screens/hud.json`.
-- `screens/page.json`: turns the flashing-lights warning off, since nothing here flashes.
 
 The words ("Move", "Change colour", the line on the menu) are in `messages/en.json`.
 

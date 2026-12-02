@@ -27,15 +27,15 @@ one, `seconds`. Read it as `state.game.seconds`, and change it with `state.store
 such as the HUD hear the change. The `count` system writes it only when it changes, once a second.
 
 **The page around it** is one line, `startGame(game)` from `@automataframework/shell`, and the files in `public/`
-(the screens sit in `public/screens/` here; a game of your own may put them anywhere `automata.json` points to, and
-the starter uses `public/content/`, the folder for a game's own art and words):
+(how the game is set up is in `config/`, what the player sees is in `screens/`, and what the game is made of, such
+as levels, would go in `content/`):
 
 - `automata.json`: the name, the size (320 by 180), the language and the files. `"start": "play"` opens straight into
   the game, with no menu.
+- `config/page.json`: turns the flashing-lights warning off, since nothing here flashes.
 - `screens/flow.json`: play, and pause.
 - `screens/hud.json`: the seconds at the top. The shell adds the pause button.
 - `screens/pause.json`: the pause screen, with Resume.
-- `screens/page.json`: turns the flashing-lights warning off, since nothing here flashes.
 
 The words "Open a window" and "Seconds" are in `messages/en.json`; `automata()` in `vite.config.ts` brings them in.
 

@@ -3,7 +3,7 @@ import { type Game, type State, isDown, position, set, stick, trait, wasPressed 
 import { startGame } from '@automataframework/shell'
 
 // One square, moved by whatever the player has: a finger, a gamepad, the keys, the mouse or a trackpad. The game never
-// asks which: it reads two actions, "move" and "paint", named in `public/screens/controls.json`, and the framework
+// asks which: it reads two actions, "move" and "paint", named in `public/config/controls.json`, and the framework
 // turns every device into them. So the player can move any action to another key in Controls, and the game is unchanged.
 
 // The square is an entity in the game's world: a place, a shape, and how fast it goes.

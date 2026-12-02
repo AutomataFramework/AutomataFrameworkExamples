@@ -4,7 +4,7 @@ import { startGame } from '@automataframework/shell'
 
 // A game with almost nothing in it: three dots that drift and bounce, and a count of the seconds played. Everything
 // around it (the language question, the loading bar, the menu, pause, settings, the sound mixer and `?debug`) comes
-// from `startGame` and the files in `public/screens/`, so there is nothing more to write here.
+// from `startGame` and the files in `public/config/` and `public/screens/`, so there is nothing more to write here.
 
 // The dots are entities in the game's world: each has a place, a speed and a shape.
 const speed = trait('speed', { x: 0, y: 0 })

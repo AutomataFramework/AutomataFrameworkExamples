@@ -35,7 +35,8 @@ A game made with Automata has two halves, and this example keeps them apart the 
   sound.
 - `screens/menu.json`, `pause.json`, `settings.json`, `language.json`, `sound.json` and `hud.json` are the screens.
   Their words are word names (`newGame`, `settings`); the shell brings most of them in both languages.
-- `screens/page.json` turns the flashing-lights warning off, since nothing here flashes.
+- `config/page.json` turns the flashing-lights warning off, since nothing here flashes. How the game is set up goes
+  in `config/`, what the player sees in `screens/`, and what the game is made of, such as levels, in `content/`.
 
 **The game's own words** (its name and "Seconds played") are in `messages/en.json` and `messages/es.json`.
 `automata()` in `vite.config.ts` brings them in, in the languages `automata.json` lists: no other setup. Run
