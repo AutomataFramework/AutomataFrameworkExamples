@@ -23,10 +23,12 @@ export const NOTICE_WORDS = 'All rights reserved'
 /** File endings that are always content: pictures, sound, music, video, 3D models, fonts. */
 const CONTENT_ENDINGS = new Set([
   'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'tga', 'psd', 'aseprite', 'ase', 'svg', 'ico',
-  'wav', 'ogg', 'mp3', 'flac', 'm4a', 'aac', 'opus', 'mid', 'midi',
-  'mp4', 'webm', 'mov',
-  'glb', 'gltf', 'fbx', 'obj', 'blend', 'vox', 'ktx2', 'hdr', 'exr',
-  'ttf', 'otf', 'woff', 'woff2',
+  'tif', 'tiff', 'heic', 'heif', 'jxl', 'apng', 'dds', 'ktx', 'basis',
+  'wav', 'ogg', 'mp3', 'flac', 'm4a', 'aac', 'opus', 'mid', 'midi', 'aif', 'aiff', 'wma',
+  'mp4', 'webm', 'mov', 'm4v', 'avi', 'mkv',
+  'glb', 'gltf', 'fbx', 'obj', 'blend', 'vox', 'ktx2', 'hdr', 'exr', 'usdz', 'dae', 'stl',
+  'ply', 'splat', 'spz', 'ksplat',
+  'ttf', 'otf', 'woff', 'woff2', 'eot',
 ])
 
 /**
@@ -46,7 +48,7 @@ export function isContent(path: string): boolean {
   if (name === NOTICE) return false
   const ending = name.includes('.') ? (name.split('.').at(-1) ?? '').toLowerCase() : ''
   if (CONTENT_ENDINGS.has(ending)) return true
-  if (!path.startsWith(OWNER_GAMES)) return false
+  if (!path.toLowerCase().startsWith(OWNER_GAMES)) return false
   return parts.slice(0, -1).some((folder) => CONTENT_FOLDERS.has(folder.toLowerCase()))
 }
 

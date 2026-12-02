@@ -26,6 +26,14 @@ describe('what counts as content', () => {
   test('art is art in any folder', () => {
     expect(isContent('examples/core/move-with-anything/public/content/hero.png')).toBe(true)
   })
+  test('the less common art endings count by their ending too, now that a folder outside games/ does not', () => {
+    const endings = ['tif', 'tiff', 'heic', 'heif', 'jxl', 'apng', 'dds', 'ktx', 'basis', 'aif', 'aiff', 'wma',
+      'm4v', 'avi', 'mkv', 'eot', 'ply', 'splat', 'spz', 'ksplat', 'usdz', 'dae', 'stl']
+    for (const ending of endings) expect(isContent(`examples/core/x/public/content/a.${ending}`)).toBe(true)
+  })
+  test("the owner's games folder counts whatever its letters' case", () => {
+    expect(isContent('Games/2d/story/a.json')).toBe(true)
+  })
   test('code and docs are not content', () => {
     for (const path of ['games/2d/src/main.ts', 'README.md', 'scripts/check.ts', 'package.json']) {
       expect(isContent(path)).toBe(false)
