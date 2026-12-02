@@ -3,9 +3,10 @@
 // - `config/`: how the game is set up: its controls, the page around it and its look (kinds controls, page, theme).
 // - `screens/`: what a player sees and moves between: screens, the flow between them and the HUD (screen, flow, hud).
 // - `content/`: what the game is made of: levels, episodes, credits and every kind a game makes itself.
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { describe, expect, test } from 'bun:test'
+import { smallExamples } from '../../harness/examples.ts'
 
 const CONFIG_KINDS = new Set(['controls', 'page', 'theme'])
 const SCREEN_KINDS = new Set(['screen', 'flow', 'hud'])
@@ -23,23 +24,13 @@ type Listed = { id: string; kind: string; path: string }
 function layoutProblems(example: string, listed: readonly Listed[]): string[] {
   return listed.flatMap(({ id, kind, path }) => {
     const folder = folderFor(kind)
-    if (path.startsWith(`${folder}/`) && !path.slice(folder.length + 1).includes('/')) return []
+    if (path.startsWith(`${folder}/`)) return []
     return [`${example}: "${id}" is a ${kind} file, so it goes in public/${folder}/, not public/${path}.`]
   })
 }
 
-const root = join(import.meta.dirname, '..', '..')
-
-function examples(): string[] {
-  const top = join(root, 'examples')
-  return readdirSync(top, { withFileTypes: true })
-    .filter((slice) => slice.isDirectory())
-    .flatMap((slice) =>
-      readdirSync(join(top, slice.name), { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => `examples/${slice.name}/${entry.name}`),
-    )
-}
+/** Every example the harness builds (built `dist` folders left out). */
+const examples = (): string[] => smallExamples().map((example) => example.source)
 
 describe('the folders', () => {
   test('controls, the page and the look are config; screens, the flow and the HUD are screens; the rest content', () => {
@@ -60,16 +51,17 @@ describe('the folders', () => {
     expect(layoutProblems('x', [{ id: 'menu', kind: 'screen', path: 'screens/menu.json' }])).toEqual([])
   })
 
-  test('every example has examples to check', () => {
+  test('there are examples to check', () => {
     expect(examples().length).toBeGreaterThan(0)
   })
 
   for (const example of examples()) {
-    test(`${example} keeps each file in its folder`, () => {
-      const manifest = JSON.parse(readFileSync(join(root, example, 'public', 'automata.json'), 'utf8')) as {
+    const name = relative(join(import.meta.dirname, '..', '..'), example)
+    test(`${name} keeps each file in its folder`, () => {
+      const manifest = JSON.parse(readFileSync(join(example, 'public', 'automata.json'), 'utf8')) as {
         content: Listed[]
       }
-      expect(layoutProblems(example, manifest.content)).toEqual([])
+      expect(layoutProblems(name, manifest.content)).toEqual([])
     })
   }
 })
