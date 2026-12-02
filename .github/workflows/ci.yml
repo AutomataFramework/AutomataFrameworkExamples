@@ -100,7 +100,9 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24.21.0
-      - run: pnpm install --frozen-lockfile
+      - name: Install packages (a stalled download stops here after 3 minutes)
+        run: pnpm install --frozen-lockfile
+        timeout-minutes: 3
       - run: pnpm test
       - name: Every content file is under a content notice
         run: node scripts/check-content-license.ts
@@ -121,7 +123,9 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24.21.0
-      - run: pnpm install --frozen-lockfile
+      - name: Install packages (a stalled download stops here after 3 minutes)
+        run: pnpm install --frozen-lockfile
+        timeout-minutes: 3
       - run: pnpm lint
       - run: pnpm typecheck
 
@@ -138,7 +142,9 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24.21.0
-      - run: pnpm install --frozen-lockfile
+      - name: Install packages (a stalled download stops here after 3 minutes)
+        run: pnpm install --frozen-lockfile
+        timeout-minutes: 3
       - name: Every game and example checks itself
         run: pnpm check:games
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -164,7 +170,9 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24.21.0
-      - run: pnpm install --frozen-lockfile
+      - name: Install packages (a stalled download stops here after 3 minutes)
+        run: pnpm install --frozen-lockfile
+        timeout-minutes: 3
       - run: pnpm check:ruken
       - run: pnpm test:ruken
       - if: failure()
