@@ -6,10 +6,10 @@
   "languages": ["en"],
   "start": "play",
   "content": [
-    { "id": "flow", "kind": "flow", "path": "content/flow.json" },
-    { "id": "page", "kind": "page", "path": "content/page.json" },
-    { "id": "hud", "kind": "hud", "path": "content/hud.json" },
-    { "id": "pause", "kind": "screen", "path": "content/pause.json" }
+    { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
+    { "id": "page", "kind": "page", "path": "screens/page.json" },
+    { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
+    { "id": "pause", "kind": "screen", "path": "screens/pause.json" }
   ],
   "assets": []
 }
