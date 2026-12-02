@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { collect, commentBody, marker, ourComment, previewLink, title } from '../../scripts/preview.ts'
+import { bodyMarker, bodyWithLink, collect, commentBody, marker, ourComment, previewLink, title } from '../../scripts/preview.ts'
 
 const uploaded = `
 Uploaded automata-examples-preview (4.20 sec)
@@ -74,5 +74,53 @@ describe('the comment', () => {
     expect(body).toContain('**[Play the examples for this pull request](https://pr-50-x.ruken-beta.workers.dev)**')
     expect(ourComment([{ id: 1, body, user: { login: 'mcthaydt' } }])).toBeNull()
     expect(ourComment([{ id: 2, body, user: { login: 'github-actions[bot]' } }])).toBe(2)
+  })
+})
+
+describe('bodyWithLink', () => {
+  const link = 'https://pr-67-automata-examples-preview.ruken-beta.workers.dev'
+  const line = `**[Play the examples for this pull request](${link})** ${bodyMarker}`
+  const attribution = '<!-- claude-projects-attribution: {} -->\n_Requested by **Someone** · [thread](https://x)_'
+
+  test('puts the link on the first line, so it is the first thing anyone sees', () => {
+    expect(bodyWithLink('## Lane\n\n2\n\nRequested by **McThayDT**', link)).toBe(
+      `${line}\n\n## Lane\n\n2\n\nRequested by **McThayDT**`,
+    )
+  })
+
+  test('keeps the two attribution lines first and the last line last', () => {
+    const next = bodyWithLink(`${attribution}\n\n## Lane\n\nRequested by **McThayDT**`, link)
+    expect(next).toBe(`${attribution}\n\n${line}\n\n## Lane\n\nRequested by **McThayDT**`)
+    expect(next?.split('\n').at(-1)).toBe('Requested by **McThayDT**')
+  })
+
+  test('replaces its own line on a later push instead of adding another', () => {
+    const old = `**[Play](https://old.example)** ${bodyMarker}\n\ntext`
+    expect(bodyWithLink(old, link)).toBe(`${line}\n\ntext`)
+    expect(bodyWithLink(`${line}\n\ntext`, link)).toBeNull()
+  })
+
+  test('leaves alone a body where a person already put the link', () => {
+    expect(bodyWithLink(`Play it: ${link}\n\ntext`, link)).toBeNull()
+  })
+
+  test('works on an empty body and keeps Windows line endings', () => {
+    expect(bodyWithLink(null, link)).toBe(line)
+    expect(bodyWithLink('a\r\nb', link)).toBe(`${line}\r\n\r\na\r\nb`)
+  })
+})
+
+describe('the preview workflow', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/preview.yml', import.meta.url), 'utf8')
+
+  test('shows the link on the check and the pull request as a deployment', () => {
+    expect(workflow).toMatch(/environment:\n\s+name: preview\n\s+url: \$\{\{ steps\.upload\.outputs\.link/)
+    expect(workflow).toMatch(/- name: Upload this pull request's \w+\n\s+id: upload/)
+    expect(workflow).toContain('echo "link=$link" >> "$GITHUB_OUTPUT"')
+  })
+
+  test('writes the link in the run summary and at the top of the pull request', () => {
+    expect(workflow).toContain('>> "$GITHUB_STEP_SUMMARY"')
+    expect(workflow).toContain('run: node scripts/preview.ts body')
   })
 })
