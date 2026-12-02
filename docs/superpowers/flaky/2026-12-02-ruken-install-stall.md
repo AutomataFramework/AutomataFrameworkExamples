@@ -1,9 +1,10 @@
 # The ruken job's `pnpm install` stalls on a download until the job's 15 minutes cancel it
 
-Cause: a network dependency. `pnpm install --frozen-lockfile` reached 233 of 235 packages downloaded within 3
-seconds, then printed nothing for 14 minutes until the job limit (`timeout-minutes: 15`) cancelled it. No code is
-involved: the lockfile resolves every package from the npm registry, and the same commit installed in 4 seconds in
-its merge-queue run. Which package stalled is not known; pnpm prints no name for a download in flight.
+Cause: a network dependency, most likely, not proven. `pnpm install --frozen-lockfile` reached 233 of 235 packages
+downloaded within 3 seconds, then printed nothing for 14 minutes until the job limit (`timeout-minutes: 15`)
+cancelled it. The lockfile resolves every package from the npm registry, and the same commit installed in 4 seconds
+in its merge-queue run, which points away from our code. Which package stalled, and where inside pnpm, is not known:
+pnpm prints no name for a download in flight, and its own 60-second request limit did not end the stall.
 
 - Seen: `main` push run 46896930763 at 43a7f1b (#57's merge), job `ruken` (143515867642), on an Azure runner
   (westcentralus) in the pinned Playwright container. Install started 13:57:16 UTC, last progress line 13:57:19,
@@ -11,7 +12,7 @@ its merge-queue run. Which package stalled is not known; pnpm prints no name for
 - Green: the same commit 43a7f1b in merge-queue run 46896603028: the ruken install took 4 s and the job passed.
   Never rerun to green.
 - First time seen: the 19 most recent `ci` runs that installed hold 76 install steps (`checks`, `static`, `games`,
-  `ruken`); the other 75 took 2 to 5 seconds. The cancelled runs of PR #58 (46897826694, 46899154674) are not this: a newer
+  `ruken`); the other 75 took 2 to 5 seconds (one later ruken install, on #60, took 8). The cancelled runs of PR #58 (46897826694, 46899154674) are not this: a newer
   push replaced them (`cancel-in-progress` on pull requests), and their ruken jobs never started an install.
 - Fix: every `pnpm install` step in `ci.yml` is named "Install packages (a stalled download stops here after 3
   minutes)" and carries `timeout-minutes: 3`, so a stall fails in 3 minutes on a step that says what it is, not at

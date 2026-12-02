@@ -56,6 +56,9 @@ describe('package installs in CI', () => {
     (_name, text, count) => {
       const found = installs(text)
       expect(found.length).toBe(count)
+      // Every `pnpm install` of any form is one of the steps checked here, and none may carry on after failing.
+      expect(text.match(/pnpm install/g)?.length).toBe(count)
+      expect(text).not.toContain('continue-on-error')
       for (const match of found) {
         const [step, , rest] = match
         expect(step).toContain('name: Install packages')
