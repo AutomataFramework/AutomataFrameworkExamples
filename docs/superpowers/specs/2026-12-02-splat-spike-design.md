@@ -24,13 +24,24 @@ the sector with a walk cycle. One harness case per screen shows both and measure
 - **The pipeline.** A blockout is a list of boxes, each with a colour. Each box face is sampled on a grid into flat
   splats (thin along the face's normal), shaded once by a fixed light. The character is a list of parts, each an
   ellipsoid tied to one bone; each part's surface is sampled into splats. Both come out as the same splat cloud: plain
-  `Float32Array`s of centres, 3D covariances and colours (Data Locality; the cloud is shared data, Flyweight).
+  `Float32Array`s of centres, 3D covariances and colours (Data Locality). The character's splats stay in their bone's
+  own space and are moved by the bone each frame, and every splat draws with one shared texture (Flyweight).
+- **How many.** The sector is sampled every 0.3 units and the character at 900 splats per square unit: about 5,000
+  sector splats and about 2,500 character splats. The page reports both counts, and the case fails if the total is
+  outside 6,000 to 9,000, so two runs answer for the same load.
 - **Splatting.** Each frame, every splat's centre and 3D covariance are projected through the camera (the usual
   EWA projection with the perspective Jacobian), giving a 2D gaussian: a centre, two axis lengths and an angle. A 2D
   gaussian is a stretched, turned round one, so each splat is one PixiJS `Particle` with one shared soft round
-  texture, scaled and turned to fit, tinted and faded. All particles live in one `ParticleContainer` (Object Pool: made
-  once, reused every frame). Splats are sorted far to near each frame and drawn in that order with normal alpha
-  blending. Splats behind the camera or off the screen are hidden.
+  texture, scaled and turned to fit, tinted and faded. The texture is drawn in code on a canvas (no image file, so no
+  content notice is needed): a gaussian whose edge is 3σ, so a particle's scale is 6σ in px over the texture's width.
+  0.3 px² is added to each 2D covariance's diagonal before its axes are taken, so an edge-on flat splat stays a finite,
+  thin ellipse and nothing is thinner than a pixel.
+- **The pool.** One `ParticleContainer` made with `dynamicProperties: { position: true, vertex: true, rotation: true,
+  color: true, uvs: false }` (PixiJS 8.23 uploads only `position` each frame by default), holding one fixed
+  `Particle` per splat, made once (Object Pool). Each frame the splats are sorted far to near by an index sort over the
+  `Float32Array` of depths (quantised keys in a `Float64Array`, Data Locality), and slot k is written from the k-th
+  splat in that order: position, scale, turn and packed colour with alpha. `particleChildren` is never reordered; only
+  its length shrinks to the number shown. Splats behind the camera or off the screen are left out.
 - **Why not a custom shader.** A `Particle` already carries position, scale, rotation, tint and alpha, which is
   exactly a projected splat, and it draws on WebGPU and WebGL with no shader of ours. The cost moves to the CPU
   (projection and sort), which the frame time measures. A GPU path (instanced quads, a GLSL and a WGSL program) is the
@@ -40,31 +51,45 @@ the sector with a walk cycle. One harness case per screen shows both and measure
   The character follows a loop path around the sector.
 - **The loop.** A fixed-step update (60 a second) moves the character; rendering projects at the display rate (Game
   Loop, Update Method). The camera is a slow orbit above the sector so depth sorting is exercised.
+- **Held for tests.** With `?hold` in the address the camera stays still and side-on, the character walks on the spot
+  at the middle of the room, and the clock moves only when the case calls `__automata.splat.step(n)` (n fixed steps,
+  then one frame drawn). `?hold&still-limbs` also keeps the limbs at rest, so the case can prove its own check fails
+  when the walk cycle is off. `__automata.splat` reports the character's screen box, the splat counts, the renderer's
+  name and the frame stats.
+- **Colours.** The character is orange (body, arms, head) with navy legs; the sector is slate, teal, purple and green,
+  none near orange, so a colour-distance test (hue 15 to 40 degrees, strong saturation) tells them apart after
+  shading and blending.
 - **Renderer.** PixiJS `autoDetectRenderer` with `preference: 'webgpu'`, WebGL as fallback; the page reports which one
   drew.
 
 ## What the page shows (and the copy)
 
-One screen: the sector and the walking character, filling the window, and one small line at the top: "Splat test:
-a room and a walking figure". No buttons; nothing to press. A drunk grandma sees a room and a little figure walking.
+One screen: the sector and the walking character, filling the window, and one small line at the top: "A room and a
+little walking figure". No buttons; nothing to press. A drunk grandma sees a room and a little figure walking.
 
 ## Acceptance criteria
 
 1. `pnpm build:splat` builds `spikes/splat/` into `spikes/splat/dist` (not committed).
 2. On the phone, tablet and computer profiles, the case `splat/shows-on-<profile>` passes: the page is ready, the
-   canvas fills the window, pixels in the sector's floor colour cover a large share of the screen, pixels in the
-   character's colour are present where the page says the character is, and the character's pixels differ between two
-   moments a quarter of a step apart (it animates). Read from a real screenshot, not only from the page's own numbers.
-3. The case prints the frame time (median and 95th percentile over at least 120 frames), the CPU time of projection
-   and sort, the splat count and the renderer's name, and fails if the page drew fewer than 120 frames.
+   canvas fills the window, pixels in the sector's floor colour cover a large share of the screen, and orange pixels
+   are present inside the character's reported box. Then, held (`?hold`), the case steps the clock and the orange
+   pixels inside the character's box differ between step k and step k plus a quarter cycle (it animates); with
+   `?hold&still-limbs` the same comparison finds no difference, which proves the check can fail. Read from real
+   screenshots, not only from the page's own numbers.
+3. The case prints the frame time (median and 95th percentile over at least 120 frames), the CPU time of projection,
+   sort and particle writes, the splat counts and the renderer's name. It waits up to 60 s for 120 frames and fails if
+   the page drew fewer, or if the splat total is outside 6,000 to 9,000.
 4. Unit tests (bun) prove: a box face becomes splats on that face, flat along its normal, in its colour; a splat in
    front of the camera projects to the right pixel; a round splat gives a round 2D gaussian of the right size; a
    turned flat splat gives the right angle; the sort puts far before near; a limb's splats move as its bone turns, and
    the walk cycle repeats.
 5. No console errors on the page in any profile.
 6. Lint, typecheck and the unit tests pass; the feature map has a row per case.
-7. Findings below are filled in with measured numbers: the frame times per profile in the cloud (software drawing,
-   which is slower than a phone's GPU), and the iPad walk run or marked "assumed to pass, not tested".
+7. Findings below are filled in with measured numbers, against this bar: the CPU path holds if projection, sort and
+   writes take at most 8 ms per frame (median) at the target count on the computer profile, and the iPad walk shows
+   30 frames a second or more (`REVIEW.md`: 30 fps minimum, 60 target). The cloud's frame times use software drawing
+   and are reported, not judged against 30 fps. If the bar is missed, the findings name the GPU path as the next step.
+   The iPad walk is run or marked "assumed to pass, not tested".
 
 ## Boundaries
 
@@ -82,9 +107,9 @@ a room and a walking figure". No buttons; nothing to press. A drunk grandma sees
 | # | Unit | Waits on | Files | Output | Check |
 |---|---|---|---|---|---|
 | 1 | Splat cloud and blockout sampling | nothing | `spikes/splat/src/cloud.ts`, `blockout.ts` | `Float32Array` cloud from boxes | `tests/spikes/splat/blockout.test.ts` |
-| 2 | Projection and sort | 1 | `spikes/splat/src/project.ts`, `camera.ts` | per-splat screen ellipse, far-to-near order | `tests/spikes/splat/project.test.ts` |
+| 2 | Projection and sort | 1 | `spikes/splat/src/project.ts`, `camera.ts` | per-splat screen ellipse, far-to-near order | `tests/spikes/splat/project.test.ts` (includes an edge-on splat: finite, thin, no NaN) |
 | 3 | Character skeleton and walk | 1 | `spikes/splat/src/character.ts` | posed bone matrices, character cloud | `tests/spikes/splat/character.test.ts` |
-| 4 | The page | 2, 3 | `spikes/splat/main.ts`, `index.html`, `vite.config.ts`, `src/draw.ts`, `src/scene.ts` | the running page, `window.__automata` (`ready`, `splat` stats) | builds; runs in Chromium |
+| 4 | The page | 2, 3 | `spikes/splat/main.ts`, `index.html`, `vite.config.ts`, `src/draw.ts`, `src/scene.ts` | the running page, `window.__automata` (`ready`, `splat`: stats, box, `step`) | builds; runs in Chromium |
 | 5 | The harness case | 4 | `harness/cases/splat/shows.ts`, `harness/pieces.ts`, `features.md`, `package.json` | three cases | `node harness/run.ts --case splat/shows-on-phone` (and tablet, computer) |
 | 6 | Findings | 5 | this spec | measured numbers | read back from the case output |
 
@@ -95,8 +120,12 @@ worked example). The case in unit 5 is written before the page's last wiring, an
 
 Graphify (Examples, commit ce98603): `harness/pieces.ts` is read by `harness/run.ts` (`main`) and
 `tests/harness/harness.test.ts` (`pieceProblems`); `docs/superpowers/features.md` is read by
-`tests/feature-map.test.ts`. Everything else is new files. No game, example or Ruken journey changes.
+`tests/feature-map.test.ts`; `harness/cases.ts` `loadCases` picks up the new `harness/cases/splat/` folder, for
+`harness/run.ts` and `tests/feature-map.test.ts`. Everything else is new files. No game, example or Ruken journey changes.
 
 ## Findings
 
 To be filled in by the build with measured numbers.
+
+- When piece 1 is wired to a GPU pod, that job must also run `pnpm build:splat` (as Ruken has `build:ruken`):
+  `harness/run.ts` says "Run pnpm build:games first", which does not build this page.
