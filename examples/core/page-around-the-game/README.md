@@ -20,10 +20,10 @@ A game made with Automata has two halves, and this example keeps them apart the 
 
 **The game** (`main.ts`) is a `Game` with its systems, as in `core/open-a-window`:
 
-- **Things are entities.** Each dot is one entity in the game's world (Koota) with `position` from
-  `@automataframework/core`, `speed` (made here with `trait('speed', { x: 0, y: 0 })`) and a `shape` from
+- **Things are entities.** Each dot is one entity in the game's world (Koota) with `position2D` from
+  `@automataframework/core`, `speed` (made here with `trait('speed', { x: 0, y: 0 })`) and a `shape2D` from
   `@automataframework/2d`. The `spawn` system makes them when a new game starts; `move` moves them every tick with
-  `state.world.query(position, speed).updateEach(...)`; 2d's `drawSet` draws them.
+  `state.world.query(position2D, speed).updateEach(...)`; 2d's `drawSet2D` draws them.
 - **The rest is in the store.** `seconds` is not a thing, so it is not in the world. The `count` system writes it
   with `state.store.setKey('seconds', ...)` once a second, and the HUD shows it (`"shows": "game.seconds"` in
   `public/screens/hud.json`). Never keep a thing in the store, and never keep a count or a timer in the world.
@@ -35,7 +35,8 @@ A game made with Automata has two halves, and this example keeps them apart the 
   sound.
 - `screens/menu.json`, `pause.json`, `settings.json`, `language.json`, `sound.json` and `hud.json` are the screens.
   Their words are word names (`newGame`, `settings`); the shell brings most of them in both languages.
-- `screens/page.json` turns the flashing-lights warning off, since nothing here flashes.
+- `config/page.json` turns the flashing-lights warning off, since nothing here flashes. How the game is set up goes
+  in `config/`, what the player sees in `screens/`, and what the game is made of, such as levels, in `content/`.
 
 **The game's own words** (its name and "Seconds played") are in `messages/en.json` and `messages/es.json`.
 `automata()` in `vite.config.ts` brings them in, in the languages `automata.json` lists: no other setup. Run

@@ -9,7 +9,7 @@ top counts the changes. Controls, on the menu or the pause screen, moves any of 
 
 Everything is in `main.ts`, plus a few small files in `public/` and one word file.
 
-**Actions, not devices.** The game never asks which device was used. `public/screens/controls.json` names two actions:
+**Actions, not devices.** The game never asks which device was used. `public/config/controls.json` names two actions:
 
 - `move`, a stick: the four arrow keys, a gamepad's left stick or its d-pad, and a two-finger scroll (`"mouse":
   ["scroll"]`);
@@ -26,10 +26,10 @@ actions, a player can move them to other keys in Controls, and nothing in the ga
 `move` system walks the square toward it. On a touch screen the shell also shows an on-screen stick and a round
 button for every action; "Move the on-screen buttons", under Controls, lets the player place them.
 
-**Things are entities.** The square is one entity in the game's world (Koota), with three traits: `position` from
-`@automataframework/core`, `shape` from `@automataframework/2d` (a filled square the 2d draw system draws), and
+**Things are entities.** The square is one entity in the game's world (Koota), with three traits: `position2D` from
+`@automataframework/core`, `shape2D` from `@automataframework/2d` (a filled square the 2d draw system draws), and
 `mover`, made here with `trait('mover', { speed: 4 })`. The `move` system finds it with
-`state.world.query(mover, position)`; the `paint` system with `state.world.query(mover, shape)`.
+`state.world.query(mover, position2D)`; the `paint` system with `state.world.query(mover, shape2D)`.
 
 **The rest is in the store.** How many times the colour changed is not a thing, so it is in the store: read it as
 `state.game.changes`, write it with `state.store.setKey('changes', ...)`. The HUD listens to it, and the colour comes
@@ -40,15 +40,16 @@ from it, so a save or a replay brings back the same colour.
 press the new key, pad button or mouse button. "Put the controls back" undoes every change. The choice is kept on the
 device. Escape and Tab can never be taken: they pause and move between buttons.
 
-The page around it is `startGame(game)` from `@automataframework/shell` and the files in `public/` (the screens sit in
-`public/screens/` here; the starter uses `public/content/`):
+The page around it is `startGame(game)` from `@automataframework/shell` and the files in `public/`. How the game is
+set up is in `config/`, what the player sees is in `screens/`, and what the game is made of would go in `content/`
+(this one has none):
 
 - `automata.json`: the name, the size (640 by 360), the language and the files.
-- `screens/controls.json`: the two actions, as above.
+- `config/controls.json`: the two actions, as above.
+- `config/page.json`: turns the flashing-lights warning off, since nothing here flashes.
 - `screens/flow.json`: the menu, play, pause, Controls and "Move the on-screen buttons".
 - `screens/menu.json`: one line on how to play, New game and Controls.
 - `screens/pause.json`, `screens/controls-screen.json`, `screens/move-controls.json`, `screens/hud.json`.
-- `screens/page.json`: turns the flashing-lights warning off, since nothing here flashes.
 
 The words ("Move", "Change colour", the line on the menu) are in `messages/en.json`.
 

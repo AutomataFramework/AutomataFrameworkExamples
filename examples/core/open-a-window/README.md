@@ -15,27 +15,27 @@ seconds come from `state.tick`, the tick count the framework hands it.
 
 **Things are entities.** Each ball is one entity in the game's world (Koota), with three traits:
 
-- `position` from `@automataframework/core`, where it is;
+- `position2D` from `@automataframework/core`, where it is;
 - `speed`, made in this file with `trait('speed', { x: 0, y: 0 })`, how far it moves each tick;
-- `shape` from `@automataframework/2d`, a filled circle, which the 2d draw system (`drawSet`) draws.
+- `shape2D` from `@automataframework/2d`, a filled circle, which the 2d draw system (`drawSet2D`) draws.
 
 The `spawn` system makes them once, at the start. The `move` system moves them every tick with
-`state.world.query(position, speed).updateEach(...)`. Give every trait a name: saves and replays call it by that name.
+`state.world.query(position2D, speed).updateEach(...)`. Give every trait a name: saves and replays call it by that name.
 
 **The rest is in the store.** The game's other numbers are not things, so they are not in the world. Here there is
 one, `seconds`. Read it as `state.game.seconds`, and change it with `state.store.setKey('seconds', 3)`: listeners
 such as the HUD hear the change. The `count` system writes it only when it changes, once a second.
 
 **The page around it** is one line, `startGame(game)` from `@automataframework/shell`, and the files in `public/`
-(the screens sit in `public/screens/` here; a game of your own may put them anywhere `automata.json` points to, and
-the starter uses `public/content/`, the folder for a game's own art and words):
+(how the game is set up is in `config/`, what the player sees is in `screens/`, and what the game is made of, such
+as levels, would go in `content/`):
 
 - `automata.json`: the name, the size (320 by 180), the language and the files. `"start": "play"` opens straight into
   the game, with no menu.
+- `config/page.json`: turns the flashing-lights warning off, since nothing here flashes.
 - `screens/flow.json`: play, and pause.
 - `screens/hud.json`: the seconds at the top. The shell adds the pause button.
 - `screens/pause.json`: the pause screen, with Resume.
-- `screens/page.json`: turns the flashing-lights warning off, since nothing here flashes.
 
 The words "Open a window" and "Seconds" are in `messages/en.json`; `automata()` in `vite.config.ts` brings them in.
 
