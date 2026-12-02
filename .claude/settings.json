@@ -168,6 +168,10 @@
       {
         "matcher": "Bash|Write|Edit|MultiEdit|Agent|Workflow|mcp__.*",
         "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/rules.mjs\"", "timeout": 30 }]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/example-rules.mjs\"", "timeout": 15 }]
       }
     ],
     "PostToolUse": [
@@ -179,6 +183,9 @@
     "Stop": [
       {
         "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/rules.mjs\"", "timeout": 15 }]
+      },
+      {
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/example-rules.mjs\"", "timeout": 30 }]
       }
     ]
   }
