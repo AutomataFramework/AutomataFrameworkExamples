@@ -32,7 +32,7 @@ const page = (games: { folder: string; name: string }[]) => `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pick a game</title>
+    <title>Pick an example</title>
     <style>
       body { margin: 0; padding: 24px 16px; background: #101820; color: #fff; font-family: system-ui, sans-serif; }
       h1 { font-size: 32px; text-align: center; }
@@ -41,7 +41,7 @@ const page = (games: { folder: string; name: string }[]) => `<!doctype html>
     </style>
   </head>
   <body>
-    <h1>Pick a game</h1>
+    <h1>Pick an example</h1>
 ${games.map((g) => `    <a href="./${g.folder}/">${g.name}</a>`).join('\n')}
   </body>
 </html>
@@ -49,7 +49,7 @@ ${games.map((g) => `    <a href="./${g.folder}/">${g.name}</a>`).join('\n')}
 
 /** Copies each built game (`examples/<name>/dist`, `spikes/<name>/dist`) into `<to>/<folder>/` and writes the front page. */
 export function collect(repo: string, to: string): { folder: string; name: string }[] {
-  const found: { from: string; folder: string; name: string }[] = []
+  const found: { from: string; folder: string; name: string; entry: string }[] = []
   for (const parent of ['examples', 'spikes']) {
     const dir = join(repo, parent)
     if (!existsSync(dir)) continue
@@ -63,7 +63,16 @@ export function collect(repo: string, to: string): { folder: string; name: strin
         from,
         folder: name.toLowerCase().replaceAll(' ', '-'),
         name,
+        entry,
       })
+    }
+  }
+  // Two examples with the same short name (`input-move`, `physics-move`) keep their group, so neither overwrites the other.
+  const clashes = new Set(found.filter((g, i) => found.findIndex((o) => o.folder === g.folder) !== i).map((g) => g.folder))
+  for (const g of found) {
+    if (clashes.has(g.folder)) {
+      g.folder = g.entry
+      g.name = title(`x-${g.entry}`)
     }
   }
   if (found.length === 0) throw new Error('No built game found. Run pnpm build:games and pnpm build:splat first.')
