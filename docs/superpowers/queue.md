@@ -12,3 +12,4 @@ The work list, in roadmap order. The coordinator reads it on every wake and star
 | `ci.yml` header: line 2 runs past 120 columns, and it leaves out `static` for docs-only runs | 3 (CI workflow file) | nothing | merged (spec #41, #43) |
 | Docs: the feature map `docs/superpowers/features.md` is missing on `main`; `tests/feature-map.test.ts` checks every row and every harness case | 1 | nothing | merged (#41) |
 | `harness/ruken/serve.ts:14-15`: two unneeded `!` non-null assertions | 2 (`harness/`) | nothing | merged (#41) |
+| Example rules hook: set `exampleRules` to `enforce` in `.claude/hooks/rules.json` after a day in observe (release, The hooks), once its false blocks are fixed | 3 (`.claude/`) | #61 merged and one day of observe | waiting |
