@@ -1,5 +1,5 @@
-import { clear, drawSet, shape } from '@automataframework/2d'
-import { type Game, type State, position, set, trait } from '@automataframework/core'
+import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
+import { type Game, type State, position2D, set, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 
 // The game loop and its state. The framework owns the clock: it runs every system below 60 times a second, the same
@@ -23,12 +23,12 @@ function spawn(state: State<Clock>): void {
     [260, 70, 1, -1.25, '#ffec27'],
   ]
   for (const [x, y, speedX, speedY, color] of balls)
-    state.world.spawn(position({ x, y }), speed({ x: speedX, y: speedY }), shape({ kind: 'circle', radius, color }))
+    state.world.spawn(position2D({ x, y }), speed({ x: speedX, y: speedY }), shape2D({ kind: 'circle', radius, color }))
 }
 
 /** Every tick: each ball moves by its speed, and turns back at the edge of the window. */
 function move(state: State<Clock>): void {
-  state.world.query(position, speed).updateEach(([at, by]) => {
+  state.world.query(position2D, speed).updateEach(([at, by]) => {
     at.x += by.x
     at.y += by.y
     if (at.x < radius || at.x > width - radius) by.x = -by.x
@@ -45,11 +45,11 @@ function count(state: State<Clock>): void {
 const game: Game<Clock> = {
   init: () => ({ seconds: 0 }),
   update: (state) => state,
-  draw: () => clear('#1d2b53'),
+  draw: () => clear2D('#1d2b53'),
   systems: {
     start: [set('spawn', [spawn])],
     update: [set('move', [move]), set('count', [count])],
-    draw: [drawSet],
+    draw: [drawSet2D],
   },
 }
 

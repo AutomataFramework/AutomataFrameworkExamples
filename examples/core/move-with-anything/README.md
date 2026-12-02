@@ -26,10 +26,10 @@ actions, a player can move them to other keys in Controls, and nothing in the ga
 `move` system walks the square toward it. On a touch screen the shell also shows an on-screen stick and a round
 button for every action; "Move the on-screen buttons", under Controls, lets the player place them.
 
-**Things are entities.** The square is one entity in the game's world (Koota), with three traits: `position` from
-`@automataframework/core`, `shape` from `@automataframework/2d` (a filled square the 2d draw system draws), and
+**Things are entities.** The square is one entity in the game's world (Koota), with three traits: `position2D` from
+`@automataframework/core`, `shape2D` from `@automataframework/2d` (a filled square the 2d draw system draws), and
 `mover`, made here with `trait('mover', { speed: 4 })`. The `move` system finds it with
-`state.world.query(mover, position)`; the `paint` system with `state.world.query(mover, shape)`.
+`state.world.query(mover, position2D)`; the `paint` system with `state.world.query(mover, shape2D)`.
 
 **The rest is in the store.** How many times the colour changed is not a thing, so it is in the store: read it as
 `state.game.changes`, write it with `state.store.setKey('changes', ...)`. The HUD listens to it, and the colour comes

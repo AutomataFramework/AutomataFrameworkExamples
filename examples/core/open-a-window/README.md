@@ -15,12 +15,12 @@ seconds come from `state.tick`, the tick count the framework hands it.
 
 **Things are entities.** Each ball is one entity in the game's world (Koota), with three traits:
 
-- `position` from `@automataframework/core`, where it is;
+- `position2D` from `@automataframework/core`, where it is;
 - `speed`, made in this file with `trait('speed', { x: 0, y: 0 })`, how far it moves each tick;
-- `shape` from `@automataframework/2d`, a filled circle, which the 2d draw system (`drawSet`) draws.
+- `shape2D` from `@automataframework/2d`, a filled circle, which the 2d draw system (`drawSet2D`) draws.
 
 The `spawn` system makes them once, at the start. The `move` system moves them every tick with
-`state.world.query(position, speed).updateEach(...)`. Give every trait a name: saves and replays call it by that name.
+`state.world.query(position2D, speed).updateEach(...)`. Give every trait a name: saves and replays call it by that name.
 
 **The rest is in the store.** The game's other numbers are not things, so they are not in the world. Here there is
 one, `seconds`. Read it as `state.game.seconds`, and change it with `state.store.setKey('seconds', 3)`: listeners
