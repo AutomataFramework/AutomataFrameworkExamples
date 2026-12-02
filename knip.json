@@ -7,13 +7,16 @@
         "harness/cases/*/*.ts",
         "tests/**/*.test.ts",
         "spikes/*/main.ts",
-        "spikes/*/vite.config.ts"
+        "spikes/*/vite.config.ts",
+        "examples/*/*/main.ts",
+        "examples/*/*/vite.config.ts"
       ],
       "project": [
         "scripts/**/*.ts",
         "harness/**/*.ts",
         "tests/**/*.ts",
-        "spikes/**/*.ts"
+        "spikes/**/*.ts",
+        "examples/*/*/*.ts"
       ]
     },
     "servers/test-room": {
@@ -32,7 +35,6 @@
     "@automataframework/2d",
     "@automataframework/core",
     "@automataframework/tools",
-    "create-automata",
     "vite"
   ],
   "ignore": [

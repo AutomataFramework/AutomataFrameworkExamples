@@ -3,11 +3,8 @@
 // `ruken` job. A test checks every case sits in exactly one piece.
 export const pieces: string[][] = [
   [
-    '1a/starter-wins-on-phone',
-    '1a/open-a-window',
-    '1a/draw-shapes',
-    '1a/move-by-touch',
-    '1a/move-by-gamepad',
+    'core/window-plays-pauses-and-resumes',
+    'core/window-plays-on-a-phone',
     'splat/shows-on-phone',
     'splat/shows-on-tablet',
     'splat/shows-on-computer',

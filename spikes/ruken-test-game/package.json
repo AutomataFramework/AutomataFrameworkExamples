@@ -1,0 +1,14 @@
+{
+  "name": "ruken-test-game",
+  "private": true,
+  "type": "module",
+  "//": "The Ruken spike stays on the framework it was built on (the bare `run`, before startGame was the only way in), so its committed build in ruken/test-game/ does not change. Step 14 rebuilds it as the 2D test game.",
+  "dependencies": {
+    "@automataframework/2d": "0.0.1-preview.16.sha-dfb9cf4",
+    "@automataframework/core": "0.0.1-preview.16.sha-dfb9cf4",
+    "@colyseus/sdk": "0.18.10"
+  },
+  "devDependencies": {
+    "vite": "8.4.0"
+  }
+}

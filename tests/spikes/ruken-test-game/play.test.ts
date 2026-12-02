@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { type Inputs, newState, step } from '@automataframework/core'
+import { type Inputs, newState, step } from '../../../spikes/ruken-test-game/src/framework.ts'
 import { makeGame } from '../../../spikes/ruken-test-game/src/features/play/play.ts'
 
 const game = makeGame(0, () => [])

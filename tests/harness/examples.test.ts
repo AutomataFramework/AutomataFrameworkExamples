@@ -5,9 +5,9 @@ import { loadCases } from '../../harness/cases.ts'
 import { smallExamples } from '../../harness/examples.ts'
 
 describe('the small examples', () => {
-  test('there are four, each named for its folder in its automata.json', () => {
+  test('each is named for its folder in its automata.json', () => {
     const found = smallExamples()
-    expect(found.map((e) => e.id)).toEqual(['core/open-a-window', 'input/move-by-gamepad', 'input/move-by-touch', 'shapes/draw-shapes'])
+    expect(found.map((e) => e.id)).toEqual(['core/open-a-window'])
     for (const example of found) {
       const manifest = JSON.parse(readFileSync(join(example.source, 'public', 'automata.json'), 'utf8')) as { id: string }
       expect(manifest.id).toBe(example.id.split('/')[1] ?? '')
@@ -23,5 +23,30 @@ describe('the small examples', () => {
   test('each example is one file of plain functions, short: under 60 lines', () => {
     for (const example of smallExamples())
       expect(readFileSync(join(example.source, 'main.ts'), 'utf8').split('\n').length).toBeLessThan(60)
+  })
+
+  // Owner, 2026-12-02: every example is built the way a real game is, on our stack: its things are entities in the
+  // ECS world (named Koota traits, queried by its systems), the rest of its state is in the store, and it starts the
+  // one way every game starts.
+  test('each keeps its things in the ECS world, the rest in the store, and starts with startGame', () => {
+    for (const example of smallExamples()) {
+      const code = readFileSync(join(example.source, 'main.ts'), 'utf8')
+      expect(code).toMatch(/\btrait\('[a-z-]+'/)
+      expect(code).toMatch(/\bstate\.world\.query\(/)
+      expect(code).toMatch(/\bstate\.game\b/)
+      expect(code).toMatch(/\bstate\.store\.setKey\(/)
+      expect(code).toMatch(/\bsystems: \{/)
+      expect(code).toMatch(/\bset\('[a-z-]+'/)
+      expect(code).toMatch(/^startGame\(game\b/m)
+      // The old way: one array or object of things kept in the state, or the bare loop with no page around it.
+      expect(code).not.toMatch(/\brun\(game\)/)
+    }
+  })
+
+  test('each has a readme that says how it was made and names its patterns', () => {
+    for (const example of smallExamples()) {
+      const readme = readFileSync(join(example.source, 'README.md'), 'utf8')
+      for (const heading of ['## How it was made', '## Patterns']) expect(readme).toContain(heading)
+    }
   })
 })

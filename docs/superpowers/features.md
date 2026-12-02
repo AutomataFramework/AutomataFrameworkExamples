@@ -4,18 +4,14 @@ Every journey a person takes through the examples, one row each, with the harnes
 a walk use this as their list of journeys (`review`). `tests/feature-map.test.ts` fails when a row names a case or a
 file that is not there, or when a harness case has no row. A new case gets a row in the pull request that adds it.
 
-Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces). The newcomer's whole path (`pnpm newcomer`) is
-a script, not a case, so it has no row here.
+Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 
-## The first examples (`1a`)
+## Core: the game loop and its state (`core`, step 2: `examples/core/open-a-window`)
 
 | Journey | Case file | Case |
 | --- | --- | --- |
-| The window opens at its size, painted dark blue | `harness/cases/1a/first-four.ts` | `1a/open-a-window` |
-| A box and a circle are drawn in their colours and places | `harness/cases/1a/first-four.ts` | `1a/draw-shapes` |
-| A finger dragged right on a phone moves the square right | `harness/cases/1a/first-four.ts` | `1a/move-by-touch` |
-| A gamepad's left stick moves the square right | `harness/cases/1a/first-four.ts` | `1a/move-by-gamepad` |
-| The game from one line plays to a win on a small phone, by touch | `harness/cases/1a/starter.ts` | `1a/starter-wins-on-phone` |
+| The window plays by itself: the seconds count and the balls move, seen 3 s apart; Escape stops the loop and Resume starts it | `harness/cases/core/open-a-window.ts` | `core/window-plays-pauses-and-resumes` |
+| On a phone held upright, "Play upright anyway" opens the window, which plays | `harness/cases/core/open-a-window.ts` | `core/window-plays-on-a-phone` |
 
 ## The Ruken test game (`ruken`)
 

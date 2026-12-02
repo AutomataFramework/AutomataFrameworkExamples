@@ -15,5 +15,5 @@
     "types": ["node", "bun"]
   },
   "include": ["examples", "harness", "scripts", "servers", "spikes", "tests"],
-  "exclude": ["**/node_modules", "ruken"]
+  "exclude": ["**/node_modules", "ruken", "**/dist", "examples/*-*"]
 }

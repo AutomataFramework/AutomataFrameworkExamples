@@ -1,5 +1,6 @@
-# The sample games are packages of their own (from slice 1a). The starter the harness makes at build time is not.
-# The room servers the examples reach are packages too.
+# The sample games are packages of their own (from slice 1a). The room servers the examples reach are packages too.
+# The Ruken spike is one so it keeps the framework version it was built on (see its package.json).
 packages:
   - games/*
   - servers/*
+  - spikes/ruken-test-game
