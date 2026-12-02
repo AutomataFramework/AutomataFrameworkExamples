@@ -29,16 +29,24 @@ const CONTENT_ENDINGS = new Set([
   'ttf', 'otf', 'woff', 'woff2',
 ])
 
-/** Folder names whose files are content whatever their ending (the story, dialogue and other written content). */
+/**
+ * Folder names whose files are content whatever their ending (the story, dialogue and other written content), inside
+ * the owner's games only. Elsewhere a `content/` folder is an example's own MIT data (levels, words), and `assets/` is
+ * Vite's built code; art in those folders is still caught by its ending.
+ */
 const CONTENT_FOLDERS = new Set(['content', 'story', 'assets', 'art', 'audio', 'music', 'sound', 'sounds'])
 
-/** Whether one path (relative, with `/`) is a content file. */
+/** Where the owner's games live: the only place a folder's name alone makes a file content. */
+const OWNER_GAMES = 'games/'
+
+/** Whether one path (relative to the repo, with `/`) is a content file. */
 export function isContent(path: string): boolean {
   const parts = path.split('/')
   const name = parts.at(-1) ?? ''
   if (name === NOTICE) return false
   const ending = name.includes('.') ? (name.split('.').at(-1) ?? '').toLowerCase() : ''
   if (CONTENT_ENDINGS.has(ending)) return true
+  if (!path.startsWith(OWNER_GAMES)) return false
   return parts.slice(0, -1).some((folder) => CONTENT_FOLDERS.has(folder.toLowerCase()))
 }
 

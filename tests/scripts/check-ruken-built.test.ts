@@ -29,6 +29,7 @@ describe('the built folder is current', () => {
   })
 
   test("built files the content-licence check would call art are named", () => {
-    expect(contentFiles(['assets/a.js', 'files/a.png', 'files/a.js', 'index.html'])).toEqual(['assets/a.js', 'files/a.png'])
+    // Vite's own `assets/` folder holds the built code: outside games/ a folder's name no longer makes a file art.
+    expect(contentFiles(['assets/a.js', 'files/a.png', 'files/a.js', 'index.html'])).toEqual(['files/a.png'])
   })
 })

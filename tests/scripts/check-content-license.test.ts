@@ -13,6 +13,19 @@ describe('what counts as content', () => {
     expect(isContent('games/2d/story/chapter-1.json')).toBe(true)
     expect(isContent('games/2d/content/menu.json')).toBe(true)
   })
+  test("a content folder outside the owner's games is an example's own data, not art", () => {
+    for (const path of [
+      'examples/core/move-with-anything/public/content/level.json',
+      'examples/core/move-with-anything/public/config/controls.json',
+      'examples/core/move-with-anything/public/screens/menu.json',
+      'ruken/test-game/assets/index.js',
+    ]) {
+      expect(isContent(path)).toBe(false)
+    }
+  })
+  test('art is art in any folder', () => {
+    expect(isContent('examples/core/move-with-anything/public/content/hero.png')).toBe(true)
+  })
   test('code and docs are not content', () => {
     for (const path of ['games/2d/src/main.ts', 'README.md', 'scripts/check.ts', 'package.json']) {
       expect(isContent(path)).toBe(false)

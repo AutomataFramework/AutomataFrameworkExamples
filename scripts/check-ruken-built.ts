@@ -33,9 +33,12 @@ export function folderDifferences(built: string, committed: string): string[] {
   })
 }
 
-/** The built files the content-licence check would treat as art, sound or story. The test game has none. */
+/**
+ * The built files (relative to the built folder) the content-licence check would treat as art, sound or story, judged
+ * where they are committed. The test game has none.
+ */
 export function contentFiles(paths: readonly string[]): string[] {
-  return paths.filter(isContent)
+  return paths.filter((path) => isContent(`${COMMITTED}/${path}`))
 }
 
 function main(): void {

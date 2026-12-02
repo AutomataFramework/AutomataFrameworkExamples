@@ -6,9 +6,9 @@
   "languages": ["en"],
   "start": "menu",
   "content": [
-    { "id": "controls", "kind": "controls", "path": "screens/controls.json" },
+    { "id": "controls", "kind": "controls", "path": "config/controls.json" },
     { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
-    { "id": "page", "kind": "page", "path": "screens/page.json" },
+    { "id": "page", "kind": "page", "path": "config/page.json" },
     { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
     { "id": "menu", "kind": "screen", "path": "screens/menu.json" },
     { "id": "pause", "kind": "screen", "path": "screens/pause.json" },
