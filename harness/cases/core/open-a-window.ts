@@ -22,7 +22,7 @@ async function reaches(page: Page, name: string): Promise<void> {
       timeout: 10_000,
     })
   } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await shell(page, (a) => a.screen())}".`)
+    throw new Error(`The screen "${name}" never showed; the shell shows "${await shell(page, (automata) => automata.screen())}".`)
   }
 }
 
@@ -31,10 +31,10 @@ const game = 'examples/core-open-a-window'
 /** Looks twice, 3 seconds apart, and checks the loop ran: the seconds counted, every ball moved and stayed inside. */
 async function plays(page: Page): Promise<void> {
   const read = () =>
-    shell(page, (a) => ({
-      seconds: a.state().game.seconds,
-      balls: (a.state().entities ?? []).map((ball) => [ball.position.x, ball.position.y]),
-      hud: a.hud().values.join(' '),
+    shell(page, (automata) => ({
+      seconds: automata.state().game.seconds,
+      balls: (automata.state().entities ?? []).map((ball) => [ball.position.x, ball.position.y]),
+      hud: automata.hud().values.join(' '),
     }))
   const [one, two] = await looksApart(page, read)
   if (two.at - one.at < 3000) throw new Error(`The looks were ${two.at - one.at} ms apart, under 3 seconds.`)
@@ -43,7 +43,7 @@ async function plays(page: Page): Promise<void> {
   if (two.seen.hud !== String(two.seen.seconds))
     throw new Error(`The HUD shows "${two.seen.hud}", not the store's ${two.seen.seconds} seconds.`)
   if (one.seen.balls.length !== 3) throw new Error(`The world holds ${one.seen.balls.length} balls, not 3.`)
-  const still = one.seen.balls.filter((ball, i) => ball.join() === two.seen.balls[i]?.join())
+  const still = one.seen.balls.filter((ball, index) => ball.join() === two.seen.balls[index]?.join())
   if (still.length > 0) throw new Error(`${still.length} of the balls did not move in 3 seconds.`)
   const out = two.seen.balls.filter(([x = 0, y = 0]) => x < 0 || x > 320 || y < 0 || y > 180)
   if (out.length > 0) throw new Error(`A ball left the window: ${out.map((ball) => ball.join(',')).join(' ')}.`)
@@ -63,9 +63,9 @@ export const cases: Case[] = [
       await plays(page)
       await page.keyboard.press('Escape')
       await reaches(page, 'pause')
-      const paused = await shell(page, (a) => a.state().tick)
+      const paused = await shell(page, (automata) => automata.state().tick)
       await page.waitForTimeout(500)
-      const later = await shell(page, (a) => a.state().tick)
+      const later = await shell(page, (automata) => automata.state().tick)
       if (later !== paused) throw new Error(`The loop kept running while paused (tick ${paused}, then ${later}).`)
       await page.getByText('Resume', { exact: true }).click()
       await reaches(page, 'play')

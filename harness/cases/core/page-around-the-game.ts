@@ -22,7 +22,7 @@ async function reaches(page: Page, name: string): Promise<void> {
       timeout: 10_000,
     })
   } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await shell(page, (a) => a.screen())}".`)
+    throw new Error(`The screen "${name}" never showed; the shell shows "${await shell(page, (automata) => automata.screen())}".`)
   }
 }
 
@@ -69,9 +69,9 @@ export const cases: Case[] = [
       await reaches(page, 'play')
       // The seconds live in the game's state; the dots are entities in its ECS world, which the state's JSON lists.
       const read = () =>
-        shell(page, (a) => ({
-          seconds: a.state().game.seconds,
-          dots: a.state().entities.map((e) => `${Math.round(e.position.x)},${Math.round(e.position.y)}`),
+        shell(page, (automata) => ({
+          seconds: automata.state().game.seconds,
+          dots: automata.state().entities.map((dot) => `${Math.round(dot.position.x)},${Math.round(dot.position.y)}`),
           hud: document.body.innerText.includes('Seconds played'),
         }))
       const [one, two] = await looksApart(page, read)
@@ -80,14 +80,14 @@ export const cases: Case[] = [
         throw new Error(`The seconds went from ${one.seen.seconds} to ${two.seen.seconds} in 3 seconds.`)
       if (!one.seen.hud || !two.seen.hud) throw new Error('The HUD does not say "Seconds played".')
       if (one.seen.dots.length !== 3) throw new Error(`The world holds ${one.seen.dots.length} dots, not 3.`)
-      const still = one.seen.dots.filter((dot, i) => dot === two.seen.dots[i])
+      const still = one.seen.dots.filter((dot, index) => dot === two.seen.dots[index])
       if (still.length > 0) throw new Error(`These dots did not move in 3 seconds: ${still.join(' ')}.`)
       if (one.shot.equals(two.shot)) throw new Error('The two pictures are the same, 3 seconds apart: nothing moved.')
       await page.keyboard.press('Escape')
       await reaches(page, 'pause')
-      const paused = await shell(page, (a) => a.state().tick)
+      const paused = await shell(page, (automata) => automata.state().tick)
       await page.waitForTimeout(500)
-      if ((await shell(page, (a) => a.state().tick)) !== paused) throw new Error('The game kept running while paused.')
+      if ((await shell(page, (automata) => automata.state().tick)) !== paused) throw new Error('The game kept running while paused.')
       await press(page, 'Settings')
       await reaches(page, 'settings')
       await press(page, 'Sound')
@@ -123,12 +123,12 @@ export const cases: Case[] = [
       await reaches(page, 'pick-language')
       await press(page, 'Go on')
       await reaches(page, 'menu')
-      if ((await shell(page, (a) => a.debug)) !== null) throw new Error('The debug window is there without ?debug.')
+      if ((await shell(page, (automata) => automata.debug)) !== null) throw new Error('The debug window is there without ?debug.')
       await page.goto(`${page.url().split('?')[0]}?debug`)
       await page.waitForFunction(() => (window as unknown as { __automata: Shell }).__automata.debug !== null, null, {
         timeout: 15_000,
       })
-      const lines = await shell(page, (a) => a.debug?.lines() ?? [])
+      const lines = await shell(page, (automata) => automata.debug?.lines() ?? [])
       if (lines.length === 0) throw new Error('The debug window opened with nothing in it.')
     },
   },
