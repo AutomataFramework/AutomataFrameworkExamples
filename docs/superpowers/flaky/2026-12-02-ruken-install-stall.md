@@ -17,6 +17,12 @@ its merge-queue run. Which package stalled is not known; pnpm prints no name for
   minutes)" and carries `timeout-minutes: 3`, so a stall fails in 3 minutes on a step that says what it is, not at
   the job's limit with a bare "cancelled". `tests/workflows/checks.test.ts` checks all four. A stall still turns the
   run red: that is the honest result, and it is not rerun.
+- The preview workflow's install (`preview.yml`) gets the same name and limit, so the preview link cannot stall
+  either; the test checks it too, and that every step limit sits inside its job's limit.
+- pnpm's own fetch limits stay as they are. They are unset here (`pnpm config get fetch-timeout` and `fetch-retries`
+  print `undefined`), so pnpm's defaults apply: 60 s per request and 2 retries, 3 minutes at most. The stall lasted 14
+  minutes, so those limits never fired on it: the stall was where pnpm's request limit does not reach. Lowering them
+  (as Framework #98 did for npm) would not have ended this stall; the step limit does.
 - If it stalls again, the next step is to stop the install reaching the registry on every run (a pnpm store cache
   in CI), a CI workflow change of its own.
 

@@ -42,14 +42,31 @@ describe('lint and the typecheck in CI', () => {
 describe('package installs in CI', () => {
   // An install takes 2 to 5 seconds. On 2026-12-02 one stalled on a download for 14 minutes until the ruken job's
   // limit cancelled it (docs/superpowers/flaky/2026-12-02-ruken-install-stall.md): a stall must fail fast and say so.
-  test('every install stops after at most 3 minutes and is named for what a stall means', () => {
-    const installs = [...ci.matchAll(/\n( +)- (?:name: [^\n]+\n\1  )?run: pnpm install --frozen-lockfile\n((?:\1  [^\n]*\n)*)/g)]
-    expect(installs.length).toBe(4)
-    for (const [step, , rest] of installs) {
-      expect(step).toContain('name: Install packages')
-      const limit = /timeout-minutes: (\d+)/.exec(rest!)
-      expect(limit).not.toBeNull()
-      expect(Number(limit![1])).toBeLessThanOrEqual(3)
-    }
-  })
+  // The preview link must never stall either, so preview.yml's install is held to the same limit.
+  const preview = readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', 'preview.yml'), 'utf8')
+  const installs = (text: string) => [
+    ...text.matchAll(/\n( +)- (?:name: [^\n]+\n\1  )?run: pnpm install --frozen-lockfile\n((?:\1  [^\n]*\n)*)/g),
+  ]
+
+  test.each([
+    ['ci.yml', ci, 4],
+    ['preview.yml', preview, 1],
+  ] as const)(
+    'every install in %s stops after at most 3 minutes, inside its job limit, and is named for what a stall means',
+    (_name, text, count) => {
+      const found = installs(text)
+      expect(found.length).toBe(count)
+      for (const match of found) {
+        const [step, , rest] = match
+        expect(step).toContain('name: Install packages')
+        const limit = /timeout-minutes: (\d+)/.exec(rest!)
+        expect(limit).not.toBeNull()
+        expect(Number(limit![1])).toBeLessThanOrEqual(3)
+        // The job's own limit is the last 4-space `timeout-minutes` before the step.
+        const jobLimits = [...text.slice(0, match.index).matchAll(/\n {4}timeout-minutes: (\d+)\n/g)]
+        expect(jobLimits.length).toBeGreaterThan(0)
+        expect(Number(limit![1])).toBeLessThan(Number(jobLimits.at(-1)![1]))
+      }
+    },
+  )
 })
