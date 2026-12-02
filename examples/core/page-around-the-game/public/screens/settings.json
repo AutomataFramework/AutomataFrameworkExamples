@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "settings",
+  "kind": "screen",
+  "title": "settings",
+  "back": true,
+  "items": [
+    { "type": "button", "id": "language", "label": "language", "does": "language", "opens": true, "shows": "language" },
+    { "type": "button", "id": "sound", "label": "sound", "does": "sound", "opens": true },
+    { "type": "steps", "id": "graphics", "label": "graphics", "setting": "graphics", "levels": ["graphicsAuto", "graphicsLow", "graphicsMedium", "graphicsHigh"] },
+    { "type": "button", "id": "fullscreen", "label": "fullscreen", "does": "fullscreen", "shows": "fullscreen", "when": "can-fullscreen" },
+    { "type": "switch", "id": "frame-counter", "label": "frameCounter", "setting": "frameCounter" }
+  ]
+}

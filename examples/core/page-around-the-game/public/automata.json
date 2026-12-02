@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "page-around-the-game",
+  "name": "The page around the game",
+  "size": [640, 360],
+  "languages": ["en", "es"],
+  "start": "menu",
+  "content": [
+    { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
+    { "id": "page", "kind": "page", "path": "screens/page.json" },
+    { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
+    { "id": "menu", "kind": "screen", "path": "screens/menu.json" },
+    { "id": "pause", "kind": "screen", "path": "screens/pause.json" },
+    { "id": "settings", "kind": "screen", "path": "screens/settings.json" },
+    { "id": "language", "kind": "screen", "path": "screens/language.json" },
+    { "id": "sound", "kind": "screen", "path": "screens/sound.json" }
+  ],
+  "assets": []
+}
