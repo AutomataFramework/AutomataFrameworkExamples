@@ -5,7 +5,7 @@ import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import { looksApart } from '../../screen.ts'
 
-type Square = { position: { x: number; y: number }; shape: { color: string } }
+type Square = { position2D: { x: number; y: number }; shape2D: { color: string } }
 type Shell = {
   screen(): string
   state(): { tick: number; game: { changes: number }; entities?: Square[] }
@@ -42,8 +42,8 @@ async function ticks(page: Page, count: number): Promise<void> {
 /** Where the square is, its colour, and how many times its colour changed. */
 const square = (page: Page) =>
   shell(page, (automata) => {
-    const one = (automata.state().entities ?? []).find((thing) => 'shape' in thing)
-    return { x: one?.position.x ?? 0, y: one?.position.y ?? 0, color: one?.shape.color ?? '', changes: automata.state().game.changes }
+    const one = (automata.state().entities ?? []).find((thing) => 'shape2D' in thing)
+    return { x: one?.position2D.x ?? 0, y: one?.position2D.y ?? 0, color: one?.shape2D.color ?? '', changes: automata.state().game.changes }
   })
 
 /** How far the square went while `act` ran, and how many times its colour changed. */

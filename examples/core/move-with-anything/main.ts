@@ -1,5 +1,5 @@
-import { clear, drawSet, shape } from '@automataframework/2d'
-import { type Game, type State, isDown, position, set, stick, trait, wasPressed } from '@automataframework/core'
+import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
+import { type Game, type State, isDown, position2D, set, stick, trait, wasPressed } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 
 // One square, moved by whatever the player has: a finger, a gamepad, the keys, the mouse or a trackpad. The game never
@@ -18,13 +18,13 @@ const picture = { width: 640, height: 360 }
 
 /** At the start of a new game: the square, in the middle. */
 function spawn(state: State<Painted>): void {
-  const look = shape({ kind: 'rect', width: size, height: size, color: colours[0] ?? '' })
-  state.world.spawn(mover, position({ x: (picture.width - size) / 2, y: (picture.height - size) / 2 }), look)
+  const look = shape2D({ kind: 'rect', width: size, height: size, color: colours[0] ?? '' })
+  state.world.spawn(mover, position2D({ x: (picture.width - size) / 2, y: (picture.height - size) / 2 }), look)
 }
 
 /** Every tick: a finger or the mouse held on the picture pulls the square to it; else the "move" stick pushes it. */
 function move(state: State<Painted>): void {
-  state.world.query(mover, position).updateEach(([own, at]) => {
+  state.world.query(mover, position2D).updateEach(([own, at]) => {
     const pointing = isDown('pointer')
     const [x, y] = pointing ? [stick('pointer')[0] - at.x - size / 2, stick('pointer')[1] - at.y - size / 2] : stick('move')
     const length = Math.hypot(x, y)
@@ -40,17 +40,17 @@ function paint(state: State<Painted>): void {
   if (!wasPressed('paint')) return
   const changes = state.game.changes + 1
   state.store.setKey('changes', changes)
-  state.world.query(mover, shape).updateEach(([, look]) => void (look.color = colours[changes % colours.length] ?? ''))
+  state.world.query(mover, shape2D).updateEach(([, look]) => void (look.color = colours[changes % colours.length] ?? ''))
 }
 
 const game: Game<Painted> = {
   init: () => ({ changes: 0 }),
   update: (state) => state,
-  draw: () => clear('#1d2b53'),
+  draw: () => clear2D('#1d2b53'),
   systems: {
     start: [set('spawn', [spawn])],
     update: [set('move', [move]), set('paint', [paint])],
-    draw: [drawSet],
+    draw: [drawSet2D],
   },
 }
 

@@ -5,7 +5,7 @@ import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import { looksApart } from '../../screen.ts'
 
-type Ball = { position: { x: number; y: number }; speed: { x: number; y: number } }
+type Ball = { position2D: { x: number; y: number }; speed: { x: number; y: number } }
 type Shell = {
   screen(): string
   state(): { tick: number; game: { seconds: number }; entities?: Ball[] }
@@ -33,7 +33,7 @@ async function plays(page: Page): Promise<void> {
   const read = () =>
     shell(page, (automata) => ({
       seconds: automata.state().game.seconds,
-      balls: (automata.state().entities ?? []).map((ball) => [ball.position.x, ball.position.y]),
+      balls: (automata.state().entities ?? []).map((ball) => [ball.position2D.x, ball.position2D.y]),
       hud: automata.hud().values.join(' '),
     }))
   const [one, two] = await looksApart(page, read)

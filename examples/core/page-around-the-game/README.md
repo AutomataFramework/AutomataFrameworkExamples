@@ -20,10 +20,10 @@ A game made with Automata has two halves, and this example keeps them apart the 
 
 **The game** (`main.ts`) is a `Game` with its systems, as in `core/open-a-window`:
 
-- **Things are entities.** Each dot is one entity in the game's world (Koota) with `position` from
-  `@automataframework/core`, `speed` (made here with `trait('speed', { x: 0, y: 0 })`) and a `shape` from
+- **Things are entities.** Each dot is one entity in the game's world (Koota) with `position2D` from
+  `@automataframework/core`, `speed` (made here with `trait('speed', { x: 0, y: 0 })`) and a `shape2D` from
   `@automataframework/2d`. The `spawn` system makes them when a new game starts; `move` moves them every tick with
-  `state.world.query(position, speed).updateEach(...)`; 2d's `drawSet` draws them.
+  `state.world.query(position2D, speed).updateEach(...)`; 2d's `drawSet2D` draws them.
 - **The rest is in the store.** `seconds` is not a thing, so it is not in the world. The `count` system writes it
   with `state.store.setKey('seconds', ...)` once a second, and the HUD shows it (`"shows": "game.seconds"` in
   `public/screens/hud.json`). Never keep a thing in the store, and never keep a count or a timer in the world.

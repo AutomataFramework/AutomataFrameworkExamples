@@ -8,7 +8,7 @@ import { looksApart } from '../../screen.ts'
 type Shell = {
   started: boolean
   screen(): string
-  state(): { tick: number; game: { seconds: number }; entities: { position: { x: number; y: number } }[] }
+  state(): { tick: number; game: { seconds: number }; entities: { position2D: { x: number; y: number } }[] }
   debug: null | { lines(): string[] }
 }
 
@@ -71,7 +71,7 @@ export const cases: Case[] = [
       const read = () =>
         shell(page, (automata) => ({
           seconds: automata.state().game.seconds,
-          dots: automata.state().entities.map((dot) => `${Math.round(dot.position.x)},${Math.round(dot.position.y)}`),
+          dots: automata.state().entities.map((dot) => `${Math.round(dot.position2D.x)},${Math.round(dot.position2D.y)}`),
           hud: document.body.innerText.includes('Seconds played'),
         }))
       const [one, two] = await looksApart(page, read)
