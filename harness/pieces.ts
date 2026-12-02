@@ -8,6 +8,9 @@ export const pieces: string[][] = [
     '1a/draw-shapes',
     '1a/move-by-touch',
     '1a/move-by-gamepad',
+    'splat/shows-on-phone',
+    'splat/shows-on-tablet',
+    'splat/shows-on-computer',
   ],
   [
     'ruken/loads-on-phone',

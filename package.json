@@ -14,6 +14,7 @@
     "harness": "node harness/run.ts",
     "newcomer": "node harness/newcomer.ts",
     "build:ruken": "vite build spikes/ruken-test-game",
+    "build:splat": "vite build spikes/splat",
     "check:ruken": "node scripts/check-ruken-files.ts ruken/test-game && node scripts/check-ruken-built.ts",
     "test:ruken": "node harness/run.ts --piece 2",
     "serve:ruken": "node harness/ruken/serve.ts"
@@ -28,6 +29,7 @@
     "create-automata": "0.0.1-preview.16.sha-dfb9cf4",
     "knip": "6.48.0",
     "oxlint": "1.95.0",
+    "pixi.js": "8.23.0",
     "playwright-core": "1.65.1",
     "vite": "8.4.0"
   }
