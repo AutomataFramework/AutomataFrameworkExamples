@@ -7,7 +7,7 @@ import { smallExamples } from '../../harness/examples.ts'
 describe('the small examples', () => {
   test('each is named for its folder in its automata.json', () => {
     const found = smallExamples()
-    expect(found.map((e) => e.id)).toEqual(['core/open-a-window', 'core/page-around-the-game'])
+    expect(found.map((e) => e.id)).toEqual(['core/move-with-anything', 'core/open-a-window', 'core/page-around-the-game'])
     for (const example of found) {
       const manifest = JSON.parse(readFileSync(join(example.source, 'public', 'automata.json'), 'utf8')) as { id: string }
       expect(manifest.id).toBe(example.id.split('/')[1] ?? '')

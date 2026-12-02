@@ -22,6 +22,16 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | The window plays by itself: the seconds count and the balls move, seen 3 s apart; Escape stops the loop and Resume starts it | `harness/cases/core/open-a-window.ts` | `core/window-plays-pauses-and-resumes` |
 | On a phone held upright, "Play upright anyway" opens the window, which plays | `harness/cases/core/open-a-window.ts` | `core/window-plays-on-a-phone` |
 
+## Core: input (`core`, step 3: `examples/core/move-with-anything`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| The arrow keys move the square, seen 3 s apart; Space changes its colour once a press and the HUD counts it | `harness/cases/core/move-with-anything.ts` | `core/moves-by-keys` |
+| A two-finger scroll moves the square, a held click pulls it, a right click or Control and a click changes its colour; the page neither scrolls nor zooms | `harness/cases/core/move-with-anything.ts` | `core/moves-by-mouse-and-trackpad` |
+| A gamepad's left stick moves the square and A changes its colour once a press | `harness/cases/core/move-with-anything.ts` | `core/moves-by-pad` |
+| On a tablet, a held finger pulls the square, the on-screen stick pushes it and the on-screen button changes its colour | `harness/cases/core/move-with-anything.ts` | `core/moves-by-touch` |
+| Controls moves "Change colour" from Space to C; C works and Space does not; "Put the controls back" undoes it | `harness/cases/core/move-with-anything.ts` | `core/remaps-a-button` |
+
 ## The Ruken test game (`ruken`)
 
 | Journey | Case file | Case |

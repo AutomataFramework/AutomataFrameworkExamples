@@ -1,0 +1,8 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Move with anything",
+  "howTo": "Move the square with a finger, a gamepad, the arrow keys, the mouse or a trackpad. Space, A or a right click changes its colour.",
+  "changes": "Colour changes",
+  "move": "Move",
+  "paint": "Change colour"
+}
