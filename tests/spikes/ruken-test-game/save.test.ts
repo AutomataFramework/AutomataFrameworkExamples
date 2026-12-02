@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { type KeyValue, createSaves, newState } from '@automataframework/core'
+import { type KeyValue, createSaves, newState } from '../../../spikes/ruken-test-game/src/framework.ts'
 import { makeGame } from '../../../spikes/ruken-test-game/src/features/play/play.ts'
 import { counterSave } from '../../../spikes/ruken-test-game/src/features/save/save.ts'
 

@@ -5,6 +5,11 @@
   "size": [320, 180],
   "languages": ["en"],
   "start": "play",
-  "content": [],
+  "content": [
+    { "id": "flow", "kind": "flow", "path": "content/flow.json" },
+    { "id": "page", "kind": "page", "path": "content/page.json" },
+    { "id": "hud", "kind": "hud", "path": "content/hud.json" },
+    { "id": "pause", "kind": "screen", "path": "content/pause.json" }
+  ],
   "assets": []
 }

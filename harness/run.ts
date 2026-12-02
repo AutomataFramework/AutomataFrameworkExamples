@@ -1,7 +1,7 @@
 // The harness. `node harness/run.ts check` checks every game, `build` builds them, and with no command it plays every
 // case (or `--piece <n>`, or `--case <id>`). CI builds on a GitHub runner, then runs the cases on a GPU pod.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { type Case, loadCases } from './cases.ts'
 import { smallExamples, writePage } from './examples.ts'
@@ -20,22 +20,6 @@ const sh = (cwd: string, command: string, ...args: string[]): void => {
     env: { ...process.env, PATH: `${bin}${delimiter}${process.env['PATH'] ?? ''}` },
   })
 }
-
-/**
- * The game a newcomer gets, made fresh by the pinned `create-automata` into `examples/starter/` (never committed). It
- * needs no install of its own: its packages resolve from the repo's, which are pinned to the same version.
- */
-function makeStarter(): string {
-  const examples = join(repo, 'examples')
-  const folder = join(examples, 'starter')
-  rmSync(folder, { recursive: true, force: true })
-  mkdirSync(examples, { recursive: true })
-  sh(examples, 'create-automata', 'starter')
-  return folder
-}
-
-/** Every game the harness checks and builds. Later slices add the samples here. */
-const games = (): string[] => [makeStarter()]
 
 /** Builds each small example (`examples/<group>/<name>/`) into `examples/<group>-<name>/dist`. */
 function buildSmallExamples(): void {
@@ -84,11 +68,10 @@ async function play(selected: Case[]): Promise<boolean> {
 async function main(args: string[]): Promise<number> {
   const [command] = args
   if (command === 'check') {
-    for (const game of games()) sh(game, 'automata', 'check')
+    for (const example of smallExamples()) sh(example.source, 'automata', 'check')
     return 0
   }
   if (command === 'build') {
-    for (const game of games()) sh(game, 'vite', 'build')
     buildSmallExamples()
     return 0
   }
