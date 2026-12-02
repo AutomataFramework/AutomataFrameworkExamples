@@ -65,5 +65,8 @@
   },
   "hookError": {
     "mode": "enforce"
+  },
+  "exampleRules": {
+    "mode": "observe"
   }
 }

@@ -1,0 +1,4 @@
+- Task: hooks and a CI sweep for the owner's example rules (folders, 2D/3D names, full words, stack, page file, private names).
+- Last commit: (first commit of this branch), 2026-12-02T13:45Z.
+- Next step: when Examples #57 merges, merge main, move its layout helpers into scripts/example-rules.ts, open the draft PR.
+- Open decisions: none (hook starts in observe per `release`; CI sweep blocks from the start).
