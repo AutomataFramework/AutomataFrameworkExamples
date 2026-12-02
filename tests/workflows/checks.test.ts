@@ -38,3 +38,18 @@ describe('lint and the typecheck in CI', () => {
     )
   })
 })
+
+describe('package installs in CI', () => {
+  // An install takes 2 to 5 seconds. On 2026-12-02 one stalled on a download for 14 minutes until the ruken job's
+  // limit cancelled it (docs/superpowers/flaky/2026-12-02-ruken-install-stall.md): a stall must fail fast and say so.
+  test('every install stops after at most 3 minutes and is named for what a stall means', () => {
+    const installs = [...ci.matchAll(/\n( +)- (?:name: [^\n]+\n\1  )?run: pnpm install --frozen-lockfile\n((?:\1  [^\n]*\n)*)/g)]
+    expect(installs.length).toBe(4)
+    for (const [step, , rest] of installs) {
+      expect(step).toContain('name: Install packages')
+      const limit = /timeout-minutes: (\d+)/.exec(rest!)
+      expect(limit).not.toBeNull()
+      expect(Number(limit![1])).toBeLessThanOrEqual(3)
+    }
+  })
+})
