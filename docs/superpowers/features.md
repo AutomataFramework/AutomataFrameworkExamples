@@ -32,3 +32,11 @@ a script, not a case, so it has no row here.
 | With no room the game plays alone, and "Try again" finds the room | `harness/cases/ruken/room.ts` | `ruken/alone-then-try-again` |
 | A save is kept when the game opens with a new pass | `harness/cases/ruken/saves.ts` | `ruken/keeps-save-across-pass` |
 | Another game on the same host does not see this game's save | `harness/cases/ruken/saves.ts` | `ruken/save-kept-apart-by-game` |
+
+## The splat spike (`splat`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| A room and a little walking figure show on a phone, the figure's limbs move, and the frame time is measured | `harness/cases/splat/shows.ts` | `splat/shows-on-phone` |
+| The same on a tablet | `harness/cases/splat/shows.ts` | `splat/shows-on-tablet` |
+| The same on a computer | `harness/cases/splat/shows.ts` | `splat/shows-on-computer` |

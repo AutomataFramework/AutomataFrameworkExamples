@@ -4,3 +4,4 @@ examples/starter/
 # What the harness writes next to each small example (examples/<group>/<name>/) and builds into examples/<group>-<name>/.
 examples/*/*/index.html
 examples/*-*/
+spikes/*/dist/

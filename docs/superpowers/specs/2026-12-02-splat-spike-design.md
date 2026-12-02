@@ -125,7 +125,31 @@ Graphify (Examples, commit ce98603): `harness/pieces.ts` is read by `harness/run
 
 ## Findings
 
-To be filled in by the build with measured numbers.
+Measured 2026-12-02 in a cloud container (Chromium 1.65 build, no GPU: SwiftShader, so drawing is software), with
+`node harness/run.ts --case splat/shows-on-<profile>`. 4,745 room splats and 2,537 figure splats (7,282 in all).
 
+| Profile | Drawn by | Frame, median / 95th | Projection, sort and writes, median / 95th |
+| --- | --- | --- | --- |
+| Phone (375 x 667, 2x) | WebGL | 33.3 / 50.0 ms | 1.50 / 1.80 ms |
+| Tablet (820 x 1180, 2x) | WebGL | 100.0 / 100.0 ms | 1.80 / 2.20 ms |
+| Computer (1440 x 900, 1x) | WebGL | 50.0 / 50.1 ms | 1.80 / 2.60 ms |
+| Phone, WebGPU switched on (`--enable-unsafe-webgpu`) | WebGPU | 16.7 / 16.7 ms | 1.30 / 1.50 ms |
+
+- **The CPU path holds.** Projection, sort and particle writes take under 2 ms a frame at 7,282 splats, against the
+  8 ms bar. The cloud's slow frames are software filling overlapping soft discs (the tablet has the most pixels), not
+  the splat work, and are not judged against 30 fps (criterion 7). No GPU path is needed yet at this count.
+- **PixiJS 8 draws splats as they are.** A `Particle` per splat in one `ParticleContainer` with position, vertex,
+  rotation and colour dynamic is enough on WebGL and WebGPU; no shader of ours was needed. Writing the k-th sorted
+  splat into slot k, with packed colours made once, keeps a frame free of new objects.
+- **The walk is real.** Held still, 1,137 (phone), 5,370 (tablet) and 6,464 (computer) of the figure's orange pixels
+  change over a quarter step, and 0 change with the limbs at rest.
+- **WebGPU is not yet seen in the cloud.** With WebGPU switched on, the page ran on WebGPU with no errors, but this
+  container's screenshots show no WebGPU canvas at all (a bare red clear also comes out white), so its look is
+  unchecked here. The cases run on WebGL, which is what headless Chromium picks by default.
+- **For `2d` later.** Splats very close to the camera grow into large blurs (the pillars in the held view); `2d` will
+  want a size cap or a near fade. Sorting quantised depths in a `Float64Array` is fast enough; a counting sort is the
+  next step if counts grow past about 50,000. A splat cloud cannot go past 65,536 splats in this sort.
+- **The iPad walk:** not run yet. No preview link hosts this page; it goes with the P5 and Ruken iPad walk row, and is
+  written "assumed to pass, not tested" only if the owner chooses to skip it.
 - When piece 1 is wired to a GPU pod, that job must also run `pnpm build:splat` (as Ruken has `build:ruken`):
   `harness/run.ts` says "Run pnpm build:games first", which does not build this page.
