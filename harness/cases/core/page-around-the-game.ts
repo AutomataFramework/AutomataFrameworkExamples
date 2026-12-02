@@ -3,6 +3,7 @@
 // example the way a person would, with clicks and keys, and reads what the shell says it is showing.
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
+import { pressToTry } from '../../ready.ts'
 import { looksApart } from '../../screen.ts'
 
 type Shell = {
@@ -125,6 +126,7 @@ export const cases: Case[] = [
       await reaches(page, 'menu')
       if ((await shell(page, (automata) => automata.debug)) !== null) throw new Error('The debug window is there without ?debug.')
       await page.goto(`${page.url().split('?')[0]}?debug`)
+      await pressToTry(page)
       await page.waitForFunction(() => (window as unknown as { __automata: Shell }).__automata.debug !== null, null, {
         timeout: 15_000,
       })

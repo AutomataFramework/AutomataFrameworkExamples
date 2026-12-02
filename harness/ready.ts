@@ -80,6 +80,22 @@ export async function openGame(browser: Browser, url: string, profile: ProfileNa
   const context = await browser.newContext(profiles[profile])
   const page = await context.newPage()
   await page.goto(url)
-  await waitReady(page)
+  await pressToTry(page)
   return page
+}
+
+type Waiting = { __automata?: { waiting?: boolean } }
+
+/**
+ * An example waits, its first frame dimmed, under "Click to try" ("Tap to try" on a touch screen): a person presses it
+ * first, so every case does too, by touch where there is touch, and again after it loads the page anew. A case that
+ * checks the cover itself opens with `page.goto`.
+ */
+export async function pressToTry(page: Page): Promise<void> {
+  await waitReady(page)
+  if (!(await page.evaluate(() => (window as Waiting).__automata?.waiting === true))) return
+  const cover = page.getByRole('button', { name: /^(Click|Tap) to try$/ })
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await cover.tap()
+  else await cover.click()
+  await page.waitForFunction(() => (window as Waiting).__automata?.waiting === false, null, { timeout: 10_000 })
 }
