@@ -24,6 +24,7 @@ export const pieces: string[][] = [
     'ruken/plays-without-storage-or-pads',
     'ruken/two-players-see-each-other',
     'ruken/alone-then-try-again',
+    'ruken/seen-apart',
   ],
 ]
 

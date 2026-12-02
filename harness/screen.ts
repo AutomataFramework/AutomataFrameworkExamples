@@ -33,3 +33,30 @@ export function onPage(page: Page, x: number, y: number): Promise<{ x: number; y
     [x, y] as [number, number],
   )
 }
+
+/** One look at a running game: when it was taken (ms after the first was asked for), what `read` saw, and the picture. */
+export type Look<T> = { at: number; seen: T; shot: Buffer }
+
+/**
+ * Looks at a running game twice in real time: `first` ms from now, and again `apart` ms after that, so whatever should
+ * change while it plays (a timer, a score, something moving) can be seen changing, and whatever should hold can be seen
+ * holding. One picture half a second in cannot tell a stuck timer from a working one (owner rule, 2026-12-02).
+ * `between` runs straight after the first look, for a case that acts while the time passes.
+ */
+export async function looksApart<T>(
+  page: Page,
+  read: () => Promise<T>,
+  { first = 500, apart = 3000, between }: { first?: number; apart?: number; between?: () => Promise<void> } = {},
+): Promise<[Look<T>, Look<T>]> {
+  const start = Date.now()
+  const look = async (wait: number): Promise<Look<T>> => {
+    // oxlint-disable-next-line no-await-in-loop -- real time must pass; a timeout can wake a millisecond early
+    while (Date.now() - start < wait) await page.waitForTimeout(Math.max(1, wait - (Date.now() - start)))
+    const at = Date.now() - start
+    return { at, seen: await read(), shot: await page.screenshot() }
+  }
+  const one = await look(first)
+  await between?.()
+  const two = await look(one.at + apart)
+  return [one, two]
+}
