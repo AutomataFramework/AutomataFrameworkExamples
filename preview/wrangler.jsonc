@@ -1,0 +1,10 @@
+// The Worker that serves the playable examples for each pull request (`scripts/preview.ts`). Static files only, no
+// code. Each pull request gets its own link, https://pr-<number>-automata-examples-preview.ruken-beta.workers.dev,
+// and `main` plays at https://automata-examples-preview.ruken-beta.workers.dev.
+{
+  "name": "automata-examples-preview",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" },
+  "workers_dev": true,
+  "preview_urls": true,
+}

@@ -5,3 +5,5 @@ examples/starter/
 examples/*/*/index.html
 examples/*-*/
 spikes/*/dist/
+# The playable preview the preview workflow gathers (scripts/preview.ts).
+preview/dist/
