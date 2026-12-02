@@ -1,0 +1,4 @@
+- Task: splat spike (spec, plan, build), one pull request
+- Last commit: a1935a2 (main), 2026-12-02 00:16 UTC
+- Next: plan audit of the spec; build units 1 to 3 test first
+- Open decisions: none
