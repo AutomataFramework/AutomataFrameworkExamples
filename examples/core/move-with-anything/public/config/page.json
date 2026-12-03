@@ -6,5 +6,6 @@
   "topBar": {
     "source": "https://github.com/AutomataFramework/AutomataFrameworkExamples/tree/main/examples/core/move-with-anything"
   },
-  "pressToStart": true
+  "pressToStart": true,
+  "controlsBanner": true
 }

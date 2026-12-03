@@ -33,6 +33,20 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On a tablet, a held finger pulls the square, the on-screen stick pushes it and the on-screen button changes its colour | `harness/cases/core/move-with-anything.ts` | `core/moves-by-touch` |
 | Controls moves "Change colour" from Space to C; C works and Space does not; "Put the controls back" undoes it | `harness/cases/core/move-with-anything.ts` | `core/remaps-a-button` |
 
+## Core: the controls strip under every example (`core`, Framework spec criterion 17)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| Move with anything, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-phone` |
+| Move with anything, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-tablet` |
+| Move with anything, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-computer` |
+| Open a window, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-open-a-window-phone` |
+| Open a window, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-open-a-window-tablet` |
+| Open a window, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-open-a-window-computer` |
+| The page around the game, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-page-around-the-game-phone` |
+| The page around the game, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-page-around-the-game-tablet` |
+| The page around the game, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-page-around-the-game-computer` |
+
 ## The Ruken test game (`ruken`)
 
 | Journey | Case file | Case |
