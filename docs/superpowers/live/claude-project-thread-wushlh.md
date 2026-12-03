@@ -1,4 +1,0 @@
-- Task: CB-2, turn on the controls strip in every example (Framework spec criterion 17), as of 2026-12-03T01:26Z.
-- Last commit: f00b744 (main, before this branch's first commit).
-- Next: open the draft pull request with its preview link, then ask for the one review (Fable 5.2, medium).
-- Open decisions: none.
