@@ -6,5 +6,6 @@
   "topBar": {
     "source": "https://github.com/AutomataFramework/AutomataFrameworkExamples/tree/main/examples/core/page-around-the-game"
   },
-  "pressToStart": true
+  "pressToStart": true,
+  "controlsBanner": true
 }
