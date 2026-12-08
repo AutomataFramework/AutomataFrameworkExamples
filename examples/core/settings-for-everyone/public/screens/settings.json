@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "settings",
+  "kind": "screen",
+  "above": "gameName",
+  "title": "settings",
+  "back": true,
+  "items": [
+    { "type": "button", "id": "controls", "label": "controls", "does": "controls", "opens": true },
+    { "type": "button", "id": "colours", "label": "colours", "does": "colours", "opens": true },
+    { "type": "switch", "id": "readable-font", "label": "readableFont", "setting": "readableFont" },
+    { "type": "slider", "id": "touch-opacity", "label": "touchOpacity", "setting": "touchOpacity", "when": "has-touch" }
+  ]
+}

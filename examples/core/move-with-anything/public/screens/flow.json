@@ -11,6 +11,6 @@
       "on": { "resume": "play", "back": "play", "controls": "controls", "main-menu": "menu" }
     },
     "controls": { "screen": "controls-screen", "on": { "move-controls": "move-controls" } },
-    "move-controls": { "screen": "move-controls", "on": { "done": "controls" } }
+    "move-controls": { "screen": "move-controls", "on": {} }
   }
 }

@@ -55,6 +55,13 @@ async function stripUnderGame(page: Page, want: { slide: string; name: string })
   const label = await current.getAttribute('aria-label')
   if (label !== want.name) throw new Error(`The slide marked in use is "${label}", not "${want.name}".`)
   const hint = (await current.locator('.line').innerText()).replace(/\s+/g, ' ').trim()
+  // A splash held by `skipAfter` (Framework step 4, criterion 17) shows no way to skip, on the splash or the strip,
+  // until it may be skipped; then both say how. Its line is empty while the splash says nothing of skipping.
+  const splash = page.locator('.automata-shell .splash')
+  if ((await splash.count()) > 0 && !(await splash.locator('.skip').isVisible())) {
+    if (hint !== '') throw new Error(`The "${want.name}" slide says "${hint}" while the splash cannot be skipped yet.`)
+    return
+  }
   if (hint === '') throw new Error(`The "${want.name}" slide shows no hint for this screen.`)
 }
 

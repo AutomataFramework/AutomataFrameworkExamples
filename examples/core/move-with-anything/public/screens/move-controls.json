@@ -4,8 +4,5 @@
   "kind": "screen",
   "layout": "panel",
   "title": "moveButtons",
-  "items": [
-    { "type": "list", "from": "touch" },
-    { "type": "button", "id": "done", "label": "done", "does": "done", "main": true }
-  ]
+  "items": [{ "type": "list", "from": "touch" }]
 }

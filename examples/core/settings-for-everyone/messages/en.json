@@ -1,0 +1,14 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Settings for everyone",
+  "howTo": "Walk, jump and run. Make it yours in Settings.",
+  "jumps": "Jumps",
+  "move": "Walk",
+  "jump": "Jump",
+  "run": "Run",
+  "normalSays": "The keys the game came with.",
+  "letterKeys": "Letter keys",
+  "letterKeysSays": "Walk with A and D, jump with K, run with J.",
+  "easier": "Easier",
+  "easierSays": "Tap Run once to keep running, and a jump pressed a little early still counts."
+}
