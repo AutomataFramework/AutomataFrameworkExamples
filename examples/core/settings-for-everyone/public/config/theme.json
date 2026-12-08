@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "theme",
+  "kind": "theme",
+  "colours": { "player": ["#ffec27", "#c2410c"] },
+  "palettes": {
+    "red": { "player": ["#56b4e9", "#e69f00"] },
+    "green": { "player": ["#56b4e9", "#e69f00"] },
+    "blue": { "player": ["#ee7733", "#007c7a"] }
+  }
+}
