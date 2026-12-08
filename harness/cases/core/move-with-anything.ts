@@ -266,7 +266,8 @@ export const cases: Case[] = [
       await reaches(page, 'menu')
       await press(page, 'Controls')
       await reaches(page, 'controls')
-      await page.getByRole('button', { name: /^Change colour: / }).click()
+      // The first cap: since step 4 the row also has an "Add a key" cap after its keys.
+      await page.getByRole('button', { name: /^Change colour: / }).first().click()
       await page.getByRole('button', { name: 'Change colour: Press a key…' }).waitFor({ timeout: 10_000 })
       await page.keyboard.press('KeyC')
       await page.getByRole('button', { name: /^Change colour: C\b/ }).waitFor({ timeout: 10_000 })

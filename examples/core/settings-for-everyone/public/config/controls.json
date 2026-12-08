@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "controls",
+  "kind": "controls",
+  "actions": [
+    {
+      "id": "move",
+      "label": "move",
+      "kind": "stick",
+      "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+      "pad": ["stick:left", "dpad"]
+    },
+    {
+      "id": "jump",
+      "label": "jump",
+      "kind": "button",
+      "keys": ["Space"],
+      "pad": ["button:0"]
+    },
+    {
+      "id": "run",
+      "label": "run",
+      "kind": "button",
+      "keys": ["ShiftLeft"],
+      "pad": ["button:2"],
+      "canTap": true
+    }
+  ],
+  "players": [],
+  "layouts": [
+    { "id": "normal", "says": "normalSays" },
+    {
+      "id": "letter-keys",
+      "label": "letterKeys",
+      "says": "letterKeysSays",
+      "keys": { "move": ["KeyA", "KeyD", "KeyW", "KeyS"], "jump": ["KeyK"], "run": ["KeyJ"] }
+    },
+    { "id": "easier", "label": "easier", "says": "easierSays", "tap": ["run"], "early": { "jump": 0.2 } }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "controls-screen",
+  "kind": "screen",
+  "above": "settings",
+  "title": "controls",
+  "back": true,
+  "items": [
+    { "type": "list", "from": "layouts" },
+    { "type": "list", "from": "controls" },
+    {
+      "type": "button",
+      "id": "move-controls",
+      "label": "moveButtons",
+      "does": "move-controls",
+      "opens": true,
+      "when": "has-touch"
+    }
+  ]
+}

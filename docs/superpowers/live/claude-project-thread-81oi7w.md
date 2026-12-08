@@ -1,0 +1,4 @@
+- Task: S4-3, the settings-for-everyone example (step 4 spec criterion 25), lane 2.
+- Last commit: 99e9686 (main base), 2026-12-08T12:47Z; S4-3 work committed next.
+- Next step: open the draft PR with its preview link, then the Fable 5.2 review.
+- Open decisions: none.

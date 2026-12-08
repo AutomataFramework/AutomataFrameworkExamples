@@ -33,6 +33,22 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On a tablet, a held finger pulls the square, the on-screen stick pushes it and the on-screen button changes its colour | `harness/cases/core/move-with-anything.ts` | `core/moves-by-touch` |
 | Controls moves "Change colour" from Space to C; C works and Space does not; "Put the controls back" undoes it | `harness/cases/core/move-with-anything.ts` | `core/remaps-a-button` |
 
+## Core: accessibility and settings (`core`, step 4: `examples/core/settings-for-everyone`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the small phone, the splash cannot be skipped for 2 s and says nothing of skipping; then it can; left alone it moves on at 4 s | `harness/cases/core/settings-for-everyone.ts` | `core/splash-holds-then-moves-on-phone` |
+| The same on the tablet | `harness/cases/core/settings-for-everyone.ts` | `core/splash-holds-then-moves-on-tablet` |
+| The same on the computer | `harness/cases/core/settings-for-everyone.ts` | `core/splash-holds-then-moves-on-computer` |
+| Controls flips to "Letter keys", shows its keys and uses it; D walks and K jumps, after a reload too | `harness/cases/core/settings-for-everyone.ts` | `core/uses-a-layout` |
+| Controls gives Jump a second key, X; the line says so; Space and X both jump | `harness/cases/core/settings-for-everyone.ts` | `core/adds-a-second-key` |
+| A jump pressed just before landing is lost under Normal and counts under Easier; one press of Shift keeps Run on | `harness/cases/core/settings-for-everyone.ts` | `core/easier-jumps-early-and-taps-run` |
+| On the small phone, "Red is hard to see" and "Dyslexia-friendly letters" change the menu's colours and letters, seen 0.5 s and 3.5 s after | `harness/cases/core/settings-for-everyone.ts` | `core/colours-and-letters-change-the-menu-phone` |
+| The same on the tablet | `harness/cases/core/settings-for-everyone.ts` | `core/colours-and-letters-change-the-menu-tablet` |
+| The same on the computer | `harness/cases/core/settings-for-everyone.ts` | `core/colours-and-letters-change-the-menu-computer` |
+| On the small phone, in play the on-screen buttons are full 0.5 s after a touch and at 30% 3.5 s after it; a touch brings them back | `harness/cases/core/settings-for-everyone.ts` | `core/on-screen-buttons-fade-phone` |
+| The same on the tablet | `harness/cases/core/settings-for-everyone.ts` | `core/on-screen-buttons-fade-tablet` |
+
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
 | Journey | Case file | Case |
@@ -46,6 +62,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | The page around the game, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-page-around-the-game-phone` |
 | The page around the game, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-page-around-the-game-tablet` |
 | The page around the game, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-page-around-the-game-computer` |
+| Settings for everyone, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-settings-for-everyone-phone` |
+| Settings for everyone, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-settings-for-everyone-tablet` |
+| Settings for everyone, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-settings-for-everyone-computer` |
 
 ## The Ruken test game (`ruken`)
 

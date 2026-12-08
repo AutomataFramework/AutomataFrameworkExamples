@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "colours",
+  "kind": "screen",
+  "above": "settings",
+  "title": "colours",
+  "back": true,
+  "items": [{ "type": "list", "from": "palettes" }]
+}

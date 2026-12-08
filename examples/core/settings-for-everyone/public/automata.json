@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "settings-for-everyone",
+  "name": "Settings for everyone",
+  "size": [640, 360],
+  "languages": ["en"],
+  "start": "menu",
+  "content": [
+    { "id": "controls", "kind": "controls", "path": "config/controls.json" },
+    { "id": "page", "kind": "page", "path": "config/page.json" },
+    { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
+    { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
+    { "id": "splash", "kind": "screen", "path": "screens/splash.json" },
+    { "id": "menu", "kind": "screen", "path": "screens/menu.json" },
+    { "id": "pause", "kind": "screen", "path": "screens/pause.json" },
+    { "id": "settings", "kind": "screen", "path": "screens/settings.json" },
+    { "id": "colours", "kind": "screen", "path": "screens/colours.json" },
+    { "id": "controls-screen", "kind": "screen", "path": "screens/controls-screen.json" },
+    { "id": "move-controls", "kind": "screen", "path": "screens/move-controls.json" }
+  ],
+  "assets": []
+}
