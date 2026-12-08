@@ -40,8 +40,8 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, the splash cannot be skipped for 2 s and says nothing of skipping; then it can; left alone it moves on at 4 s | `harness/cases/core/settings-for-everyone.ts` | `core/splash-holds-then-moves-on-phone` |
 | The same on the tablet | `harness/cases/core/settings-for-everyone.ts` | `core/splash-holds-then-moves-on-tablet` |
 | The same on the computer | `harness/cases/core/settings-for-everyone.ts` | `core/splash-holds-then-moves-on-computer` |
-| Controls flips to "Letter keys", shows its keys and uses it; D walks and K jumps, after a reload too | `harness/cases/core/settings-for-everyone.ts` | `core/uses-a-layout` |
-| Controls gives Jump a second key, X; the line says so; Space and X both jump | `harness/cases/core/settings-for-everyone.ts` | `core/adds-a-second-key` |
+| Controls flips to "Letter keys", shows its keys and uses it; D walks and K jumps, after a reload too; back on Normal, K no longer jumps | `harness/cases/core/settings-for-everyone.ts` | `core/uses-a-layout` |
+| Controls gives Jump a second key, X; the line says so; Space and X both jump; "Put Jump back" leaves Space only | `harness/cases/core/settings-for-everyone.ts` | `core/adds-a-second-key` |
 | A jump pressed just before landing is lost under Normal and counts under Easier; one press of Shift keeps Run on | `harness/cases/core/settings-for-everyone.ts` | `core/easier-jumps-early-and-taps-run` |
 | On the small phone, "Red is hard to see" and "Dyslexia-friendly letters" change the menu's colours and letters, seen 0.5 s and 3.5 s after | `harness/cases/core/settings-for-everyone.ts` | `core/colours-and-letters-change-the-menu-phone` |
 | The same on the tablet | `harness/cases/core/settings-for-everyone.ts` | `core/colours-and-letters-change-the-menu-tablet` |

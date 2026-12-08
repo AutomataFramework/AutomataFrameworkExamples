@@ -128,6 +128,32 @@ async function toControls(page: Page): Promise<void> {
   await reaches(page, 'controls')
 }
 
+/** From play to the Controls screen, through pause and Settings. */
+async function toControlsFromPlay(page: Page): Promise<void> {
+  await page.keyboard.press('Escape')
+  await reaches(page, 'pause')
+  await choose(page, 'Settings')
+  await reaches(page, 'settings')
+  await choose(page, 'Controls')
+  await reaches(page, 'controls')
+}
+
+/** From Controls back into play, through Settings and pause. */
+async function resumeFromControls(page: Page): Promise<void> {
+  await back(page, 'settings')
+  await back(page, 'pause')
+  await choose(page, 'Resume')
+  await reaches(page, 'play')
+}
+
+/** Presses a key in play, waits for the square to land, and returns how many jumps it made. */
+async function jumpsFrom(page: Page, key: string): Promise<number> {
+  const before = await player(page)
+  await page.keyboard.press(key)
+  await ticks(page, 60)
+  return (await player(page)).jumps - before.jumps
+}
+
 /** Back one screen with the screen's own Back button ("‹ Back"). */
 async function back(page: Page, to: string): Promise<void> {
   await choose(page, /^‹ Back$/)
@@ -219,7 +245,7 @@ export const cases: Case[] = [
   {
     id: 'core/uses-a-layout',
     slice: 'core',
-    check: 'Controls flips to "Letter keys", shows its keys and "Use this layout" uses it: D walks right and K jumps; the choice holds after a reload.',
+    check: 'Controls flips to "Letter keys", shows its keys and "Use this layout" uses it: D walks right and K jumps; the choice holds after a reload. Back on Normal, K no longer jumps and Space does.',
     kind: 'page',
     game,
     profile: 'computer',
@@ -249,12 +275,26 @@ export const cases: Case[] = [
       await ticks(page, 5)
       const jumped = (await player(page)).jumps - before.jumps
       if (jumped !== 1) throw new Error(`K jumped ${jumped} times, not once.`)
+      await ticks(page, 60)
+
+      // And back: Normal again, and K no longer jumps while Space does.
+      await toControlsFromPlay(page)
+      await picker.getByRole('button', { name: 'Previous layout' }).click()
+      await picker.getByText('Normal', { exact: true }).waitFor({ timeout: 10_000 })
+      await picker.getByRole('button', { name: 'Use this layout' }).click()
+      const backStatus = (await page.locator('.automata-shell .controls-status').innerText()).trim()
+      if (backStatus !== 'Now using Normal.') throw new Error(`Back on Normal, the line says "${backStatus}".`)
+      await resumeFromControls(page)
+      const byK = await jumpsFrom(page, 'KeyK')
+      if (byK !== 0) throw new Error(`Back on Normal, K still jumped ${byK} times.`)
+      const bySpace = await jumpsFrom(page, 'Space')
+      if (bySpace !== 1) throw new Error(`Back on Normal, Space jumped ${bySpace} times, not once.`)
     },
   },
   {
     id: 'core/adds-a-second-key',
     slice: 'core',
-    check: 'Controls gives Jump a second key, X: the line says so, and in play both Space and X jump.',
+    check: 'Controls gives Jump a second key, X: the line says so, and in play both Space and X jump. "Put Jump back" says so, and then only Space jumps.',
     kind: 'page',
     game,
     profile: 'computer',
@@ -271,15 +311,20 @@ export const cases: Case[] = [
       await reaches(page, 'play')
       for (const key of ['Space', 'KeyX']) {
         // oxlint-disable-next-line no-await-in-loop -- one key, then the other, each after the square lands
-        const before = await player(page)
-        // oxlint-disable-next-line no-await-in-loop
-        await page.keyboard.press(key)
-        // oxlint-disable-next-line no-await-in-loop
-        await ticks(page, 60)
-        // oxlint-disable-next-line no-await-in-loop
-        const after = await player(page)
-        if (after.jumps - before.jumps !== 1) throw new Error(`${key} jumped ${after.jumps - before.jumps} times, not once.`)
+        const made = await jumpsFrom(page, key)
+        if (made !== 1) throw new Error(`${key} jumped ${made} times, not once.`)
       }
+
+      // And taken away: "Put Jump back" leaves Space only.
+      await toControlsFromPlay(page)
+      await page.getByRole('button', { name: 'Put Jump back' }).click()
+      const backStatus = (await page.locator('.automata-shell .controls-status').innerText()).trim()
+      if (backStatus !== 'Jump is back to how it came.') throw new Error(`After "Put Jump back" the line says "${backStatus}".`)
+      await resumeFromControls(page)
+      const byX = await jumpsFrom(page, 'KeyX')
+      if (byX !== 0) throw new Error(`After "Put Jump back", X still jumped ${byX} times.`)
+      const bySpace = await jumpsFrom(page, 'Space')
+      if (bySpace !== 1) throw new Error(`After "Put Jump back", Space jumped ${bySpace} times, not once.`)
     },
   },
   {
