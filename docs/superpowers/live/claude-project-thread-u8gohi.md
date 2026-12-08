@@ -1,0 +1,4 @@
+- Current task: K-E, Examples on kit v18 (spec docs/superpowers/specs/2026-12-08-kit-v18-alignment-design.md in Framework, main 0022990).
+- Last commit: e4acc98 (main), 2026-12-08 16:45 UTC.
+- Next step: X1 commit, the kit-match test red; then X2 the text and the hooks.
+- Open decisions: none.
