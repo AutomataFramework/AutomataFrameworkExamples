@@ -50,6 +50,23 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, in play the on-screen buttons are full 0.5 s after a touch and at 30% 3.5 s after it; a touch brings them back | `harness/cases/core/settings-for-everyone.ts` | `core/on-screen-buttons-fade-phone` |
 | The same on the tablet | `harness/cases/core/settings-for-everyone.ts` | `core/on-screen-buttons-fade-tablet` |
 
+## Core: saves (`core`, step 5: `examples/core/save-and-come-back`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the small phone, a new game plays: the walking square moves, seen 0.5 s and 3.5 s apart, and the HUD counts a star | `harness/cases/core/save-and-come-back.ts` | `core/collects-stars-seen-apart-phone` |
+| The same on the tablet | `harness/cases/core/save-and-come-back.ts` | `core/collects-stars-seen-apart-tablet` |
+| The same on the computer | `harness/cases/core/save-and-come-back.ts` | `core/collects-stars-seen-apart-computer` |
+| On the small phone, a star shows the saving sign and writes the Autosave, pausing writes nothing; after a reload Continue shows the Autosave first with a real picture, the stars and a play time, and picking it puts the square back | `harness/cases/core/save-and-come-back.ts` | `core/star-saves-then-comes-back-phone` |
+| The same on the tablet | `harness/cases/core/save-and-come-back.ts` | `core/star-saves-then-comes-back-tablet` |
+| The same on the computer | `harness/cases/core/save-and-come-back.ts` | `core/star-saves-then-comes-back-computer` |
+| On the small phone, from pause Save into Save 2; after playing on, Load Save 2 asks first, then puts the game back with the same state hash | `harness/cases/core/save-and-come-back.ts` | `core/saves-into-a-slot-and-loads-it-phone` |
+| The same on the tablet | `harness/cases/core/save-and-come-back.ts` | `core/saves-into-a-slot-and-loads-it-tablet` |
+| The same on the computer | `harness/cases/core/save-and-come-back.ts` | `core/saves-into-a-slot-and-loads-it-computer` |
+| On the small phone, the Autosave and a newer Save 2 show side by side, the Autosave first, each with its picture; deleting Save 2 asks first, then its card reads "Empty" | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-phone` |
+| The same on the tablet | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-tablet` |
+| The same on the computer | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-computer` |
+
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
 | Journey | Case file | Case |
@@ -66,6 +83,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Settings for everyone, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-settings-for-everyone-phone` |
 | Settings for everyone, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-settings-for-everyone-tablet` |
 | Settings for everyone, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-settings-for-everyone-computer` |
+| Save and come back, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-save-and-come-back-phone` |
+| Save and come back, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-save-and-come-back-tablet` |
+| Save and come back, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-save-and-come-back-computer` |
 
 ## The Ruken test game (`ruken`)
 

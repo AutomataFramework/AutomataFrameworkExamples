@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "page",
+  "kind": "page",
+  "flashingWarning": false,
+  "topBar": {
+    "source": "https://github.com/AutomataFramework/AutomataFrameworkExamples/tree/main/examples/core/save-and-come-back"
+  },
+  "pressToStart": true,
+  "controlsBanner": true
+}

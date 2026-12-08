@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Save and come back",
+  "howTo": "Collect stars. Pause, reload the page, and carry on.",
+  "stars": "Stars",
+  "move": "Move"
+}

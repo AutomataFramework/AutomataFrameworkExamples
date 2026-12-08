@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "save-and-come-back",
+  "name": "Save and come back",
+  "size": [640, 360],
+  "languages": ["en"],
+  "start": "menu",
+  "content": [
+    { "id": "controls", "kind": "controls", "path": "config/controls.json" },
+    { "id": "page", "kind": "page", "path": "config/page.json" },
+    { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
+    { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
+    { "id": "menu", "kind": "screen", "path": "screens/menu.json" },
+    { "id": "pause", "kind": "screen", "path": "screens/pause.json" },
+    { "id": "save", "kind": "screen", "path": "screens/save.json" },
+    { "id": "saves", "kind": "screen", "path": "screens/saves.json" }
+  ],
+  "assets": []
+}
