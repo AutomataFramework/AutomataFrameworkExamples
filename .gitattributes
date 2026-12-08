@@ -1,0 +1,3 @@
+# Files a program writes: GitHub folds them away in pull requests. tests/generated-files.test.ts keeps this list true.
+# The Ruken test game's built folder, written by Vite (pnpm build:ruken; pnpm check:ruken compares it with a fresh build).
+ruken/test-game/** linguist-generated=true
