@@ -46,6 +46,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, "Red is hard to see" and "Dyslexia-friendly letters" change the menu's colours and letters, seen 0.5 s and 3.5 s after | `harness/cases/core/settings-for-everyone.ts` | `core/colours-and-letters-change-the-menu-phone` |
 | The same on the tablet | `harness/cases/core/settings-for-everyone.ts` | `core/colours-and-letters-change-the-menu-tablet` |
 | The same on the computer | `harness/cases/core/settings-for-everyone.ts` | `core/colours-and-letters-change-the-menu-computer` |
+| A palette changes the colour that matters: the square is yellow on Normal, blue under "Red is hard to see", orange under "Blue is hard to see", and the sky stays | `harness/cases/core/settings-for-everyone.ts` | `core/palette-colours-the-square` |
 | On the small phone, in play the on-screen buttons are full 0.5 s after a touch and at 30% 3.5 s after it; a touch brings them back | `harness/cases/core/settings-for-everyone.ts` | `core/on-screen-buttons-fade-phone` |
 | The same on the tablet | `harness/cases/core/settings-for-everyone.ts` | `core/on-screen-buttons-fade-tablet` |
 

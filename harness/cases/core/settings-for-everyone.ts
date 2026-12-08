@@ -7,7 +7,11 @@ import type { Case } from '../../cases.ts'
 import type { ProfileName } from '../../profiles.ts'
 import { looksApart } from '../../screen.ts'
 
-type Player = { position2D: { x: number; y: number }; jumper: { fallSpeed: number; onGround: boolean } }
+type Player = {
+  position2D: { x: number; y: number }
+  jumper: { fallSpeed: number; onGround: boolean }
+  shape2D: { color: string }
+}
 type Shell = {
   screen(): string
   state(): { tick: number; game: { jumps: number }; entities?: Player[] }
@@ -372,6 +376,53 @@ export const cases: Case[] = [
         throw new Error(`After one press of Shift the square walked ${running} px in 20 ticks, not faster than ${walking}.`)
     },
   },
+  {
+    id: 'core/palette-colours-the-square',
+    slice: 'core',
+    check: 'The square is yellow on Normal; with "Red is hard to see" picked from pause it is blue, and with "Blue is hard to see" orange, while the sky stays the same; back on Normal it is yellow again.',
+    kind: 'page',
+    game,
+    profile: 'computer',
+    async run(page) {
+      await newGame(page)
+      const looks = async () => {
+        await ticks(page, 2)
+        const square = await shell(page, (automata) =>
+          (automata.state().entities ?? []).find((thing) => 'jumper' in thing),
+        )
+        const box = await page.locator('canvas').boundingBox()
+        const sky = await page.screenshot({ clip: { x: box?.x ?? 0, y: box?.y ?? 0, width: 8, height: 8 } })
+        return { square: square?.shape2D.color ?? '', sky }
+      }
+      const pick = async (palette: string) => {
+        await page.keyboard.press('Escape')
+        await reaches(page, 'pause')
+        await choose(page, 'Settings')
+        await reaches(page, 'settings')
+        await choose(page, 'Colours')
+        await reaches(page, 'colours')
+        await choose(page, palette, 'radio')
+        await back(page, 'settings')
+        await back(page, 'pause')
+        await choose(page, 'Resume')
+        await reaches(page, 'play')
+      }
+      const normal = await looks()
+      if (normal.square !== '#ffec27') throw new Error(`On Normal the square is "${normal.square}", not the yellow #ffec27.`)
+      for (const [palette, colour] of [
+        ['Red is hard to see', '#56b4e9'],
+        ['Blue is hard to see', '#ee7733'],
+        ['Normal', '#ffec27'],
+      ] as const) {
+        // oxlint-disable-next-line no-await-in-loop -- one palette after another, as a person picks them
+        await pick(palette)
+        // oxlint-disable-next-line no-await-in-loop
+        const now = await looks()
+        if (now.square !== colour) throw new Error(`Under "${palette}" the square is "${now.square}", not ${colour}.`)
+        if (!now.sky.equals(normal.sky)) throw new Error(`Under "${palette}" the sky changed too; only the square should.`)
+      }
+    },
+  },
   ...sizes.map(
     (profile): Case => ({
       id: `core/colours-and-letters-change-the-menu-${profile}`,
@@ -405,8 +456,8 @@ export const cases: Case[] = [
         const [one, two] = await looksApart(page, look)
         if (two.at - one.at < 3000) throw new Error(`The looks were ${two.at - one.at} ms apart, under 3 seconds.`)
         for (const seen of [one, two]) {
-          if (seen.seen.player !== '#0072b2' || seen.seen.player === before.player)
-            throw new Error(`The menu's player colour is "${seen.seen.player}" at ${seen.at} ms, not the palette's #0072b2.`)
+          if (seen.seen.player !== '#56b4e9' || seen.seen.player === before.player)
+            throw new Error(`The menu's player colour is "${seen.seen.player}" at ${seen.at} ms, not the palette's #56b4e9.`)
           if (!/OpenDyslexic/.test(seen.seen.font))
             throw new Error(`The menu's buttons are in "${seen.seen.font}" at ${seen.at} ms, not OpenDyslexic.`)
           if (seen.shot.equals(plain)) throw new Error(`The menu at ${seen.at} ms looks just as it did before the change.`)

@@ -30,6 +30,7 @@ export const pieces: string[][] = [
     'core/uses-a-layout',
     'core/adds-a-second-key',
     'core/easier-jumps-early-and-taps-run',
+    'core/palette-colours-the-square',
     'core/colours-and-letters-change-the-menu-phone',
     'core/colours-and-letters-change-the-menu-tablet',
     'core/colours-and-letters-change-the-menu-computer',

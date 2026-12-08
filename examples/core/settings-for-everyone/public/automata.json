@@ -8,6 +8,7 @@
   "content": [
     { "id": "controls", "kind": "controls", "path": "config/controls.json" },
     { "id": "page", "kind": "page", "path": "config/page.json" },
+    { "id": "theme", "kind": "theme", "path": "config/theme.json" },
     { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
     { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
     { "id": "splash", "kind": "screen", "path": "screens/splash.json" },

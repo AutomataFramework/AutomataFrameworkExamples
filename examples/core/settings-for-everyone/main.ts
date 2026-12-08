@@ -4,14 +4,13 @@ import '@fontsource/opendyslexic/400.css'
 import '@fontsource/opendyslexic/700.css'
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
 import { type Game, type State, isDown, position2D, set, stick, takePress, trait } from '@automataframework/core'
-import { startGame } from '@automataframework/shell'
+import { playerColours, startGame } from '@automataframework/shell'
 
 // A square that walks, runs and jumps. It reads three actions from `public/config/controls.json`; everything a player
 // sets for their hands and eyes (layouts, keys, colours, letters, on-screen buttons) is the shell's. No setting is read.
 const walker = trait('walker', { speed: 3 })
 const jumper = trait('jumper', { fallSpeed: 0, onGround: true as boolean })
 type Jumps = { jumps: number }
-
 const size = 32
 const picture = { width: 640, height: 360 }
 const floor = 300
@@ -25,11 +24,12 @@ function spawn(state: State<Jumps>): void {
   state.world.spawn(walker, jumper, position2D({ x: (picture.width - size) / 2, y: ground }), look)
 }
 
-/** Every tick: "move" walks the square left or right; "run" held (or tapped on, under Easier) doubles its pace. */
+/** Every tick: "move" walks the square, "run" held (or tapped on) doubles its pace; it wears player 1's colour. */
 function walk(state: State<Jumps>): void {
   const pace = stick('move')[0] * (isDown('run') ? 2 : 1)
-  state.world.query(walker, position2D).updateEach(([own, at]) => {
+  state.world.query(walker, position2D, shape2D).updateEach(([own, at, look]) => {
     at.x = Math.min(Math.max(at.x + pace * own.speed, 0), picture.width - size)
+    look.color = playerColours.get()[0] ?? look.color // the palette that is on (config/theme.json) recolours only this
   })
 }
 
