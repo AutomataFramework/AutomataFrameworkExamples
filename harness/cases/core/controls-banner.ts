@@ -5,6 +5,7 @@
 import type { Locator, Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import { smallExamples } from '../../examples.ts'
+import { pressToTry, waitReady } from '../../ready.ts'
 import type { ProfileName } from '../../profiles.ts'
 
 type Box = { x: number; y: number; width: number; height: number }
@@ -66,10 +67,32 @@ async function stripUnderGame(page: Page, want: { slide: string; name: string })
 }
 
 /**
+ * Before the first press (Framework step 7, criterion 12, the owner's board 7): the hint floats in a bar at the bottom
+ * of the game's box, under "Click to try" or "Tap to try", with a hint in it, and the strip under the game says nothing.
+ */
+async function floatingBarBeforeFirstTap(page: Page): Promise<void> {
+  await page.reload()
+  await waitReady(page)
+  const bar = page.locator('.automata-floating-hint')
+  if (!(await bar.isVisible())) throw new Error('Before the first press there is no floating bar over the game.')
+  const [canvas, floating] = await Promise.all([boxOf(page.locator('canvas').first(), 'game'), boxOf(bar, 'floating bar')])
+  const inside = floating.x >= canvas.x - 1 && floating.x + floating.width <= canvas.x + canvas.width + 1
+  const low = floating.y + floating.height <= canvas.y + canvas.height + 1 && floating.y > canvas.y + canvas.height / 2
+  if (!inside || !low)
+    throw new Error(`The floating bar sits at ${JSON.stringify(floating)}, not at the bottom of the game at ${JSON.stringify(canvas)}.`)
+  if ((await bar.innerText()).trim() === '') throw new Error('The floating bar shows no hint.')
+  const line = (await strip(page).locator('[aria-current="true"] .line').innerText()).trim()
+  if (line !== '') throw new Error(`Before the first press the strip says "${line}"; the hint should only float.`)
+  await pressToTry(page)
+  if (await bar.isVisible()) throw new Error('After the first press the floating bar is still there.')
+}
+
+/**
  * Looks about 0.5 s and 3.5 s after the example opened (owner, 2026-12-02): the strip is right both times, so it
  * neither comes late nor slides away by itself.
  */
 async function stripStaysUnderGame(page: Page, profile: ProfileName): Promise<void> {
+  await floatingBarBeforeFirstTap(page)
   const start = Date.now()
   await page.waitForTimeout(500)
   await stripUnderGame(page, slideFor[profile])

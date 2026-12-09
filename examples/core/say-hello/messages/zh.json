@@ -1,0 +1,8 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "打个招呼",
+  "play": "开始",
+  "stars": "星星",
+  "greeting": "你好！收集星星吧。",
+  "move": "移动"
+}

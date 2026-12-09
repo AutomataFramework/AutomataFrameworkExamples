@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "flow",
+  "kind": "flow",
+  "start": "menu",
+  "screens": {
+    "menu": { "screen": "menu", "on": { "new-game": "play", "language": "language" } },
+    "play": { "play": true, "hud": "hud", "on": { "pause": "pause" } },
+    "pause": { "screen": "pause", "on": { "resume": "play", "back": "play", "language": "language", "main-menu": "menu" } },
+    "language": { "screen": "language", "on": {} }
+  }
+}

@@ -9,17 +9,17 @@ importers:
   .:
     devDependencies:
       '@automataframework/2d':
-        specifier: 0.0.1-preview.173.sha-8856a73
-        version: 0.0.1-preview.173.sha-8856a73
+        specifier: 0.0.1-preview.175.sha-ba090cb
+        version: 0.0.1-preview.175.sha-ba090cb
       '@automataframework/core':
-        specifier: 0.0.1-preview.173.sha-8856a73
-        version: 0.0.1-preview.173.sha-8856a73
+        specifier: 0.0.1-preview.175.sha-ba090cb
+        version: 0.0.1-preview.175.sha-ba090cb
       '@automataframework/shell':
-        specifier: 0.0.1-preview.173.sha-8856a73
-        version: 0.0.1-preview.173.sha-8856a73(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 0.0.1-preview.175.sha-ba090cb
+        version: 0.0.1-preview.175.sha-ba090cb(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       '@automataframework/tools':
-        specifier: 0.0.1-preview.173.sha-8856a73
-        version: 0.0.1-preview.173.sha-8856a73
+        specifier: 0.0.1-preview.175.sha-ba090cb
+        version: 0.0.1-preview.175.sha-ba090cb
       '@colyseus/sdk':
         specifier: 0.18.10
         version: 0.18.10(@colyseus/core@0.18.30)(zod@4.6.6)
@@ -82,24 +82,24 @@ packages:
     resolution: {integrity: sha512-1OVwAG+23Aa/il+DpBVsK1v+GkJ72mSrgAufLbSV518t4su0hNFnvH8tmu3XmJNhil4lTJGpFgMk2wFYmShc9g==}
     engines: {node: '>=24'}
 
-  '@automataframework/2d@0.0.1-preview.173.sha-8856a73':
-    resolution: {integrity: sha512-+bOXyuyADqtw5ouNsiFGXf5jWI8WlgwK8o67vliZ0HtyVdQy9ktZkpSGg22u9Ov4gR+gmX/cJ8jiW0R354JF3Q==}
+  '@automataframework/2d@0.0.1-preview.175.sha-ba090cb':
+    resolution: {integrity: sha512-s0zG+6JKmzoT3f9JGMD+3VTK/MxceZxOQ9vGyQmnAmngZGMjb5Zngb6jRw4LyaMBf6asQTPKWtj38NlYmtb4bA==}
     engines: {node: '>=24'}
 
   '@automataframework/core@0.0.1-preview.16.sha-dfb9cf4':
     resolution: {integrity: sha512-mLAf2yo+BbVsG3XMVMhwp+o90SrIwkbBXqbhXJ/+8/8yx1qyKv5x6FgKcOkr3fnhIf3nFTCbx9bny1LmMNQMyQ==}
     engines: {node: '>=24'}
 
-  '@automataframework/core@0.0.1-preview.173.sha-8856a73':
-    resolution: {integrity: sha512-Ql9bSHFghL1VoyXSgbu+9+i+odus6izGFtMARwmKfWUUZVasQG16agyOftUTYmTy+aICB7ZI4TzulBkK7w3lBg==}
+  '@automataframework/core@0.0.1-preview.175.sha-ba090cb':
+    resolution: {integrity: sha512-VpMjSveWvTgpcatuxDYc8lWz4fpfH8ce/3sw84O7SNfmmeLWZtTx6hsGroLYeGl+2RepsnBC2dJ9dTl+biAgTA==}
     engines: {node: '>=24'}
 
-  '@automataframework/shell@0.0.1-preview.173.sha-8856a73':
-    resolution: {integrity: sha512-PmQCBhKBXvEsrv1vJwA9ETMB8Xl7Lt8omDO1ohqzodsLprRAGKb7u/vKo3JJ6L1LaytAl1rq2+dLq7nhsADK5g==}
+  '@automataframework/shell@0.0.1-preview.175.sha-ba090cb':
+    resolution: {integrity: sha512-WT7bQE5HuGeR0GtFMbYflktMND7iH/WzmZjnYqVuKUPV3neVDLtQj9Ncx3WTmOuMmQrYnuiE0RMzwBicUHfr4A==}
     engines: {node: '>=24'}
 
-  '@automataframework/tools@0.0.1-preview.173.sha-8856a73':
-    resolution: {integrity: sha512-U5d2L8308AWtD5d7zcqDmMWnTx4DH8UIU0U1fILWIosqrLWQibACkCgUm6H7eo1njCbbdiPWzDEilM+s1TOEQw==}
+  '@automataframework/tools@0.0.1-preview.175.sha-ba090cb':
+    resolution: {integrity: sha512-ZT9o/QVJVrwYy8jGUm30rxC7wpCi7K5bmW8Q3Et7znalEFGIa9Ny8X3F9Jqa03wODpZf97NXMRHHPt3Iv8kViQ==}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -1767,9 +1767,9 @@ snapshots:
       '@automataframework/core': 0.0.1-preview.16.sha-dfb9cf4
       pixi.js: 8.23.0
 
-  '@automataframework/2d@0.0.1-preview.173.sha-8856a73':
+  '@automataframework/2d@0.0.1-preview.175.sha-ba090cb':
     dependencies:
-      '@automataframework/core': 0.0.1-preview.173.sha-8856a73
+      '@automataframework/core': 0.0.1-preview.175.sha-ba090cb
       pixi.js: 8.23.0
     transitivePeerDependencies:
       - '@types/react'
@@ -1779,7 +1779,7 @@ snapshots:
     dependencies:
       zod: 4.6.6
 
-  '@automataframework/core@0.0.1-preview.173.sha-8856a73':
+  '@automataframework/core@0.0.1-preview.175.sha-ba090cb':
     dependencies:
       koota: 0.6.6
       nanostores: 1.5.5
@@ -1789,10 +1789,10 @@ snapshots:
       - '@types/react'
       - react
 
-  '@automataframework/shell@0.0.1-preview.173.sha-8856a73(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))':
+  '@automataframework/shell@0.0.1-preview.175.sha-ba090cb(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
-      '@automataframework/2d': 0.0.1-preview.173.sha-8856a73
-      '@automataframework/core': 0.0.1-preview.173.sha-8856a73
+      '@automataframework/2d': 0.0.1-preview.175.sha-ba090cb
+      '@automataframework/core': 0.0.1-preview.175.sha-ba090cb
       '@inlang/paraglide-js': 2.25.4(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       '@inlang/plugin-message-format': 4.4.4
       '@nanostores/persistent': 1.3.5(nanostores@1.5.5)
@@ -1810,9 +1810,9 @@ snapshots:
       - typescript
       - vite
 
-  '@automataframework/tools@0.0.1-preview.173.sha-8856a73':
+  '@automataframework/tools@0.0.1-preview.175.sha-ba090cb':
     dependencies:
-      '@automataframework/core': 0.0.1-preview.173.sha-8856a73
+      '@automataframework/core': 0.0.1-preview.175.sha-ba090cb
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.6)
       commander: 15.1.0
       picocolors: 1.1.1

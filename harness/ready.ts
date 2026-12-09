@@ -60,7 +60,7 @@ export async function launch(env: NodeJS.ProcessEnv = process.env): Promise<Brow
 }
 
 /** Waits until the game says its first frame is drawn (`window.__automata.ready`). */
-async function waitReady(page: Page, timeout = 30_000): Promise<void> {
+export async function waitReady(page: Page, timeout = 30_000): Promise<void> {
   await page.waitForFunction(() => (window as { __automata?: { ready?: boolean } }).__automata?.ready === true, null, {
     timeout,
   })

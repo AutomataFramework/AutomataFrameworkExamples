@@ -1,0 +1,4 @@
+- Task: S7-2, the step 7 example `examples/core/say-hello` and every example on framework preview 175 (criterion 15).
+- Last commit: the first commit of this branch (2026-12-09T16:10Z).
+- Next step: every example's harness cases pass locally, then the draft pull request with its preview link.
+- Open decisions: none.
