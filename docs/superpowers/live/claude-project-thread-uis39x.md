@@ -1,4 +1,4 @@
-- Current task: S6-2, `examples/core/music-and-sounds`: critic G18's fixes (064516f FAIL) pushed on PR #75, 2026-12-09 08:52 UTC.
-- Last commit: 064516f before these fixes; the fix commit follows it.
+- Current task: S6-2, `examples/core/music-and-sounds`: critic G18's fixes (064516f FAIL) pushed on PR #75, 2026-12-09 08:34 UTC.
+- Last commit: 1568307 (the G18 fixes).
 - Next step: G18 rechecks the new head on the preview; then one Fable review; fix, recheck, delete this file, ready, auto-merge.
 - Open decisions: none.
