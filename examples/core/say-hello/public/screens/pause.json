@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "pause",
+  "kind": "screen",
+  "above": "gameName",
+  "title": "paused",
+  "items": [
+    { "type": "button", "id": "resume", "label": "resume", "does": "resume", "main": true },
+    { "type": "button", "id": "language", "label": "language", "does": "language", "opens": true, "shows": "language" },
+    { "type": "button", "id": "main-menu", "label": "mainMenu", "does": "main-menu" }
+  ]
+}

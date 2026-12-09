@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "say-hello",
+  "name": "Say hello",
+  "size": [640, 360],
+  "languages": ["en", "es", "pt", "ja", "zh", "ko"],
+  "start": "menu",
+  "content": [
+    { "id": "controls", "kind": "controls", "path": "config/controls.json" },
+    { "id": "page", "kind": "page", "path": "config/page.json" },
+    { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
+    { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
+    { "id": "menu", "kind": "screen", "path": "screens/menu.json" },
+    { "id": "pause", "kind": "screen", "path": "screens/pause.json" },
+    { "id": "language", "kind": "screen", "path": "screens/language.json" }
+  ],
+  "assets": []
+}

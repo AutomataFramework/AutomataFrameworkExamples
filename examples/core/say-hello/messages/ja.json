@@ -1,0 +1,8 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "あいさつしよう",
+  "play": "プレイ",
+  "stars": "スター",
+  "greeting": "こんにちは！スターを集めよう。",
+  "move": "移動"
+}

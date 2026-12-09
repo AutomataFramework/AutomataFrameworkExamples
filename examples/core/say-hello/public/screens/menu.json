@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "menu",
+  "kind": "screen",
+  "title": "gameName",
+  "items": [
+    { "type": "button", "id": "new-game", "label": "play", "does": "new-game", "main": true },
+    { "type": "button", "id": "language", "label": "language", "does": "language", "opens": true, "shows": "language" }
+  ]
+}

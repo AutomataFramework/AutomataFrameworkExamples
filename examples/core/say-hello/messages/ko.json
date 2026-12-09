@@ -1,0 +1,8 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "인사하기",
+  "play": "플레이",
+  "stars": "별",
+  "greeting": "안녕하세요! 별을 모아 보세요.",
+  "move": "이동"
+}

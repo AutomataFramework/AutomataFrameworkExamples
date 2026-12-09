@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "hud",
+  "kind": "hud",
+  "items": [
+    { "type": "text", "shows": "game.stars", "label": "stars", "where": "top-left" },
+    { "type": "text", "shows": "game.greeting", "label": "greeting", "where": "bottom" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Di hola",
+  "play": "Jugar",
+  "stars": "Estrellas",
+  "greeting": "¡Hola! Recoge las estrellas.",
+  "move": "Mover"
+}
