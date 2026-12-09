@@ -1,4 +1,4 @@
-- Current task: S6-2, build `examples/core/music-and-sounds` (step 6 Sound, criterion 23), 2026-12-09 08:11 UTC.
-- Last commit: 0b802cb (main, before the first commit on this branch).
-- Next step: open the draft pull request with its preview link, then critic G18 and the Fable review.
+- Current task: S6-2, `examples/core/music-and-sounds` (step 6 Sound, criterion 23): draft PR #75 open, CI green, preview live, 2026-12-09 08:20 UTC.
+- Last commit: 09b2035 (the example, its cases, the packages at preview.169).
+- Next step: critic G18 judges it on the preview link against board 6; then one Fable review; fix, recheck, delete this file, ready, auto-merge.
 - Open decisions: none.
