@@ -21,10 +21,16 @@ const sh = (cwd: string, command: string, ...args: string[]): void => {
   })
 }
 
+/** Runs an example's own `make-assets.ts`, when it has one: it makes the example's sounds and pictures, not kept in git. */
+function makeAssets(example: { source: string }): void {
+  if (existsSync(join(example.source, 'make-assets.ts'))) sh(example.source, 'node', 'make-assets.ts')
+}
+
 /** Builds each small example (`examples/<group>/<name>/`) into `examples/<group>-<name>/dist`. */
 function buildSmallExamples(): void {
   for (const example of smallExamples()) {
     writePage(example)
+    makeAssets(example)
     sh(example.source, 'vite', 'build', '--base', './', '--outDir', join(example.built, 'dist'), '--emptyOutDir')
   }
 }
@@ -68,7 +74,10 @@ async function play(selected: Case[]): Promise<boolean> {
 async function main(args: string[]): Promise<number> {
   const [command] = args
   if (command === 'check') {
-    for (const example of smallExamples()) sh(example.source, 'automata', 'check')
+    for (const example of smallExamples()) {
+      makeAssets(example)
+      sh(example.source, 'automata', 'check')
+    }
     return 0
   }
   if (command === 'build') {

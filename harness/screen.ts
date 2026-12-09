@@ -60,3 +60,14 @@ export async function looksApart<T>(
   const two = await look(one.at + apart)
   return [one, two]
 }
+
+/**
+ * Closes the shell's notice when one shows, as a person taps its Close button: a machine with no graphics card gets one,
+ * at the bottom middle of the game, over whatever a case would press there.
+ */
+export async function closeNotice(page: Page): Promise<void> {
+  const close = page.getByRole('button', { name: 'Close', exact: true })
+  if (!(await close.isVisible())) return
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await close.tap()
+  else await close.click()
+}

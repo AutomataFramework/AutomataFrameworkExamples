@@ -5,3 +5,6 @@ examples/*-*/
 spikes/*/dist/
 # The playable preview the preview workflow gathers (scripts/preview.ts).
 preview/dist/
+# Sounds and pictures an example makes with its own `make-assets.ts` (the harness runs it before a check or a build).
+examples/core/music-and-sounds/public/sounds/
+examples/core/music-and-sounds/public/pictures/

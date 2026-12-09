@@ -4,7 +4,7 @@
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import { pressToTry } from '../../ready.ts'
-import { looksApart } from '../../screen.ts'
+import { closeNotice, looksApart } from '../../screen.ts'
 
 type Square = { position2D: { x: number; y: number }; shape2D: { color: string } }
 type Shell = {
@@ -134,7 +134,9 @@ export const cases: Case[] = [
       })
       atLeast('Pixels a two-finger scroll moved the square right', scrolled.right, 10)
 
-      // A click held near the bottom of the picture pulls the square down to it.
+      // A click held near the bottom of the picture pulls the square down to it. A person closes the no-graphics-card
+      // notice first, which sits at the bottom middle on a machine without one.
+      await closeNotice(page)
       const below = await onPage(page, 320, 330)
       const pulled = await whileDoing(page, async () => {
         await page.mouse.move(below.x, below.y)
