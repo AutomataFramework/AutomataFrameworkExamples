@@ -7,7 +7,9 @@ import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import type { ProfileName } from '../../profiles.ts'
 import { pressToTry } from '../../ready.ts'
-import { looksApart } from '../../screen.ts'
+import manifest from '../../../examples/core/music-and-sounds/public/automata.json' with { type: 'json' }
+import roomsFile from '../../../examples/core/music-and-sounds/public/content/rooms.json' with { type: 'json' }
+import { closeNotice, looksApart } from '../../screen.ts'
 
 type Point = { x: number; y: number }
 type Thing = { position2D: Point; walker?: unknown; star?: unknown }
@@ -24,6 +26,10 @@ type Shell = {
 type Started = { length: number; offset: number; at: number }
 
 const size = 32
+const [, down] = manifest.size as [number, number]
+/** Each room by name, from the example's own file: where it starts across and how wide it is. */
+const rooms = Object.fromEntries(roomsFile.rooms.map((room) => [room.name, room]))
+const cave = rooms['Cave'] ?? { x: 0, width: 0 }
 const lengths = { garden: 16, cave: 12 }
 
 const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
@@ -139,7 +145,7 @@ async function catchStarInGarden(page: Page): Promise<void> {
   for (let tries = 0; tries < 10; tries++) {
     // oxlint-disable-next-line no-await-in-loop -- one star at a time
     const { stars, caught } = await seen(page)
-    const inGarden = stars.filter((star) => star.x < 320 - size)
+    const inGarden = stars.filter((star) => star.x < cave.x - size)
     if (inGarden.length === 0) {
       // oxlint-disable-next-line no-await-in-loop
       await catchStar(page)
@@ -161,7 +167,7 @@ async function catchStarInGarden(page: Page): Promise<void> {
 
 /** A row the square can walk along from where it stands to `toX` without touching a star, or null. */
 function clearRow(square: Point, stars: Point[], toX: number): number | null {
-  for (let y = 8; y <= 360 - size - 8; y += 8) {
+  for (let y = 8; y <= down - size - 8; y += 8) {
     const inTheWay = stars.some(
       (star) =>
         star.x > Math.min(square.x, toX) - size && star.x < Math.max(square.x, toX) + 2 * size && Math.abs(star.y - (y + size / 2)) < 2 * size,
@@ -171,9 +177,13 @@ function clearRow(square: Point, stars: Point[], toX: number): number | null {
   return null
 }
 
-/** Walks into the room named `room`, along a row with no star in the way, so no star is caught on the way. */
-async function walkInto(page: Page, room: 'Garden' | 'Cave'): Promise<void> {
-  const toX = room === 'Cave' ? 440 : 120
+/**
+ * Walks into the room named `room`, along a row with no star in the way, so no star is caught on the way, to its middle;
+ * with `justInside`, it stops as soon as the square is in it, so a case can catch the fade that starts there.
+ */
+async function walkInto(page: Page, room: 'Garden' | 'Cave', { justInside = false } = {}): Promise<void> {
+  // The square's top left corner when it stands in the middle of the room.
+  const toX = (rooms[room]?.x ?? 0) + (rooms[room]?.width ?? 0) / 2 - size / 2
   for (let tries = 0; tries < 5; tries++) {
     // oxlint-disable-next-line no-await-in-loop -- a star caught on the way moves; then the row is chosen again
     const { square, stars, caught } = await seen(page)
@@ -184,7 +194,7 @@ async function walkInto(page: Page, room: 'Garden' | 'Cave'): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop
     if ((await seen(page)).caught > caught) continue
     // oxlint-disable-next-line no-await-in-loop
-    await walk(page, { x: toX, y }, (now) => now.room === room && Math.abs(now.square.x - toX) <= 2)
+    await walk(page, { x: toX, y }, (now) => now.room === room && (justInside || Math.abs(now.square.x - toX) <= 2))
     return
   }
   throw new Error(`The square never walked into the ${room}.`)
@@ -312,7 +322,7 @@ export const cases: Case[] = [
         await onlyTrack(page, 'music', 'garden-music')
         await onlyTrack(page, 'background', 'birds')
 
-        await walkInto(page, 'Cave')
+        await walkInto(page, 'Cave', { justInside: true })
         await hudNames(page, 'Cave')
         const partWay = await page.waitForFunction(
           () => {
@@ -414,8 +424,7 @@ export const cases: Case[] = [
         const before = await shell(page, (automata) => automata.gain('background'))
         if (await touchScreen(page)) {
           // A person closes a notice over the list (a machine with no graphics card gets one), then scrolls to the slider.
-          const close = page.getByRole('button', { name: 'Close', exact: true })
-          if (await close.isVisible()) await press(page, close)
+          await closeNotice(page)
           await background.scrollIntoViewIfNeeded()
           const box = await background.boundingBox()
           if (!box) throw new Error('The Background sound slider has no place on the page.')

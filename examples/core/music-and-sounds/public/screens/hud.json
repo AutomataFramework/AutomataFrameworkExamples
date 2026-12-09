@@ -4,6 +4,6 @@
   "kind": "hud",
   "items": [
     { "type": "text", "shows": "game.stars", "label": "stars", "where": "top-left" },
-    { "type": "icon", "shows": "game.tune", "label": "music", "where": "top" }
+    { "type": "text", "shows": "game.room", "label": "nowPlaying", "where": "top" }
   ]
 }

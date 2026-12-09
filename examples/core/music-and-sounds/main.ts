@@ -6,7 +6,7 @@ import manifest from './public/automata.json' with { type: 'json' }
 // A square walks between two rooms, each with its music and background sound (`content/rooms.json`): the music fades
 // between them as it crosses and picks up where it left off. A star chimes and saves the game, so a load lands in its room.
 type Room = { name: string; music: string; background: string; x: number; width: number; color: string }
-type Walk = { stars: number; room: string; tune: string }
+type Walk = { stars: number; room: string }
 const room = trait('room', { name: '', music: '', background: '' })
 const walker = trait('walker', { speed: 3 })
 const star = trait('star')
@@ -47,11 +47,10 @@ function listen(state: State<Walk>): void {
     playMusic(own.music, { resume: true })
     playBackground(own.background)
     state.store.setKey('room', own.name)
-    state.store.setKey('tune', `♫ ${own.name}`)
   })
 }
 const game: Game<Walk> = {
-  init: () => ({ stars: 0, room: '', tune: '' }),
+  init: () => ({ stars: 0, room: '' }),
   update: (state) => state,
   systems: { start: [set('spawn', [spawn])], update: [set('play', [walk, collect, listen])], draw: [drawSet2D] },
 }

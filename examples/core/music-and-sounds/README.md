@@ -31,8 +31,8 @@ background sound, made here), `position2D` from `@automataframework/core` and a 
 
 **The rest is in the store.** How many stars were caught, and the name of the room whose music plays, are not things,
 so they are in the store: read them as `state.game.stars` and `state.game.room`, write them with
-`state.store.setKey(...)`. The HUD (`screens/hud.json`) shows the stars, and `state.game.tune` ("♫ Garden") as an
-`icon` item, which shows only its value; a screen reader names it by its label, "Music".
+`state.store.setKey(...)`. The HUD (`screens/hud.json`) shows both. The room's chip reads "♫ Garden": the note sign
+is the item's label, the game's own word `nowPlaying` in `messages/en.json`, so the store keeps only the room's name.
 
 **The rooms are a content file.** `content/rooms.json` lists each room: its name, its `music`, its `background`, and
 where it is (`x`, `width`) and its colour. `spawn` reads it with `content('rooms')` and makes one entity per room. A
@@ -79,7 +79,7 @@ The files in `public/`, set up in `config/`, made of `content/`, shown in `scree
 - `screens/menu.json` (Continue only when there is a save, and New game), `screens/pause.json` (Resume, Sound, Main
   menu), `screens/sound.json`, `screens/saves.json`, `screens/hud.json`.
 
-The words the game brings (its name, the line on the menu, "Stars", "Move") are in `messages/en.json`.
+The words the game brings (its name, the line on the menu, "Stars", "Move" and the note sign) are in `messages/en.json`.
 
 To make your own: copy this folder, put your recordings in `automata.json`'s `assets`, and in a system ask for the
 track that fits where the player is.
