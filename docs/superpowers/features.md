@@ -63,7 +63,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, from pause Save into Save 2; after playing on, Load Save 2 asks first, then puts the game back with the same state hash | `harness/cases/core/save-and-come-back.ts` | `core/saves-into-a-slot-and-loads-it-phone` |
 | The same on the tablet | `harness/cases/core/save-and-come-back.ts` | `core/saves-into-a-slot-and-loads-it-tablet` |
 | The same on the computer | `harness/cases/core/save-and-come-back.ts` | `core/saves-into-a-slot-and-loads-it-computer` |
-| On the small phone, the Autosave and a newer Save 2 show side by side, the Autosave first, each with its picture; deleting Save 2 asks first, then its card reads "Empty" | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-phone` |
+| On the small phone, Save 2 is made, then saved over (it asks first; "Keep it" changes nothing, "Save over it" writes the new place); the Autosave and the newer Save 2 show side by side, the Autosave first, each with its picture; deleting Save 2 asks first, then its card reads "Empty" | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-phone` |
 | The same on the tablet | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-tablet` |
 | The same on the computer | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-computer` |
 

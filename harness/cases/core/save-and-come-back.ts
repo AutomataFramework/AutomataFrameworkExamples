@@ -15,8 +15,8 @@ type Shell = {
   state(): { tick: number; game: { stars: number }; entities?: Thing[] }
 }
 
-const shell = <T>(page: Page, read: (api: Shell) => T): Promise<T> =>
-  page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<T>
+const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
+  page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<Result>
 
 const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
 
@@ -111,11 +111,11 @@ async function catchStar(page: Page): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop -- one short walk, then a look at where the square is now
     const { square, star, stars } = await seen(page)
     if (stars > before) return
-    const dx = star.x - (square.x + 16)
-    const dy = star.y - (square.y + 16)
+    const across = star.x - (square.x + 16)
+    const down = star.y - (square.y + 16)
     const keys = [
-      ...(Math.abs(dx) > 4 ? [dx > 0 ? 'ArrowRight' : 'ArrowLeft'] : []),
-      ...(Math.abs(dy) > 4 ? [dy > 0 ? 'ArrowDown' : 'ArrowUp'] : []),
+      ...(Math.abs(across) > 4 ? [across > 0 ? 'ArrowRight' : 'ArrowLeft'] : []),
+      ...(Math.abs(down) > 4 ? [down > 0 ? 'ArrowDown' : 'ArrowUp'] : []),
     ]
     // oxlint-disable-next-line no-await-in-loop
     for (const key of keys) await page.keyboard.down(key)
@@ -213,13 +213,22 @@ export const cases: Case[] = [
     (profile): Case => ({
       id: `core/star-saves-then-comes-back-${profile}`,
       slice: 'core',
-      check: `On the ${profile}, a star shows the saving sign and writes the Autosave, and pausing writes nothing; after a reload Continue shows the Autosave's card with a real picture, the stars and a play time, and picking it puts the square back where it was.`,
+      check: `On the ${profile}, a star shows the saving sign and writes the Autosave, and pausing writes nothing; after a reload Continue shows the Autosave's card with a real picture, the stars and a play time, and picking it puts the square back where it was, with the state hash it was saved with.`,
       kind: 'page',
       game,
       profile,
       async run(page) {
         await newGame(page)
         if ((await kept(page)).auto !== '') throw new Error('A new game wrote the Autosave before any star.')
+        // The state's hash at the moment the Autosave is written: the write and the hash happen in the same step.
+        await page.evaluate(() => {
+          const write = Storage.prototype.setItem
+          const page = window as unknown as { __automata: Shell; autosaveHash?: string }
+          Storage.prototype.setItem = function (key: string, value: string) {
+            write.call(this, key, value)
+            if (key.endsWith(':save:auto')) page.autosaveHash = page.__automata.hash()
+          }
+        })
         await catchStar(page)
         await page.locator('.automata-shell .saving').waitFor({ state: 'visible', timeout: 300 })
         await page.waitForFunction(() => localStorage.getItem('automata:save-and-come-back:save:auto') !== null)
@@ -235,7 +244,10 @@ export const cases: Case[] = [
         const paused = await kept(page)
         if (JSON.stringify(paused) !== JSON.stringify(atStar)) throw new Error('Pausing wrote a save; only a star should.')
 
-        // Reload the page: Continue opens "Your saves", the Autosave first, with its picture, stars and play time.
+        const savedHash = await page.evaluate(() => (window as unknown as { autosaveHash?: string }).autosaveHash)
+        if (!savedHash) throw new Error('No hash was taken when the Autosave was written.')
+
+        // Reload the page (from pause, so nothing is saved as it closes): Continue opens "Your saves", the Autosave first, with its picture, stars and play time.
         await page.reload()
         await page.waitForFunction(() => (window as { __automata?: { ready?: boolean } }).__automata?.ready === true)
         const cover = page.getByRole('button', { name: /^(Click|Tap) to try$/ })
@@ -255,7 +267,8 @@ export const cases: Case[] = [
           throw new Error(
             `The square came back at ${back.square.x}, ${back.square.y}, not where it was saved (${savedSquare.x}, ${savedSquare.y}).`,
           )
-        if ((await shell(page, (automata) => automata.loaded)) === null) throw new Error('The shell says nothing was loaded.')
+        const loaded = await shell(page, (automata) => automata.loaded)
+        if (loaded !== savedHash) throw new Error(`The loaded game's hash is ${loaded}, not ${savedHash}, the one the Autosave was written with.`)
       },
     }),
   ),
@@ -308,7 +321,7 @@ export const cases: Case[] = [
     (profile): Case => ({
       id: `core/two-saves-side-by-side-then-one-deleted-${profile}`,
       slice: 'core',
-      check: `On the ${profile}, a star's Autosave and a newer Save 2 show side by side on "Your saves", the Autosave first, each with its own picture; deleting Save 2 asks first and its card then reads "Empty".`,
+      check: `On the ${profile}, Save 2 is made, then saved over (it asks first; "Keep it" changes nothing, "Save over it" writes the new place); the Autosave and the newer Save 2 show side by side on "Your saves", the Autosave first, each with its own picture; deleting Save 2 asks first and its card then reads "Empty".`,
       kind: 'page',
       game,
       profile,
@@ -317,12 +330,39 @@ export const cases: Case[] = [
         await catchStar(page)
         await walkOn(page)
         await pause(page)
-        // The last star wrote the Autosave, and Save 2 is made now: both hold the stars counted here.
-        const { stars } = await seen(page)
         await choose(page, 'Save')
         await reaches(page, 'save')
         await pick(page, 'Save 2')
         await card(page, 'Save 2').first().filter({ hasNotText: 'Empty' }).waitFor({ timeout: 5000 })
+        await back(page, 'pause')
+
+        // Play on, then save over Save 2: it asks first, "Keep it" changes nothing, "Save over it" writes it anew.
+        await choose(page, 'Resume')
+        await reaches(page, 'play')
+        await walkOn(page)
+        await pause(page)
+        // The last star wrote the Autosave, and Save 2 is written over now: both hold the stars counted here.
+        const { stars, square } = await seen(page)
+        const first = (await kept(page))['2']
+        await choose(page, 'Save')
+        await reaches(page, 'save')
+        await pick(page, 'Save 2')
+        await page.getByRole('heading', { name: 'Save over Save 2?' }).waitFor({ timeout: 5000 })
+        await choose(page, 'Keep it')
+        await page.getByRole('heading', { name: 'Save over Save 2?' }).waitFor({ state: 'hidden', timeout: 5000 })
+        if ((await kept(page))['2'] !== first) throw new Error('"Keep it" changed what Save 2 holds.')
+        await pick(page, 'Save 2')
+        await page.getByRole('heading', { name: 'Save over Save 2?' }).waitFor({ timeout: 5000 })
+        await choose(page, 'Save over it')
+        await page.waitForFunction(
+          (old) => localStorage.getItem('automata:save-and-come-back:save:2') !== old,
+          first,
+          { timeout: 5000 },
+        )
+        const over = JSON.parse((await kept(page))['2'] ?? '{}') as { state?: { entities?: Thing[] } }
+        const savedOver = over.state?.entities?.find((thing) => 'walker' in thing)?.position2D
+        if (savedOver?.x !== square.x || savedOver.y !== square.y)
+          throw new Error(`Save 2 now holds the square at ${savedOver?.x}, ${savedOver?.y}, not ${square.x}, ${square.y} where it was saved over.`)
         await back(page, 'pause')
         await choose(page, 'Main menu')
         await reaches(page, 'menu')
