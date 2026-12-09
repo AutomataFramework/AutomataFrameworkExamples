@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "flow",
+  "kind": "flow",
+  "start": "menu",
+  "screens": {
+    "menu": { "screen": "menu", "on": { "continue": "saves", "new-game": "play" } },
+    "play": { "play": true, "hud": "hud", "on": { "pause": "pause" } },
+    "pause": { "screen": "pause", "on": { "resume": "play", "back": "play", "sound": "sound", "main-menu": "menu" } },
+    "sound": { "screen": "sound", "on": {} },
+    "saves": { "screen": "saves", "on": {} }
+  }
+}

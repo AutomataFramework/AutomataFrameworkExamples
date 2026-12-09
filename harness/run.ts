@@ -21,10 +21,16 @@ const sh = (cwd: string, command: string, ...args: string[]): void => {
   })
 }
 
+/** Runs an example's own `make-sounds.ts`, when it has one: its sounds are made from tones, not kept in git. */
+function makeSounds(example: { source: string }): void {
+  if (existsSync(join(example.source, 'make-sounds.ts'))) sh(example.source, 'node', 'make-sounds.ts')
+}
+
 /** Builds each small example (`examples/<group>/<name>/`) into `examples/<group>-<name>/dist`. */
 function buildSmallExamples(): void {
   for (const example of smallExamples()) {
     writePage(example)
+    makeSounds(example)
     sh(example.source, 'vite', 'build', '--base', './', '--outDir', join(example.built, 'dist'), '--emptyOutDir')
   }
 }
@@ -68,7 +74,10 @@ async function play(selected: Case[]): Promise<boolean> {
 async function main(args: string[]): Promise<number> {
   const [command] = args
   if (command === 'check') {
-    for (const example of smallExamples()) sh(example.source, 'automata', 'check')
+    for (const example of smallExamples()) {
+      makeSounds(example)
+      sh(example.source, 'automata', 'check')
+    }
     return 0
   }
   if (command === 'build') {

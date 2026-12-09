@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "rooms",
+  "kind": "rooms",
+  "rooms": [
+    { "name": "Garden", "music": "garden-music", "background": "birds", "x": 0, "width": 320, "color": "#16261c" },
+    { "name": "Cave", "music": "cave-music", "background": "drips", "x": 320, "width": 320, "color": "#1b1a2b" }
+  ]
+}

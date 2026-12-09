@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "music-and-sounds",
+  "name": "Music and sounds",
+  "size": [640, 360],
+  "languages": ["en"],
+  "start": "menu",
+  "content": [
+    { "id": "controls", "kind": "controls", "path": "config/controls.json" },
+    { "id": "page", "kind": "page", "path": "config/page.json" },
+    { "id": "rooms", "kind": "rooms", "path": "content/rooms.json" },
+    { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
+    { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
+    { "id": "menu", "kind": "screen", "path": "screens/menu.json" },
+    { "id": "pause", "kind": "screen", "path": "screens/pause.json" },
+    { "id": "sound", "kind": "screen", "path": "screens/sound.json" },
+    { "id": "saves", "kind": "screen", "path": "screens/saves.json" }
+  ],
+  "assets": [
+    { "id": "garden-music", "kind": "sound", "path": "sounds/garden-music.wav" },
+    { "id": "cave-music", "kind": "sound", "path": "sounds/cave-music.wav" },
+    { "id": "birds", "kind": "sound", "path": "sounds/birds.wav" },
+    { "id": "drips", "kind": "sound", "path": "sounds/drips.wav" },
+    { "id": "chime", "kind": "sound", "path": "sounds/chime.wav" }
+  ]
+}

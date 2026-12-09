@@ -67,6 +67,25 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | The same on the tablet | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-tablet` |
 | The same on the computer | `harness/cases/core/save-and-come-back.ts` | `core/two-saves-side-by-side-then-one-deleted-computer` |
 
+## Core: sound (`core`, step 6: `examples/core/music-and-sounds`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the small phone, a new game plays in the Garden: the walking square moves, seen 0.5 s and 3.5 s apart, the HUD says "Music Garden", and a caught star chimes and is counted | `harness/cases/core/music-and-sounds.ts` | `core/music-and-sounds-seen-apart-phone` |
+| The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/music-and-sounds-seen-apart-tablet` |
+| The same on the computer | `harness/cases/core/music-and-sounds.ts` | `core/music-and-sounds-seen-apart-computer` |
+| On the small phone, walking into the Cave changes the HUD to "Music Cave" and fades the Garden's music into the Cave's, both heard part way at equal power, with the dripping under it; walking back, the Garden's music picks up where it left off | `harness/cases/core/music-and-sounds.ts` | `core/music-fades-between-rooms-phone` |
+| The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/music-fades-between-rooms-tablet` |
+| The same on the computer | `harness/cases/core/music-and-sounds.ts` | `core/music-fades-between-rooms-computer` |
+| On the small phone, a star caught in the Garden saves the game there; after a walk into the Cave, Main menu, Continue and the Autosave bring back the Garden and its music | `harness/cases/core/music-and-sounds.ts` | `core/save-in-garden-loads-garden-music-phone` |
+| The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/save-in-garden-loads-garden-music-tablet` |
+| The same on the computer | `harness/cases/core/music-and-sounds.ts` | `core/save-in-garden-loads-garden-music-computer` |
+| On the small phone, pause keeps the music playing; Sound shows the four sliders and Mute; the Background sound slider turns its bus down; Mute silences everything | `harness/cases/core/music-and-sounds.ts` | `core/pause-keeps-music-and-sound-screen-mixes-phone` |
+| The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/pause-keeps-music-and-sound-screen-mixes-tablet` |
+| The same on the computer | `harness/cases/core/music-and-sounds.ts` | `core/pause-keeps-music-and-sound-screen-mixes-computer` |
+| On the small phone, a thumb put down on the game brings the on-screen stick to it, and pushing it walks the square | `harness/cases/core/music-and-sounds.ts` | `core/stick-comes-to-the-thumb-phone` |
+| The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/stick-comes-to-the-thumb-tablet` |
+
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
 | Journey | Case file | Case |
@@ -86,6 +105,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Save and come back, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-save-and-come-back-phone` |
 | Save and come back, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-save-and-come-back-tablet` |
 | Save and come back, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-save-and-come-back-computer` |
+| Music and sounds, on the small phone: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-music-and-sounds-phone` |
+| Music and sounds, on the tablet: the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-music-and-sounds-tablet` |
+| Music and sounds, on the computer: the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-music-and-sounds-computer` |
 
 ## The Ruken test game (`ruken`)
 
