@@ -1,9 +1,11 @@
-// Makes this example's music and sounds: plain tones and noise worked out here, no outside recording, so there is no
-// licence to carry and nothing to commit. The harness runs it before it checks or builds the example; run it yourself
-// with `node make-sounds.ts` before `vite`. It writes into `public/sounds/`.
-// 8-bit, mono, 8000 samples a second keeps every file small: the longest, the Garden's 16 s tune, is 128,044 bytes.
+// Makes this example's music, sounds and its one picture: plain tones and noise, and a star drawn by numbers, all worked
+// out here, no outside recording or drawing, so there is no licence to carry and nothing to commit. The harness runs it
+// before it checks or builds the example; run it yourself with `node make-assets.ts` before `vite`. It writes into
+// `public/sounds/` and `public/pictures/`.
+// 8-bit, mono, 8000 samples a second keeps every sound small: the longest, the Garden's 16 s tune, is 128,044 bytes.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { crc32, deflateSync } from 'node:zlib'
 
 const rate = 8000
 
@@ -92,6 +94,52 @@ function chime(): number[] {
   note(samples, 0, 0.5, 1980, 0.25)
   return samples
 }
+
+/** A PNG file of `width` by `height` pixels, each four bytes: red, green, blue and how solid. */
+function png(width: number, height: number, pixels: Buffer): Buffer {
+  const chunk = (kind: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(kind), data])
+    const length = Buffer.alloc(4)
+    length.writeUInt32BE(data.length)
+    const check = Buffer.alloc(4)
+    check.writeUInt32BE(crc32(body))
+    return Buffer.concat([length, body, check])
+  }
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(width, 0)
+  header.writeUInt32BE(height, 4)
+  header.set([8, 6, 0, 0, 0], 8)
+  const rows = Array.from({ length: height }, (_, row) => [Buffer.from([0]), pixels.subarray(row * width * 4, (row + 1) * width * 4)]).flat()
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+  return Buffer.concat([signature, chunk('IHDR', header), chunk('IDAT', deflateSync(Buffer.concat(rows))), chunk('IEND', Buffer.alloc(0))])
+}
+
+/** A yellow five-pointed star, `side` pixels square, its edges smoothed by looking at 16 points in each pixel. */
+function star(side: number): Buffer {
+  const corners = Array.from({ length: 10 }, (_, index) => {
+    const reach = (index % 2 === 0 ? 0.5 : 0.2) * side
+    const angle = -Math.PI / 2 + (index * Math.PI) / 5
+    return [side / 2 + reach * Math.cos(angle), side / 2 + 0.04 * side + reach * Math.sin(angle)] as const
+  })
+  /** Whether a point is inside the star: a line from it crosses the star's edge an odd number of times. */
+  const inside = (x: number, y: number) =>
+    corners.reduce((odd, [x1, y1], index) => {
+      const [x2, y2] = corners[(index + 1) % corners.length] ?? corners[0] ?? [0, 0]
+      return (y1 > y) !== (y2 > y) && x < x1 + ((y - y1) * (x2 - x1)) / (y2 - y1) ? !odd : odd
+    }, false)
+  const pixels = Buffer.alloc(side * side * 4)
+  for (let y = 0; y < side; y += 1)
+    for (let x = 0; x < side; x += 1) {
+      let covered = 0
+      for (let look = 0; look < 16; look += 1) if (inside(x + ((look % 4) + 0.5) / 4, y + (Math.floor(look / 4) + 0.5) / 4)) covered += 1
+      pixels.set([255, 210, 63, Math.round((covered / 16) * 255)], (y * side + x) * 4)
+    }
+  return png(side, side, pixels)
+}
+
+const pictures = join(import.meta.dirname, 'public', 'pictures')
+mkdirSync(pictures, { recursive: true })
+writeFileSync(join(pictures, 'star.png'), star(24))
 
 const folder = join(import.meta.dirname, 'public', 'sounds')
 mkdirSync(folder, { recursive: true })

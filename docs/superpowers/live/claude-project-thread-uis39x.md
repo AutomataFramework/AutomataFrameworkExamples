@@ -1,4 +1,4 @@
-- Current task: S6-2, `examples/core/music-and-sounds` (step 6 Sound, criterion 23): draft PR #75 open, CI green, preview live, 2026-12-09 08:20 UTC.
-- Last commit: 09b2035 (the example, its cases, the packages at preview.169).
-- Next step: critic G18 judges it on the preview link against board 6; then one Fable review; fix, recheck, delete this file, ready, auto-merge.
+- Current task: S6-2, `examples/core/music-and-sounds`: critic G18's fixes (064516f FAIL) pushed on PR #75, 2026-12-09 08:52 UTC.
+- Last commit: 064516f before these fixes; the fix commit follows it.
+- Next step: G18 rechecks the new head on the preview; then one Fable review; fix, recheck, delete this file, ready, auto-merge.
 - Open decisions: none.

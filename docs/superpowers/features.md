@@ -71,10 +71,10 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 
 | Journey | Case file | Case |
 | --- | --- | --- |
-| On the small phone, a new game plays in the Garden: the walking square moves, seen 0.5 s and 3.5 s apart, the HUD says "Music Garden", and a caught star chimes and is counted | `harness/cases/core/music-and-sounds.ts` | `core/music-and-sounds-seen-apart-phone` |
+| On the small phone, a new game plays in the Garden: the walking square moves, seen 0.5 s and 3.5 s apart, the HUD says "♫ Garden", and a caught star chimes and is counted | `harness/cases/core/music-and-sounds.ts` | `core/music-and-sounds-seen-apart-phone` |
 | The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/music-and-sounds-seen-apart-tablet` |
 | The same on the computer | `harness/cases/core/music-and-sounds.ts` | `core/music-and-sounds-seen-apart-computer` |
-| On the small phone, walking into the Cave changes the HUD to "Music Cave" and fades the Garden's music into the Cave's, both heard part way at equal power, with the dripping under it; walking back, the Garden's music picks up where it left off | `harness/cases/core/music-and-sounds.ts` | `core/music-fades-between-rooms-phone` |
+| On the small phone, walking into the Cave changes the HUD to "♫ Cave" and fades the Garden's music into the Cave's, both heard part way at equal power, with the dripping under it; walking back, the Garden's music picks up where it left off | `harness/cases/core/music-and-sounds.ts` | `core/music-fades-between-rooms-phone` |
 | The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/music-fades-between-rooms-tablet` |
 | The same on the computer | `harness/cases/core/music-and-sounds.ts` | `core/music-fades-between-rooms-computer` |
 | On the small phone, a star caught in the Garden saves the game there; after a walk into the Cave, Main menu, Continue and the Autosave bring back the Garden and its music | `harness/cases/core/music-and-sounds.ts` | `core/save-in-garden-loads-garden-music-phone` |
@@ -83,7 +83,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, pause keeps the music playing; Sound shows the four sliders and Mute; the Background sound slider turns its bus down; Mute silences everything | `harness/cases/core/music-and-sounds.ts` | `core/pause-keeps-music-and-sound-screen-mixes-phone` |
 | The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/pause-keeps-music-and-sound-screen-mixes-tablet` |
 | The same on the computer | `harness/cases/core/music-and-sounds.ts` | `core/pause-keeps-music-and-sound-screen-mixes-computer` |
-| On the small phone, a thumb put down on the game brings the on-screen stick to it, and pushing it walks the square | `harness/cases/core/music-and-sounds.ts` | `core/stick-comes-to-the-thumb-phone` |
+| On the small phone, a thumb put down on the game brings the on-screen stick to it, and pushing it left walks the square left | `harness/cases/core/music-and-sounds.ts` | `core/stick-comes-to-the-thumb-phone` |
 | The same on the tablet | `harness/cases/core/music-and-sounds.ts` | `core/stick-comes-to-the-thumb-tablet` |
 
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)

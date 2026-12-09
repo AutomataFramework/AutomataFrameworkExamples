@@ -1,16 +1,16 @@
 # Music and sounds
 
-A yellow square in two rooms: the green Garden on the left and the dark Cave on the right. Walk with the arrow keys
-(or a gamepad's stick, or the on-screen stick, or hold a finger or the mouse where you want to go). Turn your sound on.
+A white square in two rooms: the green Garden on the left and the dark Cave on the right. Walk with the arrow keys
+(or a gamepad's stick, or the on-screen stick). Turn your sound on.
 The point is sound: each room has its own music and its own background sound, and the game changes them by itself.
 
 - **Each room has its music.** The Garden plays a bright tune with birds under it; the Cave a slow, low tune with
-  dripping water. The chip at the top says whose music plays ("Music Garden"), so the change can be seen too.
+  dripping water. The chip at the top says whose music plays ("♫ Garden"), so the change can be seen too.
 - **The music fades as you cross.** Walk from one room into the other: the old tune fades out while the new one fades
   in, over about a second and a half, with no dip in the middle.
 - **It picks up where it left off.** Walk back, and the first room's tune carries on from where you left it, not from
   the start.
-- **Stars chime.** Catch a pink star: it chimes, a little higher or lower each time, so a run of stars does not sound
+- **Stars chime.** Catch a yellow star: it chimes, a little higher or lower each time, so a run of stars does not sound
   like a machine. The number at the top counts them.
 - **A star saves the game.** Each star is a checkpoint, into the Autosave. Go to the Main menu and press Continue: the
   game comes back in the room where you caught the star, with that room's music.
@@ -26,12 +26,13 @@ play now.
 
 **Things are entities.** Each room is an entity in the game's world (Koota): `room` (its name, its music and its
 background sound, made here), `position2D` from `@automataframework/core` and a `shape2D` rectangle from
-`@automataframework/2d`, which draws it. The square is `walker`, `position2D` and `shape2D`; each star is `star`,
-`position2D` and a pink `shape2D` circle.
+`@automataframework/2d`, which draws it. The square is `walker`, `position2D` and a white `shape2D`; each star is `star`,
+`position2D` and `sprite2D` (the star picture, drawn from its top left corner).
 
 **The rest is in the store.** How many stars were caught, and the name of the room whose music plays, are not things,
 so they are in the store: read them as `state.game.stars` and `state.game.room`, write them with
-`state.store.setKey(...)`. The HUD (`screens/hud.json`) shows both.
+`state.store.setKey(...)`. The HUD (`screens/hud.json`) shows the stars, and `state.game.tune` ("♫ Garden") as an
+`icon` item, which shows only its value; a screen reader names it by its label, "Music".
 
 **The rooms are a content file.** `content/rooms.json` lists each room: its name, its `music`, its `background`, and
 where it is (`x`, `width`) and its colour. `spawn` reads it with `content('rooms')` and makes one entity per room. A
@@ -53,10 +54,11 @@ track comes from where the square stands, a loaded save plays the right music by
 **A sound effect is one call.** In `collect`, a caught star calls `playSound('chime')`. The framework plays at most 16
 effects at once and tunes each one a touch up or down.
 
-**The sounds are made by a script.** `make-sounds.ts` works out every sound from plain tones and noise (no outside
-recording, so there is no licence to carry): the two tunes (16 and 12 seconds), the birds, the drips and the chime. It
-writes them into `public/sounds/`, which git does not keep; the harness runs it before it checks or builds the
-example. Each file is 8-bit, mono, 8000 samples a second, the largest 128,044 bytes. Run `node make-sounds.ts` once
+**The sounds and the star are made by a script.** `make-assets.ts` works out every sound from plain tones and noise,
+and the star picture from its ten corners (no outside recording or drawing, so there is no licence to carry): the two
+tunes (16 and 12 seconds), the birds, the drips, the chime and a 24 by 24 yellow star. It writes them into
+`public/sounds/` and `public/pictures/`, which git does not keep; the harness runs it before it checks or builds the
+example. Each sound is 8-bit, mono, 8000 samples a second, the largest 128,044 bytes. Run `node make-assets.ts` once
 before `vite` when you work on it yourself. A real game lists its own recordings the same way, in `automata.json`'s
 `assets`, with `"kind": "sound"`.
 
@@ -68,7 +70,8 @@ straight line, so its middle sounds like half. The words are the shell's own.
 
 The files in `public/`, set up in `config/`, made of `content/`, shown in `screens/`:
 
-- `automata.json`: the name, the size (640 by 360), the language, the files and the five sounds.
+- `automata.json`: the name, the size (640 by 360, which `main.ts` reads too), the language, the files, the five sounds
+  and the star picture.
 - `config/controls.json`: one action, `move` (a stick), and the floating stick.
 - `config/page.json`: the top bar's link, "Click to try" and the controls strip.
 - `content/rooms.json`: the two rooms and their tracks.

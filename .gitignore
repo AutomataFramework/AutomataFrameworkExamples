@@ -5,5 +5,6 @@ examples/*-*/
 spikes/*/dist/
 # The playable preview the preview workflow gathers (scripts/preview.ts).
 preview/dist/
-# Sounds an example makes from tones with its own `make-sounds.ts` (the harness runs it before a check or a build).
+# Sounds and pictures an example makes with its own `make-assets.ts` (the harness runs it before a check or a build).
 examples/*/*/public/sounds/
+examples/*/*/public/pictures/

@@ -21,6 +21,7 @@
     { "id": "cave-music", "kind": "sound", "path": "sounds/cave-music.wav" },
     { "id": "birds", "kind": "sound", "path": "sounds/birds.wav" },
     { "id": "drips", "kind": "sound", "path": "sounds/drips.wav" },
-    { "id": "chime", "kind": "sound", "path": "sounds/chime.wav" }
+    { "id": "chime", "kind": "sound", "path": "sounds/chime.wav" },
+    { "id": "star", "kind": "image", "path": "pictures/star.png" }
   ]
 }

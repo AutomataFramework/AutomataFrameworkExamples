@@ -10,7 +10,7 @@
         "spikes/*/vite.config.ts",
         "examples/*/*/main.ts",
         "examples/*/*/vite.config.ts",
-        "examples/*/*/make-sounds.ts"
+        "examples/*/*/make-assets.ts"
       ],
       "project": [
         "scripts/**/*.ts",

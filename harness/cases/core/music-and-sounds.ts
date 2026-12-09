@@ -71,7 +71,8 @@ const seen = (page: Page) =>
     const things = automata.state().entities ?? []
     return {
       square: things.find((thing) => 'walker' in thing)?.position2D ?? { x: -1, y: -1 },
-      stars: things.filter((thing) => 'star' in thing).map((thing) => thing.position2D),
+      // A star is a 24 px picture drawn from its top left corner: its middle is 12 px in.
+      stars: things.filter((thing) => 'star' in thing).map(({ position2D }) => ({ x: position2D.x + 12, y: position2D.y + 12 })),
       caught: automata.state().game.stars,
       room: automata.state().game.room,
     }
@@ -209,12 +210,12 @@ async function onlyTrack(page: Page, bus: 'music' | 'background', id: string): P
 const hud = async (page: Page): Promise<string> =>
   (await page.locator('.automata-shell .hud').innerText()).replace(/\s+/g, ' ')
 
-/** Waits until the HUD names `room` as the one whose music plays. */
+/** Waits until the HUD names `room` as the one whose music plays: a note sign, then the room ("♫ Garden"). */
 async function hudNames(page: Page, room: string): Promise<void> {
   try {
-    await page.locator('.automata-shell .hud').filter({ hasText: new RegExp(`Music\\s+${room}\\b`) }).waitFor({ timeout: 5000 })
+    await page.locator('.automata-shell .hud').filter({ hasText: new RegExp(`♫\\s*${room}\\b`) }).waitFor({ timeout: 5000 })
   } catch {
-    throw new Error(`The HUD says "${await hud(page)}", not "Music ${room}".`)
+    throw new Error(`The HUD says "${await hud(page)}", not "♫ ${room}".`)
   }
 }
 
@@ -273,7 +274,7 @@ export const cases: Case[] = [
     (profile): Case => ({
       id: `core/music-and-sounds-seen-apart-${profile}`,
       slice: 'core',
-      check: `On the ${profile}, a new game plays in the Garden: the walking square moves, seen 0.5 s and 3.5 s apart; the HUD says "Music Garden"; a caught star chimes and the HUD counts it.`,
+      check: `On the ${profile}, a new game plays in the Garden: the walking square moves, seen 0.5 s and 3.5 s apart; the HUD says "♫ Garden"; a caught star chimes and the HUD counts it.`,
       kind: 'page',
       game,
       profile,
@@ -301,7 +302,7 @@ export const cases: Case[] = [
     (profile): Case => ({
       id: `core/music-fades-between-rooms-${profile}`,
       slice: 'core',
-      check: `On the ${profile}, walking from the Garden into the Cave changes the HUD to "Music Cave" and fades the Garden's music into the Cave's (both heard part way, at equal power), with the Cave's dripping under it; walking back, the Garden's music picks up where it left off.`,
+      check: `On the ${profile}, walking from the Garden into the Cave changes the HUD to "♫ Cave" and fades the Garden's music into the Cave's (both heard part way, at equal power), with the Cave's dripping under it; walking back, the Garden's music picks up where it left off.`,
       kind: 'page',
       game,
       profile,
@@ -446,7 +447,7 @@ export const cases: Case[] = [
     (profile): Case => ({
       id: `core/stick-comes-to-the-thumb-${profile}`,
       slice: 'core',
-      check: `On the ${profile}, a thumb put down on the game brings the on-screen stick to it, and pushing it walks the square.`,
+      check: `On the ${profile}, a thumb put down on the game brings the on-screen stick to it, and pushing it left walks the square left.`,
       kind: 'page',
       game,
       profile,
@@ -463,11 +464,12 @@ export const cases: Case[] = [
         if (Math.abs(there.x - thumb.x) > 2 || Math.abs(there.y - thumb.y) > 2)
           throw new Error(`Under the thumb at ${thumb.x}, ${thumb.y} the stick is at ${there.x}, ${there.y}.`)
         const from = (await seen(page)).square.x
-        await one.move({ x: thumb.x + home.radius, y: thumb.y })
+        // Pushed left, away from where the thumb is: only the stick can move the square that way, never a pull to the thumb.
+        await one.move({ x: thumb.x - home.radius, y: thumb.y })
         await ticks(page, 10)
         const to = (await seen(page)).square.x
         await one.lift()
-        if (to <= from) throw new Error(`Pushing the stick right moved the square from x ${from} to ${to}.`)
+        if (to >= from) throw new Error(`Pushing the stick left moved the square from x ${from} to ${to}.`)
       },
     }),
   ),
