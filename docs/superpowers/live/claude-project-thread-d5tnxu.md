@@ -1,4 +1,0 @@
-- Task: S7-2, the step 7 example `examples/core/say-hello` and every example on framework preview 175 (criterion 15), PR #79.
-- Last commit: 46b7e30 (2026-12-09T16:51Z); piece 1 95 of 98 (splat not built), verify on the preview done.
-- Next step: the G17 critic judges; fix what blocks once; then the one review (Fable), with this file deleted first.
-- Open decisions: none.
