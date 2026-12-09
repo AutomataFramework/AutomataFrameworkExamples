@@ -26,6 +26,11 @@ type Shell = {
 type Started = { length: number; offset: number; at: number }
 
 const size = 32
+/**
+ * Close enough to a goal: half of what one hold of two ticks walks at 3 px a tick. Within three times that, `walk`
+ * holds one tick at a time, so the square lands within it and never rocks back and forth across a goal it cannot hit.
+ */
+const near = 3
 const [, down] = manifest.size as [number, number]
 /** Each room by name, from the example's own file: where it starts across and how wide it is. */
 const rooms = Object.fromEntries(roomsFile.rooms.map((room) => [room.name, room]))
@@ -114,13 +119,15 @@ async function walk(page: Page, goal: Point, done: (now: Awaited<ReturnType<type
     const across = goal.x - now.square.x
     const down = goal.y - now.square.y
     const keys = [
-      ...(Math.abs(across) > 2 ? [across > 0 ? 'ArrowRight' : 'ArrowLeft'] : []),
-      ...(Math.abs(down) > 2 ? [down > 0 ? 'ArrowDown' : 'ArrowUp'] : []),
+      ...(Math.abs(across) > near ? [across > 0 ? 'ArrowRight' : 'ArrowLeft'] : []),
+      ...(Math.abs(down) > near ? [down > 0 ? 'ArrowDown' : 'ArrowUp'] : []),
     ]
     // oxlint-disable-next-line no-await-in-loop
     for (const key of keys) await page.keyboard.down(key)
+    // Close to the goal, a one-tick hold, so the last steps are short and land within `near` of it.
+    const close = Math.max(Math.abs(across), Math.abs(down)) <= 3 * near
     // oxlint-disable-next-line no-await-in-loop
-    await ticks(page, 2)
+    await ticks(page, close ? 1 : 2)
     // oxlint-disable-next-line no-await-in-loop
     for (const key of keys) await page.keyboard.up(key)
   }
@@ -190,11 +197,11 @@ async function walkInto(page: Page, room: 'Garden' | 'Cave', { justInside = fals
     const y = clearRow(square, stars, toX)
     if (y === null) throw new Error(`No row from ${square.x} to ${toX} is clear of stars: ${JSON.stringify(stars)}.`)
     // oxlint-disable-next-line no-await-in-loop
-    await walk(page, { x: square.x, y }, (now) => Math.abs(now.square.y - y) <= 2 || now.caught > caught)
+    await walk(page, { x: square.x, y }, (now) => Math.abs(now.square.y - y) <= near || now.caught > caught)
     // oxlint-disable-next-line no-await-in-loop
     if ((await seen(page)).caught > caught) continue
     // oxlint-disable-next-line no-await-in-loop
-    await walk(page, { x: toX, y }, (now) => now.room === room && (justInside || Math.abs(now.square.x - toX) <= 2))
+    await walk(page, { x: toX, y }, (now) => now.room === room && (justInside || Math.abs(now.square.x - toX) <= near))
     return
   }
   throw new Error(`The square never walked into the ${room}.`)
