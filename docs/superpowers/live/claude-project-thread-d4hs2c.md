@@ -1,4 +1,0 @@
-- Current task: S5-2, the Saves example `examples/core/save-and-come-back` (Framework step 5 spec, criterion 14).
-- Last commit: d2df649 (main), 2026-12-08T23:53Z; the example's commit follows this file.
-- Next step: open the draft PR, read CI, then hand to the one reviewer (Fable 5.2, medium).
-- Open decisions: none.
