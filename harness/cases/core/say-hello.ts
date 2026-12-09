@@ -60,17 +60,16 @@ async function shows(page: Page, where: Locator, words: string, timeout = 10_000
   }
 }
 
-/** Past the first visit's questions: "Turn your screen sideways" on an upright phone, then "Pick your language". */
+/** Past the questions before the menu: "Turn your screen sideways" on an upright screen, then "Pick your language" on a first visit. */
 async function toMenu(page: Page): Promise<void> {
   for (const started = Date.now(); Date.now() - started < 15_000; ) {
     // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
     const now = await screenNow(page)
     if (now === 'menu') return
-    for (const name of ['Play upright anyway', 'Go on']) {
-      const part = button(page, name)
-      // oxlint-disable-next-line no-await-in-loop
-      if (await part.isVisible()) await press(page, part)
-    }
+    // Each question's main answer, in whatever language the page starts in: "Play upright anyway", then "Go on".
+    const answer = (now === 'pick-language' ? page.locator('.automata-shell .view') : question(page)).locator('button.primary').first()
+    // oxlint-disable-next-line no-await-in-loop
+    if (await answer.isVisible()) await press(page, answer)
     // oxlint-disable-next-line no-await-in-loop
     await page.waitForTimeout(100)
   }
@@ -186,6 +185,8 @@ function keepsFarLanguage(code: 'ja' | 'ko', name: string, own: Record<string, s
     await ticks(page, 10)
     await pause(page)
     await press(page, button(page, 'Main menu'))
+    // Played and not saved, so leaving asks "Leave the game?" first.
+    await press(page, question(page).getByRole('button', { name: 'Leave', exact: true }))
     await reaches(page, 'menu')
     const early = files.filter((file) => file.includes(code))
     if (early.length > 0) throw new Error(`Before ${name} was picked the page fetched ${early.join(', ')}.`)
@@ -307,7 +308,7 @@ export const cases: Case[] = [
       await keep(page)
       await page.reload()
       await pressToTry(page)
-      await reaches(page, 'menu')
+      await toMenu(page)
       await shows(page, title(page), ownSpanish.gameName)
       await shows(page, page.locator('.automata-shell .view'), ownSpanish.play)
       if (await question(page).isVisible()) throw new Error('After the reload a question is up.')

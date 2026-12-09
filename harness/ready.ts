@@ -94,7 +94,8 @@ type Waiting = { __automata?: { waiting?: boolean } }
 export async function pressToTry(page: Page): Promise<void> {
   await waitReady(page)
   if (!(await page.evaluate(() => (window as Waiting).__automata?.waiting === true))) return
-  const cover = page.getByRole('button', { name: /^(Click|Tap) to try$/ })
+  // Found by its own class: it is written in the language the game starts in ("Click to try", "Haz clic para probar").
+  const cover = page.locator('.automata-press-to-start')
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await cover.tap()
   else await cover.click()
   await page.waitForFunction(() => (window as Waiting).__automata?.waiting === false, null, { timeout: 10_000 })

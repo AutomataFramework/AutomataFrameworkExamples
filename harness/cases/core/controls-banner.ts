@@ -75,11 +75,15 @@ async function floatingBarBeforeFirstTap(page: Page): Promise<void> {
   await waitReady(page)
   const bar = page.locator('.automata-floating-hint')
   if (!(await bar.isVisible())) throw new Error('Before the first press there is no floating bar over the game.')
-  const [canvas, floating] = await Promise.all([boxOf(page.locator('canvas').first(), 'game'), boxOf(bar, 'floating bar')])
-  const inside = floating.x >= canvas.x - 1 && floating.x + floating.width <= canvas.x + canvas.width + 1
-  const low = floating.y + floating.height <= canvas.y + canvas.height + 1 && floating.y > canvas.y + canvas.height / 2
+  // The bar floats in the game's box: the picture's box above the strip, wider or taller than the picture itself on a
+  // screen of another shape.
+  const [game, floating] = await Promise.all([boxOf(bar.locator('xpath=..'), "game's box"), boxOf(bar, 'floating bar')])
+  const inside = floating.x >= game.x - 1 && floating.x + floating.width <= game.x + game.width + 1
+  const low = floating.y + floating.height <= game.y + game.height + 1 && floating.y > game.y + game.height / 2
   if (!inside || !low)
-    throw new Error(`The floating bar sits at ${JSON.stringify(floating)}, not at the bottom of the game at ${JSON.stringify(canvas)}.`)
+    throw new Error(`The floating bar sits at ${JSON.stringify(floating)}, not at the bottom of the game's box at ${JSON.stringify(game)}.`)
+  const under = await boxOf(strip(page), 'controls strip')
+  if (floating.y + floating.height > under.y + 1) throw new Error(`The floating bar reaches ${floating.y + floating.height} px, over the strip at ${under.y} px.`)
   if ((await bar.innerText()).trim() === '') throw new Error('The floating bar shows no hint.')
   const line = (await strip(page).locator('[aria-current="true"] .line').innerText()).trim()
   if (line !== '') throw new Error(`Before the first press the strip says "${line}"; the hint should only float.`)
