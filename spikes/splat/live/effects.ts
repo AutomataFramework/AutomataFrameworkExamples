@@ -147,3 +147,44 @@ export function silhouette(data: Uint8ClampedArray, owners: Int32Array, width: n
     }
   }
 }
+
+/** Simplify distant storefront lettering behind faces and hands without moving the depth plane.
+ * Run once per camera mark. A separable tent keeps the silhouette of the awning. */
+export function focusPlate(pixels: Uint8ClampedArray, width: number, palette: number[]) {
+  const height = pixels.length / (4 * width)
+  const horizontal = new Uint16Array(pixels.length)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const out = 4 * (x + width * y)
+      for (let dx = -3; dx <= 3; dx++) {
+        const sample = 4 * (Math.min(width-1,Math.max(0,x+dx)) + width * y)
+        for (let k = 0; k < 3; k++) horizontal[out+k] = horizontal[out+k]! + (4 - Math.abs(dx)) * pixels[sample+k]!
+      }
+    }
+  }
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let r = 0, g = 0, b = 0
+      for (let dy = -3; dy <= 3; dy++) {
+        const sample = 4 * (x + width * Math.min(height-1,Math.max(0,y+dy)))
+        const weight = (4 - Math.abs(dy)) / 256
+        r += horizontal[sample]! * weight
+        g += horizontal[sample+1]! * weight
+        b += horizontal[sample+2]! * weight
+      }
+      // Compress the surroundings into a cooler value range. Keep the foreground's full range.
+      r = 22 + r * .56
+      g = 22 + g * .56
+      b = 42 + b * .58
+      let best = Infinity, color = 0
+      for (const entry of palette) {
+        const d = (r-(entry>>16))**2 + 2*(g-((entry>>8)&255))**2 + (b-(entry&255))**2
+        if (d < best) { best = d; color = entry }
+      }
+      const out = 4 * (x + width * y)
+      pixels[out] = color >> 16
+      pixels[out+1] = color >> 8 & 255
+      pixels[out+2] = color & 255
+    }
+  }
+}

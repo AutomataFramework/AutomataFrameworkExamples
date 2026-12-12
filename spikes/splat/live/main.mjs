@@ -1,8 +1,9 @@
+import { checkBindings } from './bindings.ts'
 import { loadScene, RegionStream, validateManifest } from '@automataframework/splat'
 import { render3d } from '@automataframework/splat/browser'
 import { CUES, LivePair, World, keyCloud, nativeLines, skinCloud, solvePose } from '@portable-scene/player'
 import { Crowd, footShadow } from './crowd.mjs'
-import { camera, display, impacts, shade, silhouette } from './effects.ts'
+import { camera, display, focusPlate, impacts, shade, silhouette } from './effects.ts'
 import { Sound, language, translate } from './sound.ts'
 import { advance, createRun, step } from './street.ts'
 
@@ -36,6 +37,7 @@ async function company(root, count) {
   if (behavior.version !== '1.0' || behavior.hz !== 60 || behavior.player !== '1.0.0' ||
     behavior.actors?.length !== count || behavior.palette?.length !== 64) throw Error('Incompatible actor data')
   const resources = await loadScene(manifest, (file) => bytes(root + '/' + file))
+  checkBindings(behavior.actors, resources.manifest.resources)
   /** @type {BakedActor[]} */
   const models = behavior.actors.map(/** @param {{resource:string, rig:Rig}} actor */ (actor) => {
     const cloud = resources.clouds.get(actor.resource)
@@ -65,7 +67,7 @@ async function play() {
   ])
   const clouds = new Map(regions.flatMap((region) => [...region.clouds]))
   const pair = new LivePair(models[0], models[1], {
-    auto: true, playerPosition: [-5.36, 0, .64], giverPosition: [-2.68, 0, 3.15], exitTarget: [-2.02, 3.1, 6.53],
+    auto: true, speech: behavior.speech, playerPosition: [-5.36, 0, .64], giverPosition: [-2.68, 0, 3.15], exitTarget: [-2.02, 3.1, 6.53],
   })
   const seed = crypto.getRandomValues(new Uint32Array(1))[0]
   const run = createRun(seed)
@@ -127,11 +129,8 @@ async function play() {
     const width = Math.round(height * 16 / 9)
     const view = { ...position, width, height, background: 0x8fd3ff, palette: behavior.palette,
       haze: .009, ambient: .85, light: [.46, .63, -.62], fov: .78 }
-    const key = JSON.stringify(position)
-    if (!backdrop || key !== backgroundKey) {
-      backgroundKey = key
-      backdrop = render3d(view, scenery)
-    }
+    const close = ['pair', 'listener', 'insert', 'reaction'].includes(frame.camera.shot)
+    const key = JSON.stringify([position, close])
     /** @type {Draw3d[]} */
     const groups = []
     for (const id of movable) {
@@ -139,7 +138,16 @@ async function play() {
       const transform = world.transform(id)
       if (cloud && transform) groups.push({ ...cloud, transform })
     }
-    groups.push(display(run), impacts(run, reduced.matches))
+    groups.push(display(run))
+    if (!backdrop || key !== backgroundKey) {
+      backgroundKey = key
+      // The breakable set is still at rest during dialogue. Keep it in the same focus plane
+      // as the storefront until the camera pulls back, then restore its moving transforms.
+      backdrop = render3d(view, close ? [...scenery, ...groups] : scenery)
+      if (close) focusPlate(backdrop.data, width, behavior.palette)
+    }
+    if (close) groups.length = 0
+    groups.push(impacts(run, reduced.matches))
     if (frame.key.visible) groups.push(keyCloud(frame.key.position, frame.key.yaw))
     if (position.distance >= 8) {
       if (!wideLeads.length || !run.actors.length || worldTick % 4 === 0) {

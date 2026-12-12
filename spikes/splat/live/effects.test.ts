@@ -65,3 +65,16 @@ test('a one pixel silhouette follows only the leads and skips a lone hole in the
   assert.equal(pixel(5, 4), 255)
   assert.equal(pixel(6, 6), 0x2e)
 })
+
+test('selective focus reduces contrast in the cached plate and stays within the supplied palette', async () => {
+  const { focusPlate } = await import('./effects.ts')
+  const palette = [0,0x22223f,0x4d4e73,0x7f708a,0xc7dcd0,0xffffff]
+  const pixels = new Uint8ClampedArray(13 * 8 * 4).fill(255)
+  for (let i=0;i<pixels.length;i+=8) pixels.fill(0,i,i+3)
+  focusPlate(pixels,13,palette)
+  for(let i=0;i<pixels.length;i+=4) {
+    const color = pixels[i]! << 16 | pixels[i+1]! << 8 | pixels[i+2]!
+    assert.ok(palette.includes(color) && color !== 0 && color !== 0xffffff)
+    assert.equal(pixels[i+3],255)
+  }
+})
