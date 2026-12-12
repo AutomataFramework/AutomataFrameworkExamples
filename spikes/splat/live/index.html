@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>The key</title>
+    <style>
+      :root { color-scheme: dark; background: #17131d; color: #fff; font: 100% system-ui, sans-serif }
+      body { margin: 0; display: grid; min-height: 100svh; place-items: center }
+      main { width: min(100vw, 177.778svh); aspect-ratio: 16/9; position: relative; display: grid; place-items: center }
+      canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block }
+      #caption { position: absolute; bottom: 5%; max-width: 84%; padding: .22em .55em; background: #17131de6;
+        text-align: center; font-weight: 580; font-size: clamp(1.08rem, 2.15vw, 1.65rem); line-height: 1.25 }
+      #caption:empty { display: none }
+      button { position: absolute; right: .45rem; top: .45rem; width: 44px; height: 44px; border: 0; cursor: pointer;
+        background: #17131dba; border-radius: 50%; color: #fff; display: grid; place-items: center }
+      button:focus-visible { outline: 3px solid #fbff86 }
+      [aria-pressed="true"] .off, [aria-pressed="false"] .on { display: none }
+      @media (max-aspect-ratio: 3/4) {
+        button { top: auto; bottom: calc(100% + .5rem) }
+        #caption { top: calc(100% + 1rem); bottom: auto }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas width="512" height="288" aria-label="The key"></canvas>
+      <div id="caption" role="status">…</div>
+      <button aria-label="Sound" aria-pressed="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"></path>
+          <path class="off" d="M16 9l6 6m0-6-6 6"></path>
+          <path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"></path>
+        </svg>
+      </button>
+    </main>
+    <script type="module" src="./main.mjs"></script>
+  </body>
+</html>
