@@ -138,3 +138,68 @@ test('two exchanges leave lateral space for evasions', () => {
   }
   assert.ok(samples > 1000 && compressed / samples < .1, compressed + ' crowded ticks of ' + samples)
 })
+
+test('substitutions and scenery contacts cannot teleport a participant', () => {
+  for (let seed = 0; seed < 16; seed++) {
+    const run = start(seed, 10)
+    const previous = run.actors.map(({ x, z }) => ({ x, z }))
+    while (!run.settled) {
+      step(run)
+      for (const actor of run.actors) {
+        const prior = previous[actor.id]!
+        const speed = 60 * Math.hypot(actor.x - prior.x, actor.z - prior.z)
+        assert.ok(speed <= 5.001, 'root jump at seed ' + seed + ' tick ' + run.tick)
+        prior.x = actor.x
+        prior.z = actor.z
+      }
+    }
+  }
+})
+
+test('four-way exchanges remain legible in a full street', () => {
+  // Project shoulder centres in the fixed wide view. Count overlaps closer than
+  // a torso width. Only the test sees the camera, never the simulation.
+  const project = (actor: { x: number; z: number }) => {
+    const x = actor.x + 2.94, z = actor.z + 6.58, y = 1.25 - 3.59
+    const depth = (-.28 * x + .912 * z - .298 * y) / 8.19
+    return { u: (-.956 * x - .293 * z) / depth, v: (-.087 * x + .285 * z + .955 * y) / depth, depth }
+  }
+  let samples = 0, overlaps = 0
+  for (let seed = 0; seed < 16; seed++) {
+    const run = start(seed, 10)
+    while (!run.settled) {
+      step(run)
+      if (run.tick % 6 || run.actors.filter((a) => a.active).length < 4) continue
+      const cast = run.actors.filter((a) => a.entry <= run.tick && a.action !== 'gone')
+      const points = [...cast, { x: -3.55, z: 2.33 }, { x: -2.88, z: 2.97 }].map(project)
+      cast.forEach((actor, index) => {
+        if (!actor.active) return
+        samples++
+        const point = points[index]!
+        if (points.some((p) => p.depth < point.depth && Math.abs(p.u - point.u) < .36 &&
+          Math.abs(p.v - point.v) < 1.15)) overlaps++
+      })
+    }
+  }
+  assert.ok(samples > 1000 && overlaps / samples < .18, overlaps + ' obscured of ' + samples)
+})
+
+test('a participant stepping clear of a planted swing takes no impact', () => {
+  function contact(offset: number) {
+    const run = start(0, 2)
+    run.tick = 200
+    const [one, two] = run.actors
+    Object.assign(one!, {
+      active: true, x: -5.6, z: -.6, yaw: Math.PI / 2, action: 'jab',
+      focus: 1, began: 191, length: 20, until: 600,
+    })
+    Object.assign(two!, {
+      active: true, x: -5, z: -.6 + offset, yaw: -Math.PI / 2, action: 'guard',
+      focus: 0, began: 191, length: 20, until: 600,
+    })
+    step(run)
+    return run.impacts
+  }
+  assert.equal(contact(0), 1)
+  assert.equal(contact(.36), 0)
+})

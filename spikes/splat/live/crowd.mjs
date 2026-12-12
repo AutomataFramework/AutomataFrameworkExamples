@@ -67,21 +67,54 @@ function poseFor(rig, run, actor, feet) {
   const other = run.actors[actor.focus]
   const tick = run.tick
   const progress = Math.min(1, (tick - actor.began) / actor.length)
+  const kind = actor.action
+  const course = Math.hypot(actor.vx, actor.vz) > .08 ? Math.atan2(actor.vx, actor.vz) : actor.yaw
   /** @type {MotionIntent} */
   const intent = {
     feet, time: tick / 60, idle: .87, breath: Math.sin(.05 * tick + actor.id),
-    shift: .22 * Math.sin(.088 * tick + actor.id), direction: Math.atan2(actor.vx, actor.vz),
-    lookAt: other ? [other.x, 1.48, other.z] : [-5.4, 1.4, .58],
+    shift: .22 * Math.sin(.088 * tick + actor.id), direction: course,
+    lookAt: kind === 'leave' ? [actor.x + Math.sin(course), 1.43, actor.z + Math.cos(course)] :
+      other ? [other.x, other.action === 'fall' || other.action === 'recover' ? .59 : 1.48, other.z] :
+        [-5.4, 1.4, .58],
     face: { blink: Math.max(0, 1 - Math.abs((tick + actor.id * 33) % 198 - 100) / 5),
       brow: actor.active ? -.45 : .34, mouth: actor.action === 'wave' ? .61 : 0 },
   }
-  const kind = actor.action
   if (kind === 'arrive' || kind === 'wait' || kind === 'leave' || kind === 'gone') return solvePose(rig, intent)
-  const action = performAction(rig, intent, {
-    kind, progress: kind === 'guard' ? .5 : progress, side: actor.hand,
-    strength: kind === 'guard' && actor.side > 0 ? .68 : 1,
-    ...(kind === 'jab' && other ? { target: /** @type {[number,number,number]} */ ([other.x, 1.22, other.z]) } : {}),
+  if (kind === 'wave' || kind === 'fall' || kind === 'recover' || kind === 'balance') {
+    return solvePose(rig, performAction(rig, intent, { kind, progress, side: actor.hand }))
+  }
+
+  // Keep the guard between beats. Previously every new gesture dropped both
+  // hands to the rest pose for a frame, even between two consecutive jabs.
+  const ready = Math.min(1, (tick - actor.joined) / 12)
+  const stance = performAction(rig, intent, {
+    kind: 'guard', progress: .5, strength: ready * (actor.side > 0 ? .84 : 1),
   })
+  if (kind === 'guard') return solvePose(rig, stance)
+  if (kind !== 'jab') {
+    const response = performAction(rig, stance, { kind, progress, side: actor.hand })
+    response.crouch = Math.max(stance.crouch ?? 0, response.crouch ?? 0)
+    return solvePose(rig, response)
+  }
+
+  // Commit along the planted stance. A dodge or recoil must not pull the
+  // attacking hand around a corner as the opponent moves past the shoulder.
+  const sin = Math.sin(actor.yaw), cos = Math.cos(actor.yaw)
+  const reach = rig.height * .32, offset = actor.hand === 'l' ? .053 : -.053
+  const action = performAction(rig, stance, {
+    kind, progress, side: actor.hand,
+    target: [actor.x + reach * sin + offset * cos, 1.22, actor.z + reach * cos - offset * sin],
+  })
+  const extension = Math.sin(Math.PI * progress) ** 4
+  action.lean = extension * .13
+  action.crouch = stance.crouch ?? 0
+  for (const side of /** @type {const} */ (['l', 'r'])) {
+    const hand = action.hands?.[side]
+    if (hand) {
+      hand.grip = .9
+      hand.weight = Math.max(hand.weight ?? 0, stance.hands?.[side]?.weight ?? 0)
+    }
+  }
   return solvePose(rig, action)
 }
 
@@ -114,7 +147,9 @@ class Performer {
   tick(actor, run) {
     const { rig } = this.model
     this.feet = advanceFeet(rig, { position: [actor.x, 0, actor.z], yaw: actor.yaw }, this.feet)
-    if (!actor.active && this.pose && (run.tick + actor.id) % 3) return
+    // Only decimate stationary bystanders. Moving feet, shadows and root
+    // positions must advance together on entries and departures.
+    if (!actor.active && this.pose && this.feet.speed < .1 && (run.tick + actor.id) % 3) return
     this.pose = poseFor(rig, run, actor, this.feet)
     return { physics: this.physics, pose: this.pose, fixedRoot: true }
   }
