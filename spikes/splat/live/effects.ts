@@ -188,3 +188,21 @@ export function focusPlate(pixels: Uint8ClampedArray, width: number, palette: nu
     }
   }
 }
+
+interface Screen {
+  data: Uint8ClampedArray
+  depth: Float32Array
+  owner: Int32Array
+}
+
+export function pixelLines(distance: number) {
+  return distance < 8 ? 108 : 216
+}
+
+export function paintPlate(plate: Screen, width: number, palette: number[], close: boolean) {
+  if (close) focusPlate(plate.data, width, palette)
+}
+
+export function inkScene(result: Screen, width: number, indices: number[], shot: string, keyIndex: number) {
+  if (keyIndex < 0 && shot !== 'insert') silhouette(result.data, result.owner, width, indices[0]!, 0x2e222f)
+}
