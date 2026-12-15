@@ -8,7 +8,7 @@ const gate = trait('gate', { passed: false as boolean })
 type Gates = { gates: number; gatesShown: string; finishing: number }
 const size = 32
 const gates = [136, 240, 120].map((y, at) => ({ x: 176 + at * 144, y: y - 48, width: 16, height: 96 }))
-const flag = { x: 588, y: 220, width: 28, height: 64 }
+const flag = { x: 588, y: 220, width: 28, height: 20 }, pole = { ...flag, width: 4, height: 64 } // both win, as drawn
 const meets = (one: typeof flag, two: typeof flag): boolean =>
   one.x < two.x + two.width && two.x < one.x + one.width && one.y < two.y + two.height && two.y < one.y + one.height
 
@@ -16,7 +16,8 @@ const meets = (one: typeof flag, two: typeof flag): boolean =>
 function spawn(state: State<Gates>): void {
   for (const { x, y, width, height } of gates)
     state.world.spawn(gate, position2D({ x, y }), shape2D({ kind: 'rect', width, height, color: '#7fe3c4' }))
-  state.world.spawn(position2D(flag), shape2D({ kind: 'rect', width: flag.width, height: 20, color: '#ff004d' }))
+  for (const [{ x, y, width, height }, color] of [[pole, '#c2c3c7'], [flag, '#ff004d']] as const)
+    state.world.spawn(position2D({ x, y }), shape2D({ kind: 'rect', width, height, color }))
   state.world.spawn(walker, position2D({ x: 56, y: 248 }), shape2D({ kind: 'rect', width: size, height: size, color: '#ffec27' }))
 }
 
@@ -43,12 +44,11 @@ function pass(state: State<Gates>): void {
     checkpoint() // a moment worth keeping: the shell autosaves here, and the replay's line gets a dot
   })
   const finishing = state.game.finishing
-  if (finishing === 0 && state.game.gates === gates.length && meets(square, flag)) state.store.setKey('finishing', 20)
+  if (finishing === 0 && state.game.gates === gates.length && (meets(square, flag) || meets(square, pole))) state.store.setKey('finishing', 20)
   if (finishing > 0) slowMotion(0.5) // asks for half speed; the shell keeps full speed when Less motion is on
   if (finishing > 0) state.store.setKey('finishing', finishing - 1)
   if (finishing === 1) win(state)
 }
-
 const game: Game<Gates> = {
   init: () => ({ gates: 0, gatesShown: `0 / ${gates.length}`, finishing: 0 }),
   update: (state) => state,

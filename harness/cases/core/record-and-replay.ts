@@ -395,4 +395,40 @@ export const cases: Case[] = [
       }
     },
   })),
+  ...forEachSize((profile) => ({
+    id: `core/record-and-replay-flag-wins-where-drawn-${profile}`,
+    slice: 'core',
+    check: `On the ${profile}, with all three gates passed, the square standing under the flag's cloth and clear of its pole does not win; touching the pole does.`,
+    kind: 'page',
+    game,
+    profile,
+    async run(page) {
+      await newGame(page)
+      const start = await shell(page, (automata) => automata.state().tick)
+      // Through the gates, then round below the flag and up into the space under its cloth, never touching it.
+      const under: [number, Inputs[]][] = [
+        ...round.slice(0, 4),
+        [80, [to(500, 330)]],
+        [50, [to(612, 330)]],
+        [40, [to(612, 264)]],
+        [60, [still]],
+      ]
+      const ticks = under.reduce((sum, [count]) => sum + count, 0)
+      await page.evaluate(`window.__automata.feedRuns(${JSON.stringify(under)})`)
+      await page.waitForFunction(
+        (until) => {
+          const api = (window as unknown as { __automata: Shell }).__automata
+          return api.screen() !== 'play' || api.state().tick >= until
+        },
+        start + ticks,
+        { timeout: 30_000 },
+      )
+      const gatesPassed = await shell(page, (automata) => automata.state().game.gates)
+      if (gatesPassed !== 3) throw new Error(`Only ${gatesPassed} of 3 gates were passed on the way.`)
+      const now = await screenNow(page)
+      if (now !== 'play') throw new Error(`Standing under the cloth, clear of the pole, the shell shows "${now}", not "play".`)
+      await page.evaluate(`window.__automata.feedRuns(${JSON.stringify([[60, [to(600, 252)]]])})`)
+      await reaches(page, 'win', 30_000)
+    },
+  })),
 ]
