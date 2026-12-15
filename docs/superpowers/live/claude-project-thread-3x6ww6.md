@@ -1,4 +1,0 @@
-- Current task: unit E of verdicts from audit files, the Framework #210 (5bdd393) port into Examples.
-- Last commit: a685a4a (main, before the port), 2026-12-15 20:09 UTC.
-- Next step: commit the port and the notes, open the draft pull request, ask for the Fable 5.2 reviewer.
-- Open decisions: none.
