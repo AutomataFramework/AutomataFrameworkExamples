@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "記録とリプレイ",
+  "howTo": "三つのゲートを通って旗まで進もう。そのあともう一度見られます。",
+  "gates": "ゲート",
+  "move": "移動"
+}

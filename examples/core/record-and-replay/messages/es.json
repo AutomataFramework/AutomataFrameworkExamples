@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Grabar y repetir",
+  "howTo": "Pasa por las tres puertas hasta la bandera. Luego mira tu partida otra vez.",
+  "gates": "Puertas",
+  "move": "Mover"
+}

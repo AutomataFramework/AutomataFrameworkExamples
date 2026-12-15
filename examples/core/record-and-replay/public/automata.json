@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "record-and-replay",
+  "name": "Record and replay",
+  "size": [640, 360],
+  "languages": ["en", "es", "pt", "ja", "zh", "ko"],
+  "start": "menu",
+  "content": [
+    { "id": "controls", "kind": "controls", "path": "config/controls.json" },
+    { "id": "page", "kind": "page", "path": "config/page.json" },
+    { "id": "theme", "kind": "theme", "path": "config/theme.json" },
+    { "id": "flow", "kind": "flow", "path": "screens/flow.json" },
+    { "id": "hud", "kind": "hud", "path": "screens/hud.json" },
+    { "id": "menu", "kind": "screen", "path": "screens/menu.json" },
+    { "id": "pause", "kind": "screen", "path": "screens/pause.json" },
+    { "id": "win", "kind": "screen", "path": "screens/win.json" },
+    { "id": "settings", "kind": "screen", "path": "screens/settings.json" },
+    { "id": "language", "kind": "screen", "path": "screens/language.json" },
+    { "id": "access", "kind": "screen", "path": "screens/access.json" },
+    { "id": "colours", "kind": "screen", "path": "screens/colours.json" }
+  ],
+  "assets": []
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Gravar e rever",
+  "howTo": "Passe pelos três portões até a bandeira. Depois veja sua partida de novo.",
+  "gates": "Portões",
+  "move": "Mover"
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Record and replay",
+  "howTo": "Steer through the three gates to the flag. Then watch your round again.",
+  "gates": "Gates",
+  "move": "Move"
+}

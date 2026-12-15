@@ -142,6 +142,19 @@ async function toControlsFromPlay(page: Page): Promise<void> {
   await reaches(page, 'controls')
 }
 
+/**
+ * Opens one of the Controls screen's drop-downs ("Ready-made layouts", "Your keys") by its heading, when it is closed:
+ * the screen opens with all closed on a first visit and the last one opened on a return (Framework step 8, criterion 20).
+ */
+async function openSection(page: Page, name: string): Promise<void> {
+  const heading = page.locator('.automata-shell [data-fold]').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) })
+  if ((await heading.getAttribute('data-fold')) === 'closed') await heading.click()
+  await page
+    .locator('.automata-shell [data-fold="open"]')
+    .filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) })
+    .waitFor({ timeout: 5000 })
+}
+
 /** From Controls back into play, through Settings and pause. */
 async function resumeFromControls(page: Page): Promise<void> {
   await back(page, 'settings')
@@ -255,6 +268,7 @@ export const cases: Case[] = [
     profile: 'computer',
     async run(page) {
       await toControls(page)
+      await openSection(page, 'Ready-made layouts')
       const picker = page.locator('.automata-shell .layouts')
       await picker.getByText('Normal', { exact: true }).waitFor({ timeout: 10_000 })
       await picker.getByRole('button', { name: 'Next layout' }).click()
@@ -283,6 +297,7 @@ export const cases: Case[] = [
 
       // And back: Normal again, and K no longer jumps while Space does.
       await toControlsFromPlay(page)
+      await openSection(page, 'Ready-made layouts')
       await picker.getByRole('button', { name: 'Previous layout' }).click()
       await picker.getByText('Normal', { exact: true }).waitFor({ timeout: 10_000 })
       await picker.getByRole('button', { name: 'Use this layout' }).click()
@@ -304,6 +319,7 @@ export const cases: Case[] = [
     profile: 'computer',
     async run(page) {
       await toControls(page)
+      await openSection(page, 'Your keys')
       await page.getByRole('button', { name: 'Jump: Add a key' }).click()
       await page.keyboard.press('KeyX')
       await page.getByRole('button', { name: 'Jump: X' }).waitFor({ timeout: 10_000 })
@@ -321,6 +337,7 @@ export const cases: Case[] = [
 
       // And taken away: "Put Jump back" leaves Space only.
       await toControlsFromPlay(page)
+      await openSection(page, 'Your keys')
       await page.getByRole('button', { name: 'Put Jump back' }).click()
       const backStatus = (await page.locator('.automata-shell .controls-status').innerText()).trim()
       if (backStatus !== 'Jump is back to how it came.') throw new Error(`After "Put Jump back" the line says "${backStatus}".`)
@@ -357,6 +374,7 @@ export const cases: Case[] = [
       await reaches(page, 'settings')
       await choose(page, 'Controls')
       await reaches(page, 'controls')
+      await openSection(page, 'Ready-made layouts')
       const picker = page.locator('.automata-shell .layouts')
       await picker.getByRole('button', { name: 'Previous layout' }).click()
       await picker.getByText('Easier', { exact: true }).waitFor({ timeout: 10_000 })

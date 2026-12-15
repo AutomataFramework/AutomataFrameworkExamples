@@ -115,6 +115,29 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | The same on the tablet | `harness/cases/core/say-hello.ts` | `core/say-hello-language-from-pause-keeps-place-tablet` |
 | The same on the computer | `harness/cases/core/say-hello.ts` | `core/say-hello-language-from-pause-keeps-place-computer` |
 
+## Core: record and replay (`core`, step 8: `examples/core/record-and-replay`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the small phone, a new game plays: the walking square moves, seen 0.5 s and 3.5 s apart, under the HUD's "Gates 0 / 3" | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-seen-apart-phone` |
+| The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-seen-apart-tablet` |
+| The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-seen-apart-computer` |
+| On the small phone, a round played to the flag shows the win card with "Watch the replay" first; the replay has three dots, its count goes 0, 1, 2, 3 as each dot is passed, it ends on the round's own hash, a jump back lowers the count, and closing lands on the win card | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-watches-the-round-phone` |
+| The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-watches-the-round-tablet` |
+| The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-watches-the-round-computer` |
+| On the small phone, the replay at Fast runs about twice the ticks a second of Normal, so it ends sooner | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-fast-ends-sooner-phone` |
+| The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-fast-ends-sooner-tablet` |
+| The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-fast-ends-sooner-computer` |
+| On the small phone, Accessibility opens as four closed drop-downs; Game speed under Playing set to 50% halves the ticks in 3 s | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-game-speed-half-phone` |
+| The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-game-speed-half-tablet` |
+| The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-game-speed-half-computer` |
+| On the small phone, the game runs at half speed for about 20 ticks at the flag; with Less motion on it never slows | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-slow-moment-phone` |
+| The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-slow-moment-tablet` |
+| The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-slow-moment-computer` |
+| On the small phone, and in the 212 px box (640 by 360), the replay's bar sits under the picture and inside the game | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-bar-clear-of-picture-phone` |
+| The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-bar-clear-of-picture-tablet` |
+| The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-bar-clear-of-picture-computer` |
+
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
 | Journey | Case file | Case |
@@ -140,6 +163,10 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Say hello, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-say-hello-phone` |
 | Say hello, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-say-hello-tablet` |
 | Say hello, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-say-hello-computer` |
+
+| Record and replay, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-phone` |
+| Record and replay, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-tablet` |
+| Record and replay, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-computer` |
 
 ## The Ruken test game (`ruken`)
 
