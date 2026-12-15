@@ -137,6 +137,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, and in the 212 px box (640 by 360), the replay's bar sits under the picture and inside the game | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-bar-clear-of-picture-phone` |
 | The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-bar-clear-of-picture-tablet` |
 | The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-bar-clear-of-picture-computer` |
+| On the small phone, with the three gates passed, the square standing under the flag's cloth and clear of its pole does not win; touching the pole does | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-flag-wins-where-drawn-phone` |
+| The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-flag-wins-where-drawn-tablet` |
+| The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-flag-wins-where-drawn-computer` |
 
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
