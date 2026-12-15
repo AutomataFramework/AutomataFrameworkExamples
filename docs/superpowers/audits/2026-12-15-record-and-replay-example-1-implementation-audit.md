@@ -1,7 +1,7 @@
-80b4616 PASS
+1d0dc6a PASS
 
 Task: the one review of Examples #84 (the Record and replay example, Framework step 8 unit S8-2, criterion 25).
-Last commit judged: 80b4616. Next step: the builder cherry-picks this file; one recheck only if a fix lands.
+Last commit judged: 1d0dc6a (the recheck, at the end). Next step: the builder cherry-picks this file and merges.
 Open decisions: none. Written 2026-12-15 22:02 UTC (`date -u`). Reviewer: Fable 5.2, medium. Changed nothing but
 this file.
 
@@ -175,3 +175,26 @@ preview's row.
 `80b4616 PASS`. The example does what criterion 25 asks at every size, its 21 cases and the three changed cases pass,
 CI is green at the head, and the live preview plays as the cases say. N2, N3 and N5 are one small edit each and worth
 doing before the merge; none blocks. N1 is the one a person will notice.
+
+## Recheck at 1d0dc6a
+
+Old line 1: `80b4616 PASS`. Written 2026-12-15 22:09 UTC (`date -u`). Read only `git diff 80b4616 1d0dc6a`: this
+audit file as cherry-picked (bcc122c, the same 177 lines) and the fix commit 1d0dc6a, docs only, by McThayDT.
+
+- N2, fixed: `docs/superpowers/features.md` loses the blank line; the three Record and replay strip rows are in the
+  strip's table.
+- N3, fixed: `examples/core/settings-for-everyone/README.md` lines 9-13 and 42-46 now say the Controls screen is two
+  drop-downs ("Ready-made layouts", "Your keys", "Your buttons" after a pad), with Tap instead of hold and "Move the
+  on-screen buttons" as plain rows. That is what `controls-screen.json` holds and what I saw live.
+- N5, fixed: the body says piece 1 ran locally at 1927433, 119 of 119 (the builder's run; mine was 118 of 119, P1).
+- N1 and N4 are in the body for later. N6 is not in the body; the slice end's screens page still owes the folded
+  Controls picture.
+- No code, test, case or screen file changed, so nothing was run again.
+
+CI at 1d0dc6a, read after every job had ended: ci 49658973153 (plan, rules, commit-authors, static, checks, games,
+ruken, gate) success, all eight; preview 49658874787 success. An earlier ci run at the same commit, 49658874668, was
+cancelled 30 s in when the second began: rules, static, checks, games and ruken read "cancelled", and its gate
+"failure" on the one step "Every check that applies ran and passed", because those it waits on were cancelled. No
+check failed. `private-names` and `fork-guard` did not start (`startup_failure`), as before.
+
+`1d0dc6a PASS`.
