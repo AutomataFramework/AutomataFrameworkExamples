@@ -6,8 +6,16 @@
   "title": "controls",
   "back": true,
   "items": [
-    { "type": "list", "from": "layouts" },
-    { "type": "list", "from": "controls" },
+    { "type": "section", "id": "layouts", "label": "readyMadeLayouts", "items": [{ "type": "list", "from": "layouts" }] },
+    {
+      "type": "section",
+      "id": "keys",
+      "label": "yourKeys",
+      "items": [{ "type": "list", "from": "controls" }],
+      "padLabel": "yourButtons",
+      "when": "has-buttons"
+    },
+    { "type": "list", "from": "tap" },
     {
       "type": "button",
       "id": "move-controls",

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "controls",
+  "kind": "controls",
+  "actions": [
+    {
+      "id": "move",
+      "label": "move",
+      "kind": "stick",
+      "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+      "pad": ["stick:left", "dpad"]
+    }
+  ],
+  "players": [],
+  "touchStick": "floating"
+}

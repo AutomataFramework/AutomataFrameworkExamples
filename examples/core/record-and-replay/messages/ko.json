@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "녹화와 다시 보기",
+  "howTo": "세 개의 문을 지나 깃발까지 가세요. 그다음 다시 보세요.",
+  "gates": "문",
+  "move": "이동"
+}

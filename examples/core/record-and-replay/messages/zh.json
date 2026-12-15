@@ -1,0 +1,7 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "录制与回放",
+  "howTo": "穿过三道门到达旗子。然后再看一遍。",
+  "gates": "门",
+  "move": "移动"
+}

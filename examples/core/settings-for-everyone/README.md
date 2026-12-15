@@ -6,11 +6,11 @@ sets the game up for their own hands and eyes, and the game's own code never rea
 
 - **A splash that holds.** The game opens on its name. For 2 seconds a press does nothing and nothing says how to skip;
   then "Tap or press any key to skip" shows; at 4 seconds it moves on by itself.
-- **Ready-made layouts.** Settings, Controls flips between "Normal", "Letter keys" and "Easier", shows the keys each one
-  gives, and "Use this layout" uses it. Easier makes Run a tap (one press on, the next off) and lets a jump pressed a
-  moment before landing still count.
-- **Up to three keys an action.** Under the layouts each action shows its keys; "Add a key" gives it another. A line
-  under them says what each change did. "Put Jump back" undoes one row.
+- **Ready-made layouts.** Settings, Controls has two drop-downs, closed at first. "Ready-made layouts" flips between
+  "Normal", "Letter keys" and "Easier", shows the keys each one gives, and "Use this layout" uses it. Easier makes Run a
+  tap (one press on, the next off) and lets a jump pressed a moment before landing still count.
+- **Up to three keys an action.** "Your keys" ("Your buttons" after a pad) shows each action's keys; "Add a key" gives
+  it another. A line under them says what each change did. "Put Jump back" undoes one row.
 - **Colours.** Settings, Colours offers "Red is hard to see", "Green is hard to see" and "Blue is hard to see", for eyes
   that mix colours up. The menus and the HUD change; the game's picture does not.
 - **Dyslexia-friendly letters.** One switch puts every word of the menus and the HUD in OpenDyslexic.
@@ -41,8 +41,9 @@ it only where a jump can happen, so a press in mid-air waits for the landing ins
 
 **Layouts are rows of data.** The controls file's `layouts` list: the first is the file's own ("Normal"); "Letter keys"
 gives other keys; "Easier" gives `"tap": ["run"]` and `"early": { "jump": 0.2 }`. The Controls screen
-(`screens/controls-screen.json`) shows them with `{ "type": "list", "from": "layouts" }`, then the actions with
-`{ "type": "list", "from": "controls" }`. The choice is kept on the device.
+(`screens/controls-screen.json`) folds them into two `section` rows: "layouts" holds
+`{ "type": "list", "from": "layouts" }` and "keys" holds the actions' `{ "type": "list", "from": "controls" }`. Below
+them, Tap instead of hold and "Move the on-screen buttons" stay plain rows. The choice is kept on the device.
 
 **The splash** is a flow state in `screens/flow.json` with `"skipAfter": 2000` and `"after": 4000`. The flow check
 refuses a `skipAfter` that is not less than `after`.
