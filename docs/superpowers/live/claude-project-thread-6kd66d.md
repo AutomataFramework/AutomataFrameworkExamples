@@ -1,0 +1,4 @@
+- Task: S10-2, the One more episode example (Framework step 10 spec, criterion 9).
+- Last commit: 191ff58 (2026-12-16 07:03 UTC).
+- Next step: full piece 1 run for the pin bump, draft PR with its preview link, one Fable 5.2 review.
+- Open decisions: none.
