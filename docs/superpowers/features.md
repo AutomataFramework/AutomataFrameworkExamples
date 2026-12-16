@@ -177,7 +177,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, as Deluxe, three stars lead to "Play next episode"; Night starts with "Stars 3" under a different sky, and a reload with Continue keeps it | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-deluxe-plays-night-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-deluxe-plays-night-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-deluxe-plays-night-computer` |
-| On the small phone, as Standard, three stars lead to "This episode isn't in your edition of the game." with nothing to play; after picking Deluxe and Continue the third star leads on to Night | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-standard-stops-at-night-phone` |
+| On the small phone, as Standard, three stars lead to "Not in your edition." with nothing to play; after picking Deluxe and Continue the third star leads on to Night | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-standard-stops-at-night-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-standard-stops-at-night-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-standard-stops-at-night-computer` |
 | On the small phone, after Night the screen says "Coming soon. Check back later!" | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-winter-coming-soon-phone` |
@@ -198,6 +198,8 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, with keys alone Tab reaches Standard, Deluxe and "Break my newest save"; keys there never move the square; Escape hands the keys back to the game | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-computer` |
+| At Bigger text 2 with the dyslexia-friendly letters, in the 212 px box and on a small phone held upright, every star is drawn clear of the HUD's chips | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-stars-clear-of-hud` |
+| In a frame as small as the site's on a computer (pane about 205 px wide), "Standard" and "Deluxe" stack, each whole and uncut | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-narrow-pane` |
 
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
