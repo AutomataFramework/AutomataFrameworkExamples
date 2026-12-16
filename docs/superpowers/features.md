@@ -222,6 +222,27 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-tablet` |
 | The same on the computer | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-computer` |
 
+## Core: game helpers (`core`, step 10a: `examples/core/little-helpers`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the small phone, a new game shows three hearts, the dash bar and "Time 1:05" counting down; holding right, the square walks, seen 0.5 s and 3.5 s apart | `harness/cases/core/little-helpers.ts` | `core/little-helpers-seen-apart-phone` |
+| The same on the tablet | `harness/cases/core/little-helpers.ts` | `core/little-helpers-seen-apart-tablet` |
+| The same on the computer | `harness/cases/core/little-helpers.ts` | `core/little-helpers-seen-apart-computer` |
+| On the computer, by the keys: Dashing, Opening (let go early, then held until the chest opens), Walking onto the star and Hurt at the spike are each reached and left; the line under the game reads "Standing › Opening" while opening | `harness/cases/core/little-helpers.ts` | `core/little-helpers-every-state-by-keys` |
+| The same by a pad (stick, A, RB, X) | `harness/cases/core/little-helpers.ts` | `core/little-helpers-every-state-by-pad` |
+| On the small phone, the same by a finger: the stick, "Dash", a tap on the chest's ring, "Hold Open" | `harness/cases/core/little-helpers.ts` | `core/little-helpers-every-state-by-touch-phone` |
+| The same on the tablet | `harness/cases/core/little-helpers.ts` | `core/little-helpers-every-state-by-touch-tablet` |
+| On the small phone, a save made from pause while Opening is on top loads back with the same state hash, and Use carries that Opening on to open the chest | `harness/cases/core/little-helpers.ts` | `core/little-helpers-save-while-opening-phone` |
+| The same on the tablet | `harness/cases/core/little-helpers.ts` | `core/little-helpers-save-while-opening-tablet` |
+| The same on the computer | `harness/cases/core/little-helpers.ts` | `core/little-helpers-save-while-opening-computer` |
+| On the small phone, a round lost on the spike is kept, and "Watch the replay" plays it to its end on the round's own state hash | `harness/cases/core/little-helpers.ts` | `core/little-helpers-same-replay-phone` |
+| The same on the tablet | `harness/cases/core/little-helpers.ts` | `core/little-helpers-same-replay-tablet` |
+| The same on the computer | `harness/cases/core/little-helpers.ts` | `core/little-helpers-same-replay-computer` |
+| On the small phone in the 212 px box, Normal and Bigger text 2 with the letters, English and Spanish, by the sign and the chest and while Opening: the "Doing now" line is whole and not cut, and every hint button and ring is whole in the game's box, clear of the HUD's chips and the on-screen controls | `harness/cases/core/little-helpers.ts` | `core/little-helpers-parts-apart-in-212-box` |
+| The same on the small phone held upright | `harness/cases/core/little-helpers.ts` | `core/little-helpers-parts-apart-upright` |
+| The same on the computer in a 640 by 360 window, with the keys' pictures | `harness/cases/core/little-helpers.ts` | `core/little-helpers-parts-apart-in-212-box-keys` |
+
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
 | Journey | Case file | Case |
@@ -259,6 +280,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Wide world, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-phone` |
 | Wide world, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-tablet` |
 | Wide world, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-computer` |
+| Little helpers, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-little-helpers-phone` |
+| Little helpers, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-little-helpers-tablet` |
+| Little helpers, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-little-helpers-computer` |
 
 ## The Ruken test game (`ruken`)
 
