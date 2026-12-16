@@ -1,5 +1,5 @@
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
-import { type Game, type State, position2D, random, set, stick, trait } from '@automataframework/core'
+import { type Game, type State, clamp, length2D, position2D, randomInteger, set, stick, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 import manifest from './public/automata.json' with { type: 'json' }
 
@@ -11,7 +11,7 @@ const walker = trait('walker', { speed: 3 })
 const star = trait('star')
 const size = 32
 const [across, down] = manifest.size as [number, number]
-const somewhere = (state: State<Stars>) => ({ x: 20 + Math.floor(random(state) * (across - 40)), y: 60 + Math.floor(random(state) * (down - 80)) })
+const somewhere = (state: State<Stars>) => ({ x: randomInteger(state, 20, across - 21), y: randomInteger(state, 60, down - 21) })
 
 /** At the start of a new game: the square on the left, and three stars. */
 function spawn(state: State<Stars>): void {
@@ -24,8 +24,8 @@ function spawn(state: State<Stars>): void {
 function walk(state: State<Stars>): void {
   state.world.query(walker, position2D).updateEach(([own, at]) => {
     const [x, y] = stick('move')
-    at.x = Math.min(Math.max(at.x + x * own.speed, 0), across - size)
-    at.y = Math.min(Math.max(at.y + y * own.speed, 0), down - size)
+    at.x = clamp(at.x + x * own.speed, 0, across - size)
+    at.y = clamp(at.y + y * own.speed, 0, down - size)
   })
 }
 
@@ -34,7 +34,7 @@ function collect(state: State<Stars>): void {
   const me = state.world.queryFirst(walker, position2D)?.get(position2D)
   if (!me) return
   state.world.query(position2D, star).updateEach(([at]) => {
-    if (Math.hypot(at.x - me.x - size / 2, at.y - me.y - size / 2) > size) return
+    if (length2D({ x: at.x - me.x - size / 2, y: at.y - me.y - size / 2 }) > size) return
     state.store.setKey('stars', state.game.stars + 1)
     Object.assign(at, somewhere(state))
   })

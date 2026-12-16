@@ -1,5 +1,5 @@
 import { drawSet2D, shape2D, sprite2D } from '@automataframework/2d'
-import { type Game, type State, checkpoint, content, playBackground, playMusic, playSound, position2D, random, set, stick, trait } from '@automataframework/core'
+import { type Game, type State, checkpoint, clamp, content, length2D, playBackground, playMusic, playSound, position2D, randomInteger, set, stick, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 import manifest from './public/automata.json' with { type: 'json' }
 
@@ -12,7 +12,7 @@ const walker = trait('walker', { speed: 3 })
 const star = trait('star')
 const size = 32
 const [across, down] = manifest.size as [number, number]
-const somewhere = (state: State<Walk>) => ({ x: 20 + Math.floor(random(state) * (across - 40)), y: 40 + Math.floor(random(state) * (down - 70)) })
+const somewhere = (state: State<Walk>) => ({ x: randomInteger(state, 20, across - 21), y: randomInteger(state, 40, down - 31) })
 /** At the start of a new game: the rooms from their file, the square in the Garden, and three stars (a 24 px picture). */
 function spawn(state: State<Walk>): void {
   for (const { name, music, background, x, width, color } of content<{ rooms: Room[] }>('rooms').rooms)
@@ -24,15 +24,15 @@ function spawn(state: State<Walk>): void {
 function walk(state: State<Walk>): void {
   state.world.query(walker, position2D).updateEach(([own, at]) => {
     const [x, y] = stick('move')
-    at.x = Math.min(Math.max(at.x + x * own.speed, 0), across - size)
-    at.y = Math.min(Math.max(at.y + y * own.speed, 0), down - size)
+    at.x = clamp(at.x + x * own.speed, 0, across - size)
+    at.y = clamp(at.y + y * own.speed, 0, down - size)
   })
 }
 /** Every tick: a star under the square chimes, is counted in the store, saves the game, and moves on. */
 function collect(state: State<Walk>): void {
   const me = state.world.queryFirst(walker, position2D)?.get(position2D) ?? { x: -size, y: -size }
   state.world.query(position2D, star).updateEach(([at]) => {
-    if (Math.hypot(at.x + 12 - me.x - size / 2, at.y + 12 - me.y - size / 2) > size) return
+    if (length2D({ x: at.x + 12 - me.x - size / 2, y: at.y + 12 - me.y - size / 2 }) > size) return
     state.store.setKey('stars', state.game.stars + 1)
     playSound('chime')
     checkpoint()

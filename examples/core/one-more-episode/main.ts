@@ -1,5 +1,5 @@
 import { clear2D, drawRect2D, drawSet2D, shape2D, view2D } from '@automataframework/2d'
-import { type Game, type State, checkpoint, content, isDown, position2D, set, stick, trait, win } from '@automataframework/core'
+import { type Game, type State, checkpoint, clamp, content, isDown, length2D, position2D, set, stick, trait, win } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 import { openPage } from './pane.ts'
 import { breakIfAsked, editionKept } from './visitor.ts'
@@ -23,16 +23,16 @@ function walk(state: State<Episodes>): void {
   state.world.query(walker, position2D).updateEach(([own, at]) => {
     const pointing = isDown('pointer')
     const [x, y] = pointing ? [stick('pointer')[0] - at.x - size / 2, stick('pointer')[1] - at.y - size / 2] : stick('move')
-    const pace = pointing ? Math.min(own.speed, Math.hypot(x, y)) / (Math.hypot(x, y) || 1) : own.speed
-    at.x = Math.min(Math.max(at.x + x * pace, 0), width - size)
-    at.y = Math.min(Math.max(at.y + y * pace, 0), height - size)
+    const pace = pointing ? Math.min(own.speed, length2D({ x, y })) / (length2D({ x, y }) || 1) : own.speed
+    at.x = clamp(at.x + x * pace, 0, width - size)
+    at.y = clamp(at.y + y * pace, 0, height - size)
   })
 }
 /** Every tick: a square on the star counts it and moves it on. Each star is a checkpoint; the episode's last one wins. */
 function collect(state: State<Episodes>): void {
   const me = state.world.queryFirst(walker, position2D)?.get(position2D)
   state.world.query(position2D, star).updateEach(([at]) => {
-    if (!me || Math.hypot(at.x - me.x - size / 2, at.y - me.y - size / 2) > size) return
+    if (!me || length2D({ x: at.x - me.x - size / 2, y: at.y - me.y - size / 2 }) > size) return
     state.store.setKey('stars', state.game.stars + 1)
     state.store.setKey('caught', state.game.caught + 1)
     if (state.game.caught >= levelOf(state).stars) return win(state) // the shell shows the next-episode screen

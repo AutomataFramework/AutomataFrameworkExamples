@@ -1,6 +1,6 @@
 import '@fontsource/opendyslexic/400.css' // the shell ships no font for the letters switch: a game brings OpenDyslexic
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
-import { type Game, type State, checkpoint, isDown, position2D, set, slowMotion, stick, trait, win } from '@automataframework/core'
+import { type Game, type State, checkpoint, clamp, isDown, length2D, position2D, set, slowMotion, stick, trait, win } from '@automataframework/core'
 import { playerColours, startGame } from '@automataframework/shell'
 // A square steered through three gates to a flag. Nothing here records or replays: the win screen's button is enough.
 const walker = trait('walker', { speed: 3 })
@@ -25,9 +25,9 @@ function spawn(state: State<Gates>): void {
 function walk(state: State<Gates>): void {
   state.world.query(walker, position2D, shape2D).updateEach(([own, at, look]) => {
     const [x, y] = isDown('pointer') ? [stick('pointer')[0] - at.x - size / 2, stick('pointer')[1] - at.y - size / 2] : stick('move')
-    const pace = isDown('pointer') ? Math.min(own.speed, Math.hypot(x, y)) / (Math.hypot(x, y) || 1) : own.speed
-    at.x = Math.min(Math.max(at.x + x * pace, 0), 640 - size)
-    at.y = Math.min(Math.max(at.y + y * pace, 0), 360 - size)
+    const pace = isDown('pointer') ? Math.min(own.speed, length2D({ x, y })) / (length2D({ x, y }) || 1) : own.speed
+    at.x = clamp(at.x + x * pace, 0, 640 - size)
+    at.y = clamp(at.y + y * pace, 0, 360 - size)
     look.color = playerColours.get()[0] ?? look.color // the palette that is on (config/theme.json) recolours only this
   })
 }

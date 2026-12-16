@@ -3,7 +3,7 @@
 import '@fontsource/opendyslexic/400.css'
 import '@fontsource/opendyslexic/700.css'
 import { clear2D, drawRect2D, drawSet2D, shape2D, view2D } from '@automataframework/2d'
-import { type Game, type State, isDown, position2D, set, stick, takePress, trait } from '@automataframework/core'
+import { type Game, type State, clamp, isDown, position2D, set, stick, takePress, trait } from '@automataframework/core'
 import { playerColours, startGame } from '@automataframework/shell'
 
 // A square that walks, runs and jumps. It reads three actions from `public/config/controls.json`; everything a player
@@ -26,7 +26,7 @@ function spawn(state: State<Jumps>): void {
 function walk(state: State<Jumps>): void {
   const pace = stick('move')[0] * (isDown('run') ? 2 : 1)
   state.world.query(walker, position2D, shape2D).updateEach(([own, at, look]) => {
-    at.x = Math.min(Math.max(at.x + pace * own.speed, 0), picture.width - size)
+    at.x = clamp(at.x + pace * own.speed, 0, picture.width - size)
     look.color = playerColours.get()[0] ?? look.color // the palette that is on (config/theme.json) recolours only this
   })
 }

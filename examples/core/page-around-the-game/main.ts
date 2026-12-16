@@ -1,5 +1,5 @@
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
-import { type Game, type State, position2D, set, trait } from '@automataframework/core'
+import { type Game, type State, position2D, secondsFromTicks, set, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 
 // A game with almost nothing in it: three dots that drift and bounce, and a count of the seconds played. Everything
@@ -36,7 +36,7 @@ function move(state: State<Played>): void {
 
 /** Every tick: the whole seconds played, written to the store when they change, so the HUD shows them. */
 function count(state: State<Played>): void {
-  const seconds = Math.floor(state.tick / 60)
+  const seconds = Math.floor(secondsFromTicks(state.tick))
   if (seconds !== state.game.seconds) state.store.setKey('seconds', seconds)
 }
 

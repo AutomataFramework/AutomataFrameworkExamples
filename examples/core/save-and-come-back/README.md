@@ -42,8 +42,8 @@ show it.
 Autosave: the game's state, a 160 by 90 picture of the game, and the time played. `checkpoint()` never touches the
 state, so a replay is the same with or without it.
 
-**The star's place comes from the game's dice.** `random(state)` from core is seeded, and the seed lives in the state,
-so a save also keeps where the next star will appear. That is why there is no `content/` folder: nothing is read from
+**The star's place comes from the game's dice.** `randomInteger(state, least, most)` from core draws from the game's
+seeded dice, and the seed lives in the state, so a save also keeps where the next star will appear. That is why there is no `content/` folder: nothing is read from
 a file.
 
 **The screens are files.** `screens/pause.json` lists Save and Load; `screens/save.json` is `{ "type": "list", "from":

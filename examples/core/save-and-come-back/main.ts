@@ -1,5 +1,5 @@
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
-import { type Game, type State, checkpoint, isDown, position2D, random, set, stick, trait } from '@automataframework/core'
+import { type Game, type State, checkpoint, clamp, isDown, length2D, position2D, randomInteger, set, stick, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 
 // A square that collects stars. Each star is a checkpoint: the game saves itself there, into the Autosave. Pause to
@@ -12,8 +12,8 @@ const picture = { width: 640, height: 360 }
 
 /** Somewhere new for a star, picked with the game's own seeded dice, so a save keeps where the next one goes. */
 const somewhere = (state: State<Stars>) => ({
-  x: 20 + Math.floor(random(state) * (picture.width - 40)),
-  y: 40 + Math.floor(random(state) * (picture.height - 60)),
+  x: randomInteger(state, 20, picture.width - 21),
+  y: randomInteger(state, 40, picture.height - 21),
 })
 
 /** At the start of a new game: the square on the left, and the first star. */
@@ -28,10 +28,10 @@ function walk(state: State<Stars>): void {
   state.world.query(walker, position2D).updateEach(([own, at]) => {
     const pointing = isDown('pointer')
     const [x, y] = pointing ? [stick('pointer')[0] - at.x - size / 2, stick('pointer')[1] - at.y - size / 2] : stick('move')
-    const length = Math.hypot(x, y)
+    const length = length2D({ x, y })
     const pace = pointing ? Math.min(own.speed, length) / (length || 1) : own.speed
-    at.x = Math.min(Math.max(at.x + x * pace, 0), picture.width - size)
-    at.y = Math.min(Math.max(at.y + y * pace, 0), picture.height - size)
+    at.x = clamp(at.x + x * pace, 0, picture.width - size)
+    at.y = clamp(at.y + y * pace, 0, picture.height - size)
   })
 }
 
@@ -40,7 +40,7 @@ function collect(state: State<Stars>): void {
   const me = state.world.queryFirst(walker, position2D)?.get(position2D)
   if (!me) return
   state.world.query(position2D, star).updateEach(([at]) => {
-    if (Math.hypot(at.x - me.x - size / 2, at.y - me.y - size / 2) > size) return
+    if (length2D({ x: at.x - me.x - size / 2, y: at.y - me.y - size / 2 }) > size) return
     state.store.setKey('stars', state.game.stars + 1)
     checkpoint()
     Object.assign(at, somewhere(state))

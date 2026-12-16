@@ -1,5 +1,5 @@
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
-import { type Game, type State, position2D, set, trait } from '@automataframework/core'
+import { type Game, type State, position2D, secondsFromTicks, set, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 
 // The game loop and its state. The framework owns the clock: it runs every system below 60 times a second, the same
@@ -38,7 +38,7 @@ function move(state: State<Clock>): void {
 
 /** Every tick: the seconds come from the tick count, so they are exact, and are written to the store once a second. */
 function count(state: State<Clock>): void {
-  const seconds = Math.floor(state.tick / 60)
+  const seconds = Math.floor(secondsFromTicks(state.tick))
   if (seconds !== state.game.seconds) state.store.setKey('seconds', seconds)
 }
 

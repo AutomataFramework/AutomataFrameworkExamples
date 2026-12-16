@@ -1,3 +1,4 @@
+import { clamp, length2D } from '@automataframework/core'
 import manifest from './public/automata.json' with { type: 'json' }
 
 // The world's layout and how a body moves in it, as plain numbers and pure functions. Nothing here reads the screen:
@@ -52,7 +53,7 @@ type Body = { fallSpeed: number; onGround: boolean }
  * the framework holds for it is taken then), and it falls onto the first top it crosses.
  */
 export function step(body: Body, at: { x: number; y: number }, push: number, jumps: () => boolean): void {
-  at.x = Math.min(Math.max(at.x + push * pace, 0), world.width - squareSize)
+  at.x = clamp(at.x + push * pace, 0, world.width - squareSize)
   const middle = at.x + squareSize / 2
   const feet = () => at.y + squareSize
   if (body.onGround && jumps()) Object.assign(body, { fallSpeed: -jumpSpeed, onGround: false })
@@ -71,7 +72,7 @@ export function step(body: Body, at: { x: number; y: number }, push: number, jum
 
 /** True when the square at `at` touches the star at `star` (its middle). */
 export const touches = (at: { x: number; y: number }, star: { x: number; y: number }): boolean =>
-  Math.hypot(star.x - at.x - squareSize / 2, star.y - at.y - squareSize / 2) <= squareSize
+  length2D({ x: star.x - at.x - squareSize / 2, y: star.y - at.y - squareSize / 2 }) <= squareSize
 
 /** True when the square at `at` has reached the flag. */
 export const atFlag = (at: { x: number; y: number }): boolean => at.x + squareSize >= flag.x && at.y + squareSize > flag.y
@@ -81,7 +82,7 @@ export const atFlag = (at: { x: number; y: number }): boolean => at.x + squareSi
  * edges. It reads only the square, never the screen, so the part always seen is the same on every screen.
  */
 export function cameraOf(at: { x: number; y: number }): { x: number; y: number } {
-  const hold = (value: number, most: number) => Math.min(Math.max(value, 0), most)
+  const hold = (value: number, most: number) => clamp(value, 0, most)
   return {
     x: hold(at.x + squareSize / 2 - seen.width / 2, world.width - seen.width),
     y: hold(at.y + squareSize / 2 - seen.height / 2, world.height - seen.height),
