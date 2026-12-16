@@ -13,9 +13,9 @@ const [walker, star] = [trait('walker', { speed: 3 }), trait('star')]
 const [size, width, height, ground] = [32, 640, 360, 280]
 const spots = [{ x: 470, y: 160 }, { x: 250, y: 165 }, { x: 400, y: 230 }] // the star's, in turn: below the HUD at any text size
 const levelOf = (state: State<Episodes>): Level => content<Level>(`${state.game.episode}-level`)
-/** At the start of an episode: the square on the left, and the first star. */
+/** At the start of an episode: the square left of the middle (clear of a phone's touch stick), and the first star. */
 function spawn(state: State<Episodes>): void {
-  state.world.spawn(walker, position2D({ x: 40, y: ground - size - 8 }), shape2D({ kind: 'rect', width: size, height: size, color: '#ffe92e' }))
+  state.world.spawn(walker, position2D({ x: 260, y: ground - size - 8 }), shape2D({ kind: 'rect', width: size, height: size, color: '#ffe92e' }))
   state.world.spawn(star, position2D({ ...spots[0] ?? { x: 0, y: 0 } }), shape2D({ kind: 'circle', radius: 12, color: '#ff77a8' }))
 }
 /** Every tick: a finger or the mouse held on the picture pulls the square to it; else the "move" stick pushes it. */

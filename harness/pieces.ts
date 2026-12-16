@@ -178,6 +178,8 @@ export const pieces: string[][] = [
     'core/controls-strip-one-more-episode-phone',
     'core/controls-strip-one-more-episode-tablet',
     'core/controls-strip-one-more-episode-computer',
+    'core/pane-examples-upright-change-it-live',
+    'core/pane-examples-upright-one-more-episode',
     'core/wide-world-seen-apart-phone',
     'core/wide-world-seen-apart-tablet',
     'core/wide-world-seen-apart-computer',

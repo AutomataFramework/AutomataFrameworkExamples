@@ -160,6 +160,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, and in the 212 px box (640 by 360), the pane and the game's box never meet; the drop-down, the text and the line are whole, under the game when upright | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-phone` |
 | The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-tablet` |
 | The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-computer` |
+| Held upright (360 by 640, 390 by 844, the tablet), English and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone), the menu's buttons are whole inside it, the pane is whole under it, and the square starts clear of the stick | `harness/cases/core/pane-examples-upright.ts` | `core/pane-examples-upright-change-it-live` |
 | On the small phone, with keys alone Tab reaches the drop-down (its arrows change the file, not the square), then the text; Escape hands the keys back to the game | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-phone` |
 | The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-tablet` |
 | The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-computer` |
@@ -195,6 +196,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, and in the 212 px box (640 by 360), the pane and the game's box never meet; the edition buttons and the break button are whole, under the game when upright | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-computer` |
+| Held upright (360 by 640, 390 by 844, the tablet), English and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone), the menu's buttons are whole inside it, the pane is whole under it, and the square starts left of the middle, clear of the stick | `harness/cases/core/pane-examples-upright.ts` | `core/pane-examples-upright-one-more-episode` |
 | On the small phone, with keys alone Tab reaches Standard, Deluxe and "Break my newest save"; keys there never move the square; Escape hands the keys back to the game | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-computer` |
