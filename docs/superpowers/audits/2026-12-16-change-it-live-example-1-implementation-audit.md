@@ -1,11 +1,11 @@
-2452acb FAIL: 1 important
+153ab31 PASS
 
 Task: the one review of Examples #87 (the Change it live example, Framework step 9 unit S9-2, criterion 16).
-Last commit judged: 2452acb (21ad901 plus a merge of `main` that brought three doc files only). Next step: the
-builder fixes I1 in `pane.ts`, then asks this reviewer to recheck the fix diff. Open decisions: none.
-Written 2026-12-16 01:39 UTC (`date -u`). Reviewer: Fable 5.2, medium. Changed nothing but this file.
+Last commit judged: 153ab31 (the recheck, at the end). Next step: the builder cherry-picks this file and merges.
+Open decisions: none. Written 2026-12-16 01:39 UTC, recheck 01:50 UTC (`date -u`). Reviewer: Fable 5.2, medium.
+Changed nothing but this file.
 
-# Examples #87 at 2452acb: FAIL, one Important finding
+# Examples #87 at 2452acb: FAIL, one Important finding (fixed at 153ab31, see the recheck)
 
 Lane 2 (`harness/`, root `package.json`). Judged against criterion 16 of Framework's
 `docs/superpowers/specs/2026-12-09-step-9-content-files-design.md` (read from Framework `main`), the pull request's
@@ -147,3 +147,31 @@ touch `messages/*.json` (only if a new line of words is added, in all six), `har
 - WebKit: not run. This container has no WebKit, and no job of this repo plays cases on it (the harness runs on
   Chromium). Assumed to pass, not tested. The pane uses a plain `select`, `textarea`, flex and `dvh`, nothing
   WebKit lacks.
+
+## Recheck at 153ab31
+
+The line before: `2452acb FAIL: 1 important`. Read: `git diff 13654df 153ab31` only (13654df is this audit,
+cherry-picked onto 2452acb): `pane.ts`, one new word in the six `messages/` files, one new case at three sizes,
+its three ids in `pieces.ts` and three rows in `features.md`. Nothing outside I1's bound.
+
+- **I1: fixed.** `read` rejects on a thrown fetch and on `!answer.ok` and forgets the failed read; the pick's
+  listener drops an answer whose pick is no longer chosen, and on a failed read puts the drop-down back to the
+  file shown and says "That file did not open. Try again." (`didNotOpen`, in all six languages; typing or a good
+  pick clears it).
+- The same three drives as before, on the live preview built from 153ab31, at 360 by 640 (`live.cjs`): request
+  aborted, then Busy day picked: drop-down "Calm night", text Calm night, HUD "0 / 3", the line "That file did
+  not open. Try again.", no page error; network back and picked again: "0 / 9", "All good.". A 500: the same.
+  Busy day slowed 3 s with Giant square picked meanwhile: drop-down "Giant square", the text's size 120, HUD
+  "0 / 5".
+- `core/change-it-live-file-did-not-come-{phone,tablet,computer}` holds it (abort, a 500, the pick again, a slow
+  pick overtaken): 3 of 3 pass here. With the other 18 Change it live cases and the 3 strip cases: 24 of 24, on
+  the container's Chromium, at 153ab31.
+- `bun test tests/examples tests/harness` at 153ab31: 65 pass, 0 fail (the six key sets and the CJK letters
+  among them).
+- CI at 153ab31, every job ended, all green: `commit-authors`, `plan`, `rules`, `checks`, `static`, `games`,
+  `ruken`, `gate` (run 49695786277) and `preview` (run 49695786380).
+- Edge cases now: slow or failed network PASS (above). Leaving mid-request PASS (driven again, no page error).
+  The smallest phone PASS (the drives above are at 360 by 640). WebKit: as before, assumed to pass, not tested.
+- One new nit, **N6**: the first read of `content/level.json` in `fillPane` has no catch, so if it fails the pane
+  stays empty with an uncaught error. The game needs that same file to start at all, so a person would not get
+  this far. N1 to N5 stand as notes.
