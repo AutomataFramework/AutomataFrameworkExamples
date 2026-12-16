@@ -130,6 +130,24 @@ const boxOf = async (part: Locator, name: string): Promise<Box> => {
 const meet = (one: Box, two: Box): boolean =>
   one.x < two.x + two.width - 0.5 && two.x < one.x + one.width - 0.5 && one.y < two.y + two.height - 0.5 && two.y < one.y + one.height - 0.5
 
+/** Bigger text 2 and the dyslexia-friendly letters, kept as the shell keeps them, then the page again: the HUD's chips
+ * at their biggest. */
+async function biggestText(page: Page): Promise<void> {
+  const kept = { language: 'en', languagePicked: true, gpuNoted: true, flashSeen: true, textSize: 2, readableFont: true }
+  await page.evaluate((settings) => localStorage.setItem('automata:one-more-episode:settings', JSON.stringify(settings)), kept)
+  await page.reload()
+  await pressToTry(page)
+}
+
+/** Where the star is drawn on the page: its circle (radius 12 in the game's 640 by 360 picture) as a box. */
+const starOnPage = (page: Page): Promise<Box> =>
+  page.evaluate(`(() => {
+    const at = window.__automata.state().entities.find((thing) => 'star' in thing).position2D
+    const picture = document.querySelector('canvas').getBoundingClientRect()
+    const [across, down] = [picture.width / 640, picture.height / 360]
+    return { x: picture.left + (at.x - 12) * across, y: picture.top + (at.y - 12) * down, width: 24 * across, height: 24 * down }
+  })()`) as Promise<Box>
+
 const example = 'examples/core-one-more-episode'
 const sizes: ProfileName[] = ['phone', 'tablet', 'computer']
 const forEachSize = (make: (profile: ProfileName) => Case): Case[] => sizes.map(make)
@@ -410,4 +428,60 @@ export const cases: Case[] = [
       if ((await square()).x <= after.x) throw new Error('After Escape the right arrow did not walk the square.')
     },
   })),
+  {
+    id: 'core/one-more-episode-stars-clear-of-hud',
+    slice: 'core',
+    check: 'At Bigger text 2 with the dyslexia-friendly letters, in the 212 px box (640 by 360) and on a small phone held upright (360 by 640), every star of an episode is drawn clear of the HUD\'s chips (design round I1).',
+    kind: 'page',
+    game: example,
+    profile: 'phone',
+    async run(page) {
+      await biggestText(page)
+      await fromMenu(page, 'New game')
+      for (let spot = 0; spot < 3; spot += 1) {
+        for (const view of [{ width: 640, height: 360 }, { width: 360, height: 640 }]) {
+          // oxlint-disable-next-line no-await-in-loop -- one size at a time
+          await page.setViewportSize(view)
+          // oxlint-disable-next-line no-await-in-loop
+          await page.waitForTimeout(300)
+          // oxlint-disable-next-line no-await-in-loop
+          const [star, chips] = await Promise.all([starOnPage(page), page.locator('.automata-shell .hud .chip').all()])
+          if (chips.length === 0) throw new Error(`At ${view.width} by ${view.height} the HUD shows no chips.`)
+          for (const chip of chips) {
+            // oxlint-disable-next-line no-await-in-loop
+            const box = await boxOf(chip, 'HUD chip')
+            if (meet(star, box))
+              throw new Error(`At ${view.width} by ${view.height} star ${spot + 1} ${JSON.stringify(star)} is under the chip "${await chip.innerText()}" ${JSON.stringify(box)}.`)
+          }
+        }
+        // oxlint-disable-next-line no-await-in-loop -- the next star shows where this one is collected
+        if (spot < 2) await collectStar(page)
+      }
+    },
+  },
+  {
+    id: 'core/one-more-episode-narrow-pane',
+    slice: 'core',
+    check: 'In a frame as small as the site\'s on a computer (664 by 520, a pane about 205 px wide), "Standard" and "Deluxe" are each whole in the pane, one over the other, and neither word is cut (design round I3).',
+    kind: 'page',
+    game: example,
+    profile: 'computer',
+    async run(page) {
+      await page.setViewportSize({ width: 664, height: 520 })
+      await toMenu(page)
+      const pane = await boxOf(page.locator('.edition-pane'), 'pane')
+      if (pane.width > 260) throw new Error(`The pane is ${pane.width} px wide, not narrow (260 px or less): the case proves nothing.`)
+      const standard = await boxOf(button(page, 'Standard'), '"Standard" button')
+      const deluxe = await boxOf(button(page, 'Deluxe'), '"Deluxe" button')
+      for (const [name, part] of [['Standard', standard], ['Deluxe', deluxe]] as const) {
+        if (part.x < pane.x - 0.5 || part.x + part.width > pane.x + pane.width + 0.5)
+          throw new Error(`"${name}" ${JSON.stringify(part)} is not whole in the pane ${JSON.stringify(pane)}.`)
+        // oxlint-disable-next-line no-await-in-loop
+        const cut = await button(page, name).evaluate((one) => one.scrollWidth > one.clientWidth + 1)
+        if (cut) throw new Error(`The word "${name}" is cut in its button.`)
+      }
+      if (meet(standard, deluxe) || deluxe.y < standard.y + standard.height - 0.5)
+        throw new Error(`"Deluxe" ${JSON.stringify(deluxe)} is not under "Standard" ${JSON.stringify(standard)}.`)
+    },
+  },
 ]

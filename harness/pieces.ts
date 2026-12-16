@@ -173,6 +173,8 @@ export const pieces: string[][] = [
     'core/one-more-episode-keys-alone-phone',
     'core/one-more-episode-keys-alone-tablet',
     'core/one-more-episode-keys-alone-computer',
+    'core/one-more-episode-stars-clear-of-hud',
+    'core/one-more-episode-narrow-pane',
     'core/controls-strip-one-more-episode-phone',
     'core/controls-strip-one-more-episode-tablet',
     'core/controls-strip-one-more-episode-computer',

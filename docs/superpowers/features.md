@@ -198,6 +198,8 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, with keys alone Tab reaches Standard, Deluxe and "Break my newest save"; keys there never move the square; Escape hands the keys back to the game | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-computer` |
+| At Bigger text 2 with the dyslexia-friendly letters, in the 212 px box and on a small phone held upright, every star is drawn clear of the HUD's chips | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-stars-clear-of-hud` |
+| In a frame as small as the site's on a computer (pane about 205 px wide), "Standard" and "Deluxe" stack, each whole and uncut | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-narrow-pane` |
 
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 

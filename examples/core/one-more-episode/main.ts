@@ -11,7 +11,7 @@ type Level = { sky: string; ground: string; stars: number }
 type Episodes = { episode: string; stars: number; caught: number; episodeName: string } // stars: every episode's; caught: this one's
 const [walker, star] = [trait('walker', { speed: 3 }), trait('star')]
 const [size, width, height, ground] = [32, 640, 360, 280]
-const spots = [{ x: 470, y: 110 }, { x: 180, y: 90 }, { x: 400, y: 230 }] // the star's, in turn: clear of the square's start
+const spots = [{ x: 470, y: 160 }, { x: 250, y: 165 }, { x: 400, y: 230 }] // the star's, in turn: below the HUD at any text size
 const levelOf = (state: State<Episodes>): Level => content<Level>(`${state.game.episode}-level`)
 /** At the start of an episode: the square on the left, and the first star. */
 function spawn(state: State<Episodes>): void {

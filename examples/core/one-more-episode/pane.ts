@@ -6,7 +6,8 @@ import { type BreakDone, type EditionId, askToBreak, editions, keepEdition } fro
 import { word } from './words.ts'
 
 // The game's column is as wide as its picture can be beside the pane: the top bar (52 px) and the controls strip
-// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9.
+// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9. A pane 260 px wide or less
+// (a small frame, as on the site) puts the edition buttons one over the other, so neither name is cut.
 const styles = `
 html,body{margin:0;height:100%;background:#000}
 .episode-page{position:fixed;inset:0;display:flex;flex-direction:column;background:#14151f;color:#fff;
@@ -26,6 +27,8 @@ padding:10px 16px;border-top:1px solid #2a2c38;background:#1b1d29;box-sizing:bor
 @media (min-width:720px) and (min-height:500px){.edition-pane{padding:24px;gap:14px}}
 .edition-pane .label{font-weight:700;color:#c5c8d4;font-size:15px}
 .edition-pane .pick{display:flex;gap:8px}
+.edition-pane{container-type:inline-size}
+@container (max-width:260px){.edition-pane .pick{flex-direction:column;gap:5px}}
 .edition-pane button{min-height:48px;border-radius:10px;font:700 16px var(--automata-letters,'Noto Sans'),system-ui,sans-serif;
 color:#fff;cursor:pointer;padding:2px 10px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
 .edition-pane .pick button{flex:1;background:none;border:2px solid #5b6072}
