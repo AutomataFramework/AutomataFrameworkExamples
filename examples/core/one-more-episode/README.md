@@ -7,7 +7,7 @@ your thumb, or a finger held on the picture).
 - **Three episodes.** Morning is out for everyone. Night is only in the Deluxe edition. Winter is coming soon. The HUD
   shows your stars and the episode's name.
 - **Pick your edition beside the game** (under it, on a phone held upright). Standard plays Morning only: after it the
-  game says "This episode isn't in your edition of the game." Deluxe also plays Night. Picking the other edition starts
+  game says "Not in your edition." Deluxe also plays Night. Picking the other edition starts
   the game again as that edition, and your saves stay.
 - **Break my newest save.** The game saves itself at each star, and when you leave. This button starts the page again
   and cuts your newest save in half, as a page that closed while writing it would. Press Continue: the game says

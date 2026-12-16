@@ -206,7 +206,7 @@ export const cases: Case[] = [
   ...forEachSize((profile) => ({
     id: `core/one-more-episode-standard-stops-at-night-${profile}`,
     slice: 'core',
-    check: `On the ${at(profile)}, as Standard, three stars lead to "This episode isn't in your edition of the game." with nothing to play; after picking Deluxe and Continue, the third star leads on to "Play next episode".`,
+    check: `On the ${at(profile)}, as Standard, three stars lead to "Not in your edition." with nothing to play; after picking Deluxe and Continue, the third star leads on to "Play next episode".`,
     kind: 'page',
     game: example,
     profile,
@@ -216,7 +216,7 @@ export const cases: Case[] = [
       await collectStars(page, 3)
       await reaches(page, 'next')
       const words = await shown(page)
-      if (!words.includes("This episode isn't in your edition of the game.")) throw new Error(`After Morning, as Standard, the screen says "${words}".`)
+      if (!words.includes("Not in your edition.")) throw new Error(`After Morning, as Standard, the screen says "${words}".`)
       if ((await button(page, 'Play next episode').count()) > 0) throw new Error('As Standard the screen still offers "Play next episode".')
       await press(page, button(page, 'Main menu'))
       await reaches(page, 'menu')
