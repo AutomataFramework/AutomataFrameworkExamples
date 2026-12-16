@@ -209,6 +209,10 @@ export const cases: Case[] = [
       await collectStars(page, 1)
       await reaches(page, 'next')
       if ((await button(page, 'Play next episode').count()) !== 1) throw new Error(`As Deluxe the screen says "${await shown(page)}", with no "Play next episode".`)
+      await press(page, button(page, 'Play next episode'))
+      await reaches(page, 'play')
+      const night = await game(page)
+      if (night.episode !== 'night' || night.stars !== 3) throw new Error(`The next episode is ${night.episode} with ${night.stars} stars, not Night with 3.`)
     },
   })),
   ...forEachSize((profile) => ({
@@ -287,6 +291,53 @@ export const cases: Case[] = [
       await page.waitForTimeout(500)
       if (!(await page.evaluate(() => (window as { samePage?: boolean }).samePage === true))) throw new Error('The page started again with nothing saved.')
       if ((await screenNow(page)) !== 'menu') throw new Error(`The shell shows "${await screenNow(page)}", not the menu as before.`)
+      // A press by mouse or finger hands the keys back at once (review I1): the arrows walk the square in a new game.
+      if (await page.evaluate(() => document.activeElement?.closest('.edition-pane') !== null))
+        throw new Error('After pressing "Break my newest save" the focus stayed in the pane.')
+      await fromMenu(page, 'New game')
+      const square = async () =>
+        (await shell(page, (automata) => automata.state().entities?.find((thing) => 'walker' in thing)?.position2D)) ?? { x: -1, y: -1 }
+      const before = await square()
+      await page.keyboard.down('ArrowRight')
+      await page.waitForTimeout(500)
+      await page.keyboard.up('ArrowRight')
+      if ((await square()).x <= before.x) throw new Error('After pressing "Break my newest save" the right arrow did not walk the square.')
+      await collectStars(page, 1)
+      await page.waitForTimeout(300)
+      if ((await page.locator('.edition-pane .says').innerText()).trim() !== '') throw new Error('Once a star was saved the pane still says nothing is saved.')
+    },
+  })),
+  ...forEachSize((profile) => ({
+    id: `core/one-more-episode-break-needs-an-earlier-save-${profile}`,
+    slice: 'core',
+    check: `On the ${at(profile)}, with one star saved and the game left from the menu, "Break my newest save" breaks nothing: the pane says to collect one more star first, and Continue still plays the star.`,
+    kind: 'page',
+    game: example,
+    profile,
+    async run(page) {
+      await fromMenu(page, 'New game')
+      await collectStars(page, 1)
+      await page.waitForFunction(() => localStorage.getItem('automata:one-more-episode:save:auto') !== null)
+      await page.keyboard.press('Escape')
+      await reaches(page, 'pause')
+      await press(page, button(page, 'Main menu'))
+      const leave = page.locator('.automata-shell .modal [role="dialog"]').getByRole('button', { name: 'Leave', exact: true })
+      for (let look = 0; look < 20 && (await screenNow(page)) !== 'menu'; look += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- answer the leave question if the shell asks it
+        if (await leave.isVisible()) await press(page, leave)
+        // oxlint-disable-next-line no-await-in-loop
+        await page.waitForTimeout(100)
+      }
+      await reaches(page, 'menu')
+      const saved = await page.evaluate(() => localStorage.getItem('automata:one-more-episode:save:auto'))
+      await pressAndStartAgain(page, 'Break my newest save')
+      const after = await page.evaluate(() => localStorage.getItem('automata:one-more-episode:save:auto'))
+      if (after !== saved) throw new Error('The only save was broken, with nothing earlier to offer.')
+      const says = (await page.locator('.edition-pane .says').innerText()).trim()
+      if (!says.startsWith('Nothing was broken. Collect one more star first')) throw new Error(`The pane says "${says}", not why nothing was broken.`)
+      await fromMenu(page, 'Continue')
+      const back = await game(page)
+      if (back.stars !== 1) throw new Error(`Continue plays ${back.stars} stars, not the 1 saved.`)
     },
   })),
   ...forEachSize((profile) => ({

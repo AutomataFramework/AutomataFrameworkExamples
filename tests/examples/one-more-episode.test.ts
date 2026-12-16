@@ -79,20 +79,31 @@ describe('the One more episode example', () => {
   test('with nothing saved, a break is not asked for and nothing is broken', () => {
     const kept = storage()
     expect(askToBreak(kept)).toBe(false)
-    expect(breakIfAsked(kept)).toBeUndefined()
+    expect(breakIfAsked(kept)).toBe('not-asked')
     expect(kept.held.size).toBe(0)
   })
 
   test('a break asked for cuts the newest save in half at the next start, once, and leaves the earlier save whole', () => {
     const [newest, earlier] = [save(20), save(10)]
     const kept = storage({ [key('auto')]: newest, [`${key('auto')}:before`]: earlier })
-    expect(breakIfAsked(kept)).toBeUndefined() // nothing asked yet
+    expect(breakIfAsked(kept)).toBe('not-asked')
     expect(askToBreak(kept)).toBe(true)
     expect(kept.getItem(key('auto'))).toBe(newest) // only at the next start
-    expect(breakIfAsked(kept)).toBe('auto')
+    expect(breakIfAsked(kept)).toBe('broken')
     expect(kept.getItem(key('auto'))).toBe(newest.slice(0, Math.floor(newest.length / 2)))
     expect(kept.getItem(`${key('auto')}:before`)).toBe(earlier)
-    expect(breakIfAsked(kept)).toBeUndefined() // used once
+    expect(breakIfAsked(kept)).toBe('not-asked') // used once
+  })
+
+  test('a save with no earlier one that reads is kept whole, so the game always has one to offer (review I2)', () => {
+    for (const before of [undefined, '{"sav']) {
+      const only = save(20)
+      const kept = storage({ [key('auto')]: only, ...(before === undefined ? {} : { [`${key('auto')}:before`]: before }) })
+      expect(askToBreak(kept)).toBe(true)
+      expect(breakIfAsked(kept)).toBe('kept-no-earlier')
+      expect(kept.getItem(key('auto'))).toBe(only)
+      expect(breakIfAsked(kept)).toBe('not-asked') // the ask is used even so
+    }
   })
 
   test('it lists the six languages, each with the same words as English', () => {

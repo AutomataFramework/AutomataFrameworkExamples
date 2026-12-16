@@ -189,6 +189,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, with nothing saved, "Break my newest save" says "Nothing is saved yet. Collect a star first." and the page stays | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-with-nothing-saved-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-with-nothing-saved-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-with-nothing-saved-computer` |
+| On the small phone, with one star saved and the game left from the menu, "Break my newest save" breaks nothing and says to collect one more star first; Continue still plays with the star | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-computer` |
 | On the small phone, and in the 212 px box (640 by 360), the pane and the game's box never meet; the edition buttons and the break button are whole, under the game when upright | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-computer` |

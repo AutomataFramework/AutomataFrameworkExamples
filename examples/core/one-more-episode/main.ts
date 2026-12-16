@@ -53,6 +53,6 @@ const game: Game<Episodes> = {
   },
   systems: { start: [set('spawn', [spawn])], update: [set('play', [walk, collect, nameEpisode])], draw: [drawSet2D] },
 }
-breakIfAsked(localStorage) // before the game reads its saves; then it starts as the visitor's edition
+const broke = breakIfAsked(localStorage) // before the game reads its saves; then it starts as the visitor's edition
 const edition = editionKept(localStorage)
-startGame(game, { root: openPage(edition).game, edition })
+startGame(game, { root: openPage(edition, broke).game, edition })

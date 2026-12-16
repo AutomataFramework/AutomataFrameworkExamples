@@ -11,7 +11,8 @@ your thumb, or a finger held on the picture).
   the game again as that edition, and your saves stay.
 - **Break my newest save.** The game saves itself at each star, and when you leave. This button starts the page again
   and cuts your newest save in half, as a page that closed while writing it would. Press Continue: the game says
-  "Autosave is damaged" and offers "Load the earlier save", the one from your last star. With nothing saved it says so.
+  "Autosave is damaged" and offers "Load the earlier save", the one from your last star. With nothing saved it says so. With no earlier save to go back to yet, it
+  breaks nothing and asks you to collect one more star first.
 - **Keys:** Tab reaches the two edition buttons, then "Break my newest save". Keys pressed there are the pane's, not the
   game's. Escape hands them back to the game.
 

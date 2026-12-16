@@ -1,7 +1,8 @@
 // The page around the game, and the example's own pane beside it (or under it, held upright): two buttons to pick the
 // edition, a line about what Deluxe adds, and "Break my newest save". Plain page parts, not a shell part: the pane
 // never reaches into the running game. A pick is kept for this visitor and the page starts again.
-import { type EditionId, askToBreak, editions, keepEdition } from './visitor.ts'
+import { events } from '@automataframework/shell'
+import { type BreakDone, type EditionId, askToBreak, editions, keepEdition } from './visitor.ts'
 import { word } from './words.ts'
 
 // The game's column is as wide as its picture can be beside the pane: the top bar (52 px) and the controls strip
@@ -20,7 +21,7 @@ padding:10px 16px;border-top:1px solid #2a2c38;background:#1b1d29;box-sizing:bor
 .edition-pane{justify-content:center;border-top:0;border-left:1px solid #2a2c38}}
 @media (orientation:landscape) and (max-height:500px){
 .episode-page .game{width:min(69vw,calc((100dvh - 148px) * 16 / 9))}
-.edition-pane{padding:8px 10px;gap:6px}
+.edition-pane{padding:8px 10px;gap:6px;justify-content:flex-start}
 .edition-pane .pick{flex-direction:column;gap:5px}}
 @media (min-width:720px) and (min-height:500px){.edition-pane{padding:24px;gap:14px}}
 .edition-pane .label{font-weight:700;color:#c5c8d4;font-size:15px}
@@ -47,17 +48,20 @@ function part<Tag extends keyof HTMLElementTagNameMap>(into: HTMLElement, tag: T
   return made
 }
 
-/** Lays the page out, the pane filled for `edition`. Gives back the game's column, where `startGame` puts the game. */
-export function openPage(edition: EditionId): { game: HTMLElement } {
+/**
+ * Lays the page out, the pane filled for `edition`, saying why when a break asked for was not done (`broke`). Gives
+ * back the game's column, where `startGame` puts the game.
+ */
+export function openPage(edition: EditionId, broke: BreakDone): { game: HTMLElement } {
   part(document.head, 'style').textContent = styles
   const page = part(document.body, 'div', 'episode-page') // not a landmark: the top bar stays the page's banner
   const game = part(page, 'div', 'game')
-  fillPane(part(page, 'section', 'edition-pane'), edition)
+  fillPane(part(page, 'section', 'edition-pane'), edition, broke === 'kept-no-earlier' ? 'oneMoreStarFirst' : undefined)
   return { game }
 }
 
 /** The pane: "Your edition" and its two buttons, the line under them, "Break my newest save" and what it says. */
-function fillPane(pane: HTMLElement, edition: EditionId): void {
+function fillPane(pane: HTMLElement, edition: EditionId, firstNote: string | undefined): void {
   const label = part(pane, 'span', 'label')
   label.id = 'edition-label'
   const pick = part(pane, 'div', 'pick')
@@ -79,11 +83,18 @@ function fillPane(pane: HTMLElement, edition: EditionId): void {
   breaks.type = 'button'
   const says = part(pane, 'p', 'says')
   says.setAttribute('role', 'status')
-  let nothingSaved = false
-  breaks.addEventListener('click', () => {
-    nothingSaved = !askToBreak(localStorage)
-    if (nothingSaved) return dress()
-    location.reload()
+  let note = firstNote // the name of the words the pane says under the button, if any
+  breaks.addEventListener('click', (event) => {
+    if (askToBreak(localStorage)) return location.reload()
+    note = 'nothingSavedYet'
+    dress()
+    // A mouse or a finger hands the keys back to the game at once; a key press keeps the focus where the keys are.
+    if (event.detail > 0) breaks.blur()
+  })
+  // Once the game saves, what the line said no longer holds.
+  events.on('saved', () => {
+    note = undefined
+    dress()
   })
 
   /** The words in the language now chosen. */
@@ -94,7 +105,7 @@ function fillPane(pane: HTMLElement, edition: EditionId): void {
     }
     opens.textContent = word('deluxeOpensNight')
     breaks.textContent = word('breakMyNewestSave')
-    says.textContent = nothingSaved ? word('nothingSavedYet') : ''
+    says.textContent = note ? word(note) : ''
   }
   dress()
   // Keys pressed in the pane are the pane's, not the game's; Escape hands them back to the game.

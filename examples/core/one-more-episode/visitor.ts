@@ -49,16 +49,22 @@ export function askToBreak(kept: Kept): boolean {
   return true
 }
 
+/** What a start did with a break asked for: nothing was asked, the newest save was broken, or it was kept whole. */
+export type BreakDone = 'not-asked' | 'broken' | 'kept-no-earlier'
+
 /**
- * At a start, before the game reads its saves: when a break was asked for, cuts the newest save's text in half, as a
- * page that closed while it was writing would leave it. The ask is used once. Gives back the slot it broke.
+ * At a start, before the game reads its saves (and after the save made as the page left): when a break was asked for,
+ * cuts the newest save's text in half, as a page that closed while it was writing would leave it. It breaks only a
+ * save whose slot keeps one from before it that reads, so the game always has one to offer; else it breaks nothing.
+ * The ask is used once.
  */
-export function breakIfAsked(kept: Kept): string | undefined {
-  if (kept.getItem(breakKey) === null) return undefined
+export function breakIfAsked(kept: Kept): BreakDone {
+  if (kept.getItem(breakKey) === null) return 'not-asked'
   kept.removeItem(breakKey)
   const slot = newestSlot(kept)
   const text = slot === undefined ? null : kept.getItem(saveKey(slot))
-  if (slot === undefined || text === null) return undefined
+  const earlier = slot === undefined ? null : kept.getItem(`${saveKey(slot)}:before`)
+  if (slot === undefined || text === null || earlier === null || savedAt(earlier) < 0) return 'kept-no-earlier'
   kept.setItem(saveKey(slot), text.slice(0, Math.floor(text.length / 2)))
-  return slot
+  return 'broken'
 }
