@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "controls",
+  "kind": "controls",
+  "actions": [
+    {
+      "id": "move",
+      "label": "move",
+      "kind": "stick",
+      "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+      "pad": ["stick:left", "dpad"]
+    },
+    {
+      "id": "jump",
+      "label": "jump",
+      "kind": "button",
+      "keys": ["Space"],
+      "pad": ["button:0"]
+    },
+    {
+      "id": "lines",
+      "label": "lines",
+      "kind": "button",
+      "keys": ["KeyL"],
+      "pad": ["button:3"]
+    }
+  ],
+  "players": []
+}

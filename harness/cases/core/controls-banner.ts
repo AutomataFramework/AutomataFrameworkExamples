@@ -36,7 +36,8 @@ async function stripUnderGame(page: Page, want: { slide: string; name: string })
   const viewport = page.viewportSize()
   if (!viewport) throw new Error('The page has no size.')
   const [canvas, bar, under] = await Promise.all([
-    boxOf(page.locator('canvas').first(), 'game'),
+    // The game's box, not the canvas: a game that does not grow has a canvas past the box (its soft copy), clipped by it.
+    boxOf(page.locator('[data-automata="box"]').first(), 'game'),
     // Held upright, the "Turn your screen sideways" question has a header too, so the bar is found by its own class.
     boxOf(page.getByRole('banner').and(page.locator('.automata-top-bar')), 'top bar'),
     boxOf(band, 'controls strip'),

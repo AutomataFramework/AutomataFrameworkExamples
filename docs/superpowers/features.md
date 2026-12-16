@@ -12,7 +12,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | --- | --- | --- |
 | The language is asked first; Español puts the menu and the game's own HUD in Spanish | `harness/cases/core/page-around-the-game.ts` | `core/language-first-then-menu` |
 | New game plays (seconds count, dots move, seen 3 s apart); Escape pauses; Settings, Sound shows the mixer | `harness/cases/core/page-around-the-game.ts` | `core/plays-pauses-and-mixes-sound` |
-| A phone held upright is asked to turn sideways first; "Play upright anyway" reaches the menu | `harness/cases/core/page-around-the-game.ts` | `core/phone-asks-to-turn-sideways` |
+| A phone held upright is asked to turn sideways first when the game does not grow (Music and sounds); "Play upright anyway" reaches the menu | `harness/cases/core/page-around-the-game.ts` | `core/phone-asks-to-turn-sideways` |
 | `?debug` opens the debug window, which lists what it watches; without it there is none | `harness/cases/core/page-around-the-game.ts` | `core/debug-window-opens` |
 
 ## Core: the game loop and its state (`core`, step 2: `examples/core/open-a-window`)
@@ -21,7 +21,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | --- | --- | --- |
 | Opened fresh, the window waits, its first frame dimmed, under "Click to try", with the bar above it (name, Full screen, Mute, See the code); after the click it plays | `harness/cases/core/open-a-window.ts` | `core/window-waits-for-click-to-try` |
 | The window plays by itself: the seconds count and the balls move, seen 3 s apart; Escape stops the loop and Resume starts it | `harness/cases/core/open-a-window.ts` | `core/window-plays-pauses-and-resumes` |
-| On a phone held upright, "Play upright anyway" opens the window, which plays | `harness/cases/core/open-a-window.ts` | `core/window-plays-on-a-phone` |
+| On a phone held upright, the window (which grows both ways) opens without asking to turn, and plays | `harness/cases/core/open-a-window.ts` | `core/window-plays-on-a-phone` |
 
 ## Core: input (`core`, step 3: `examples/core/move-with-anything`)
 
@@ -201,6 +201,27 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | At Bigger text 2 with the dyslexia-friendly letters, in the 212 px box and on a small phone held upright, every star is drawn clear of the HUD's chips | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-stars-clear-of-hud` |
 | In a frame as small as the site's on a computer (pane about 205 px wide), "Standard" and "Deluxe" stack, each whole and uncut | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-narrow-pane` |
 
+## Core: fill the whole screen (`core`, step 10c: `examples/core/wide-world`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the small phone, a new game plays under the HUD's "Stars 0": holding right, the square walks, seen 0.5 s and 3.5 s apart | `harness/cases/core/wide-world.ts` | `core/wide-world-seen-apart-phone` |
+| The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-seen-apart-tablet` |
+| The same on the computer | `harness/cases/core/wide-world.ts` | `core/wide-world-seen-apart-computer` |
+| On the small phone, sideways and upright, the picture covers the game's box to the pixel, the part always seen is whole in it, and no corner is black | `harness/cases/core/wide-world.ts` | `core/wide-world-fills-its-box-phone` |
+| The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-fills-its-box-tablet` |
+| The same on the computer | `harness/cases/core/wide-world.ts` | `core/wide-world-fills-its-box-computer` |
+| On the small phone, sideways and upright, a tap on the on-screen "Lines" draws a dashed line round a box of the game's own shape, whole on screen; a second tap takes it away | `harness/cases/core/wide-world.ts` | `core/wide-world-lines-phone` |
+| The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-lines-tablet` |
+| On the computer, L and then a pad's Y each turn "Lines" on and off, the box of the game's own shape whole on screen | `harness/cases/core/wide-world.ts` | `core/wide-world-lines-computer` |
+| In English, in the example's 212 px box (640 by 360), the menu does not scroll and "New game" and "Settings" are each whole | `harness/cases/core/wide-world.ts` | `core/wide-world-menu-fits-in-212-box-en` |
+| In Spanish, in the example's 212 px box (640 by 360), the menu does not scroll and "Juego nuevo" and "Ajustes" are each whole | `harness/cases/core/wide-world.ts` | `core/wide-world-menu-fits-in-212-box-es` |
+| On the small phone, in the example's 212 px box (640 by 360), the stick, "Jump" and "Lines" are each whole and no two meet | `harness/cases/core/wide-world.ts` | `core/wide-world-controls-apart-in-212-box-phone` |
+| The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-controls-apart-in-212-box-tablet` |
+| On the small phone, a walk to the flag wins; its replay, watched sideways and then upright, ends on the round's own state hash both times | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-phone` |
+| The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-tablet` |
+| The same on the computer | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-computer` |
+
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
 | Journey | Case file | Case |
@@ -235,6 +256,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Record and replay, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-phone` |
 | Record and replay, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-tablet` |
 | Record and replay, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-computer` |
+| Wide world, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-phone` |
+| Wide world, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-tablet` |
+| Wide world, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-computer` |
 
 ## The Ruken test game (`ruken`)
 

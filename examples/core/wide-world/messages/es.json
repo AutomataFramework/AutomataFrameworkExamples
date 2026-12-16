@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Mundo ancho",
+  "howTo": "Camina y salta hasta la bandera. Una pantalla más ancha muestra más mundo; Líneas muestra lo que ve toda pantalla.",
+  "stars": "Estrellas",
+  "move": "Mover",
+  "jump": "Saltar",
+  "lines": "Líneas"
+}
