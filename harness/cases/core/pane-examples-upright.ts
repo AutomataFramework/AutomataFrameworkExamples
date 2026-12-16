@@ -1,0 +1,150 @@
+// The two examples with a pane, Change it live and One more episode, held upright (owner cards 2026-12-16 19:28 UTC,
+// "Taller, like both mockups", about 250 px on a 360 px phone): the game is that high, not a 16 by 9 strip, so the main
+// menu shows whole, every button inside the game's box, and the pane still fits whole under the game.
+import type { Locator, Page } from 'playwright-core'
+import type { Case } from '../../cases.ts'
+import { pressToTry } from '../../ready.ts'
+import { closeNotice } from '../../screen.ts'
+
+type Box = { x: number; y: number; width: number; height: number }
+type Look = { language: 'en' | 'es'; textSize: 0 | 2 }
+
+const examples = [
+  { name: 'change-it-live', pane: '.live-pane', parts: ['.live-pane select', '.live-pane .text', '.live-pane .says'] },
+  { name: 'one-more-episode', pane: '.edition-pane', parts: ['.edition-pane .pick button', '.edition-pane .break'] },
+]
+// `roomy`: the page leaves the pane its room under a game of 25 / 36 of the width. The short ones are the Site's frame
+// on a 360 by 640 phone (310 by 512), a phone with its browser bars showing (360 by 560) and a short tablet window:
+// there the game gives way to the pane, never shorter than 16 by 9.
+const sizes = [
+  { width: 360, height: 640, roomy: true },
+  { width: 375, height: 667, roomy: true },
+  { width: 390, height: 844, roomy: true },
+  { width: 820, height: 1180, roomy: true },
+  { width: 310, height: 512, roomy: false },
+  { width: 360, height: 560, roomy: false },
+  { width: 820, height: 860, roomy: false },
+]
+const looks: Look[] = [
+  { language: 'en', textSize: 0 },
+  { language: 'es', textSize: 0 },
+  { language: 'es', textSize: 2 },
+]
+
+async function boxOf(part: Locator, name: string): Promise<Box> {
+  const box = await part.boundingBox()
+  if (!box) throw new Error(`The ${name} is not on the page.`)
+  return box
+}
+
+const inside = (part: Box, room: Box): boolean =>
+  part.x >= room.x - 0.5 && part.y >= room.y - 0.5 && part.x + part.width <= room.x + room.width + 0.5 && part.y + part.height <= room.y + room.height + 0.5
+
+/** Starts the example in `look`, past its cover, on the main menu. */
+async function toMenu(page: Page, name: string, look: Look): Promise<void> {
+  const kept = { ...look, languagePicked: true, gpuNoted: true, flashSeen: true }
+  await page.evaluate((settings) => localStorage.setItem(settings.key, settings.value), { key: `automata:${name}:settings`, value: JSON.stringify(kept) })
+  await page.reload()
+  await pressToTry(page)
+  await page.waitForFunction(() => (window as unknown as { __automata: { screen(): string } }).__automata.screen() === 'menu', undefined, { timeout: 15_000 })
+  await closeNotice(page)
+}
+
+/** At each upright size: the game's box is tall, the menu's buttons are inside it, and the pane is whole under it. */
+async function checkUpright(page: Page, example: (typeof examples)[number], look: Look): Promise<void> {
+  for (const view of sizes) {
+    // oxlint-disable-next-line no-await-in-loop -- one size at a time
+    await page.setViewportSize({ width: view.width, height: view.height })
+    // oxlint-disable-next-line no-await-in-loop
+    await page.waitForTimeout(400)
+    const where = `${example.name} at ${view.width} by ${view.height} (${look.language}, text ${look.textSize})`
+    // oxlint-disable-next-line no-await-in-loop
+    const box = await boxOf(page.locator('[data-automata="box"]').first(), "game's box")
+    // 25 / 36 of the width (250 px on a 360 px phone, at most 255 px on a phone); a 16 by 9 strip is 0.56 of it.
+    const tall = Math.round(view.width < 720 ? Math.min(view.width * 25 / 36, 255) : view.width * 25 / 36)
+    const strip = Math.round(view.width * 9 / 16)
+    if (view.roomy && Math.abs(box.height - tall) > 1) throw new Error(`${where}: the game is ${box.height} px high, not ${tall}.`)
+    if (box.height > tall + 1 || box.height < strip - 1) throw new Error(`${where}: the game is ${box.height} px high, not between ${strip} and ${tall}.`)
+    // oxlint-disable-next-line no-await-in-loop
+    const buttons = await page.locator('.automata-shell button:visible').all()
+    if (buttons.length < 2) throw new Error(`${where}: the menu shows ${buttons.length} buttons.`)
+    // On a short page the game gives way to the pane, and the menu is as it is on main (row 9-e (h)).
+    for (const button of view.roomy ? buttons : []) {
+      // At Bigger text 2 the menu's card scrolls (as in every example's box), so a button is first scrolled to.
+      // oxlint-disable-next-line no-await-in-loop
+      if (look.textSize > 0) await button.scrollIntoViewIfNeeded()
+      // oxlint-disable-next-line no-await-in-loop
+      const part = await boxOf(button, 'menu button')
+      // oxlint-disable-next-line no-await-in-loop
+      if (!inside(part, box)) throw new Error(`${where}: the menu's "${(await button.innerText()).trim()}" ${JSON.stringify(part)} is not whole inside the game ${JSON.stringify(box)}.`)
+    }
+    const page_ = { x: 0, y: 0, ...view }
+    // oxlint-disable-next-line no-await-in-loop
+    const pane = await boxOf(page.locator(example.pane), 'pane')
+    if (pane.y < box.y + box.height - 0.5) throw new Error(`${where}: the pane starts at ${pane.y} px, over the game (bottom ${box.y + box.height} px).`)
+    for (const selector of example.parts)
+      // oxlint-disable-next-line no-await-in-loop
+      for (const part of await page.locator(selector).all()) {
+        // oxlint-disable-next-line no-await-in-loop
+        const at = await boxOf(part, selector)
+        if (!inside(at, page_) || (/button|select/.test(selector) && at.height < 40)) throw new Error(`${where}: ${selector} ${JSON.stringify(at)} is not whole on the page, or a button under 40 px high.`)
+      }
+  }
+}
+
+/** How many pixels of the player's yellow square (#ffe92e) the game draws under `part` of the page, read straight from the canvas. */
+const yellowUnder = (page: Page, part: Box): Promise<number> =>
+  page.evaluate(
+    (at) =>
+      new Promise<number>((resolve, reject) =>
+        requestAnimationFrame(() => {
+          const canvas = document.querySelector('canvas') as HTMLCanvasElement
+          const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGL2RenderingContext | null
+          if (!gl) return reject(new Error('The game screen is not a WebGL canvas.'))
+          const box = canvas.getBoundingClientRect()
+          const [across, down] = [canvas.width / box.width, canvas.height / box.height]
+          const [x, y] = [Math.max(0, Math.round((at.x - box.left) * across)), Math.max(0, Math.round((at.y - box.top) * down))]
+          const [width, height] = [Math.min(canvas.width - x, Math.round(at.width * across)), Math.min(canvas.height - y, Math.round(at.height * down))]
+          const out = new Uint8Array(width * height * 4)
+          gl.readPixels(x, canvas.height - y - height, width, height, gl.RGBA, gl.UNSIGNED_BYTE, out)
+          let found = 0
+          for (let i = 0; i < out.length; i += 4)
+            if (Math.abs((out[i] ?? 0) - 255) < 12 && Math.abs((out[i + 1] ?? 0) - 233) < 12 && Math.abs((out[i + 2] ?? 0) - 46) < 20) found += 1
+          resolve(found)
+        }),
+      ),
+    part,
+  )
+
+/** In play on the upright small phone, the square starts clear of the touch stick (the step 10 mockup's board 1). */
+async function squareClearOfStick(page: Page, example: (typeof examples)[number]): Promise<void> {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.getByRole('button', { name: /^(New game|Juego nuevo)$/ }).first().tap()
+  await page.waitForFunction(() => (window as unknown as { __automata: { screen(): string } }).__automata.screen() === 'play', undefined, { timeout: 15_000 })
+  await page.waitForTimeout(500)
+  const pads = await page.locator('.automata-shell .touch .pad').all()
+  if (pads.length === 0) throw new Error(`${example.name}: in play on the small phone no touch control shows.`)
+  for (const pad of pads) {
+    // oxlint-disable-next-line no-await-in-loop -- one control at a time
+    const under = await yellowUnder(page, await boxOf(pad, 'touch control'))
+    if (under > 0) throw new Error(`${example.name}: the square starts under a touch control (${under} of its pixels).`)
+  }
+}
+
+export const cases: Case[] = examples.map((example) => ({
+  id: `core/pane-examples-upright-${example.name}`,
+  slice: 'core',
+  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860) the game gives way, never under 16 by 9; the pane is always whole under it.`,
+  kind: 'page',
+  game: `examples/core-${example.name}`,
+  profile: 'phone',
+  async run(page) {
+    for (const look of looks) {
+      // oxlint-disable-next-line no-await-in-loop -- one look at a time
+      await toMenu(page, example.name, look)
+      // oxlint-disable-next-line no-await-in-loop
+      await checkUpright(page, example, look)
+    }
+    await squareClearOfStick(page, example)
+  },
+}))

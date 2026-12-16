@@ -6,15 +6,22 @@ import { type BreakDone, type EditionId, askToBreak, editions, keepEdition } fro
 import { word } from './words.ts'
 
 // The game's column is as wide as its picture can be beside the pane: the top bar (52 px) and the controls strip
-// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9. A pane whose room inside
+// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9. Held upright the game is
+// taller than that, 25 / 36 of the width (owner card 2026-12-16 19:28 UTC, "about 250 px on a 360 px phone"), so the
+// menu and the cards show whole; the game grows to fill it. On a phone it stops at 255 px: from 260 to 279 px high
+// the shell's menu buttons grow and its second row no longer fits. On a short page (the Site's frame, a phone with
+// its browser bars) it gives way, down to 16 by 9, so the pane keeps its room (`--pane`, its whole height). A pane whose room inside
 // its padding is 260 px or less (a pane up to about 280 px; a small frame, as on the site) puts the edition buttons
 // one over the other, so neither name is cut while the pane is about 159 px wide or more.
 const styles = `
 html,body{margin:0;height:100%;background:#000}
 .episode-page{position:fixed;inset:0;display:flex;flex-direction:column;background:#14151f;color:#fff;
 font:500 16px/1.35 var(--automata-letters,'Noto Sans'),system-ui,-apple-system,"Segoe UI",sans-serif}
-.episode-page .game{position:relative;flex:none;overflow:hidden;height:calc(100vw * 9 / 16 + 148px)}
-@media (min-width:720px){.episode-page .game{height:calc(100vw * 9 / 16 + 116px)}}
+.episode-page{--pane:155px}
+.episode-page .game{position:relative;flex:none;overflow:hidden;
+height:calc(min(100vw * 25 / 36, 255px, max(100vw * 9 / 16, 100dvh - 148px - var(--pane))) + 148px)}
+@media (min-width:720px){.episode-page{--pane:225px}
+.episode-page .game{height:calc(min(100vw * 25 / 36, max(100vw * 9 / 16, 100dvh - 116px - var(--pane))) + 116px)}}
 .edition-pane{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;
 padding:10px 16px;border-top:1px solid #2a2c38;background:#1b1d29;box-sizing:border-box;overflow:auto}
 @media (orientation:landscape){
