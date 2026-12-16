@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "实时修改",
+  "howTo": "接住星星。然后选另一个文件，或者改一改文字，看游戏跟着变。",
+  "stars": "星星",
+  "move": "移动",
+  "pickAFile": "选一个文件",
+  "fileText": "文件的文字",
+  "calmNight": "安静的夜晚",
+  "busyDay": "热闹的白天",
+  "giantSquare": "大方块",
+  "oneWithAMistake": "有错的文件",
+  "allGood": "一切正常。",
+  "gameUsesThis": "游戏现在用的就是这个。",
+  "lineIs": "第 {line} 行：",
+  "keepsLastGood": "游戏继续用上一个正确的文件。",
+  "didNotOpen": "那个文件没有打开。请再试一次。"
+}

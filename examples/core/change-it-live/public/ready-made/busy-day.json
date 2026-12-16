@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "level",
+  "kind": "level",
+  "sky": "#2b6f9e",
+  "square": {
+    "speed": 9,
+    "size": 28,
+    "colour": "#ffffff"
+  },
+  "stars": {
+    "count": 9,
+    "colour": "#ffe92e"
+  }
+}

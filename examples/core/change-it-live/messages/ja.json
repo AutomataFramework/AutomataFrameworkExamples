@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "その場で変える",
+  "howTo": "星を取ろう。次にほかのファイルを選ぶか、文を変えて、ゲームが変わるのを見よう。",
+  "stars": "星",
+  "move": "移動",
+  "pickAFile": "ファイルを選ぶ",
+  "fileText": "ファイルの文",
+  "calmNight": "静かな夜",
+  "busyDay": "にぎやかな日",
+  "giantSquare": "大きな四角",
+  "oneWithAMistake": "まちがいのあるファイル",
+  "allGood": "問題なし。",
+  "gameUsesThis": "ゲームは今これを使っています。",
+  "lineIs": "{line} 行目:",
+  "keepsLastGood": "ゲームは最後の正しいファイルを使い続けます。",
+  "didNotOpen": "そのファイルは開きませんでした。もう一度どうぞ。"
+}

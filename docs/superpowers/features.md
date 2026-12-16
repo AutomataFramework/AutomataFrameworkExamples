@@ -141,10 +141,39 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-flag-wins-where-drawn-tablet` |
 | The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-flag-wins-where-drawn-computer` |
 
+## Core: content files (`core`, step 9: `examples/core/change-it-live`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the small phone, a new game plays under the HUD's "Stars 0 / 3": the walking square moves, seen 0.5 s and 3.5 s apart, and the pane says "All good." | `harness/cases/core/change-it-live.ts` | `core/change-it-live-seen-apart-phone` |
+| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-seen-apart-tablet` |
+| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-seen-apart-computer` |
+| On the small phone, with one star caught, picking "Busy day" gives nine stars and a faster square (pixels a tick read before and after); the star caught stays caught and the square stays where it was | `harness/cases/core/change-it-live.ts` | `core/change-it-live-busy-day-phone` |
+| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-busy-day-tablet` |
+| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-busy-day-computer` |
+| On the small phone, picking "One with a mistake" shows "Line 7:" with its plain-words fix and "The game keeps the last good file.", line 7 marked in view; the square keeps its speed | `harness/cases/core/change-it-live.ts` | `core/change-it-live-mistake-named-phone` |
+| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-mistake-named-tablet` |
+| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-mistake-named-computer` |
+| On the small phone, typing 9 for the speed in the text is taken ("All good.", 9 pixels a tick); the keys typed never move the square | `harness/cases/core/change-it-live.ts` | `core/change-it-live-typed-speed-phone` |
+| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-typed-speed-tablet` |
+| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-typed-speed-computer` |
+| On the small phone, and in the 212 px box (640 by 360), the pane and the game's box never meet; the drop-down, the text and the line are whole, under the game when upright | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-phone` |
+| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-tablet` |
+| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-computer` |
+| On the small phone, with keys alone Tab reaches the drop-down (its arrows change the file, not the square), then the text; Escape hands the keys back to the game | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-phone` |
+| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-tablet` |
+| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-computer` |
+| On the small phone, a ready-made file that does not come puts the drop-down back and says so; picked again it is taken; of two picks the later wins | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-phone` |
+| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-tablet` |
+| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-computer` |
+
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
 | Journey | Case file | Case |
 | --- | --- | --- |
+| Change it live, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-change-it-live-phone` |
+| Change it live, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-change-it-live-tablet` |
+| Change it live, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-change-it-live-computer` |
 | Move with anything, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-phone` |
 | Move with anything, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-tablet` |
 | Move with anything, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-computer` |

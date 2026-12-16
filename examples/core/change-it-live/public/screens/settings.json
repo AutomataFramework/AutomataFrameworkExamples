@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "settings",
+  "kind": "screen",
+  "above": "gameName",
+  "title": "settings",
+  "back": true,
+  "items": [{ "type": "button", "id": "language", "label": "language", "does": "language", "opens": true, "shows": "language" }]
+}

@@ -5,6 +5,7 @@
   "size": [640, 360],
   "languages": ["en"],
   "start": "menu",
+  "kinds": [{ "kind": "rooms", "path": "content/kinds/rooms.json" }],
   "content": [
     { "id": "controls", "kind": "controls", "path": "config/controls.json" },
     { "id": "page", "kind": "page", "path": "config/page.json" },

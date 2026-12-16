@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Change it live",
+  "howTo": "Catch the stars. Then pick another file, or change the text, and watch the game change.",
+  "stars": "Stars",
+  "move": "Move",
+  "pickAFile": "Pick a file",
+  "fileText": "The file's text",
+  "calmNight": "Calm night",
+  "busyDay": "Busy day",
+  "giantSquare": "Giant square",
+  "oneWithAMistake": "One with a mistake",
+  "allGood": "All good.",
+  "gameUsesThis": "The game is using this now.",
+  "lineIs": "Line {line}:",
+  "keepsLastGood": "The game keeps the last good file.",
+  "didNotOpen": "That file did not open. Try again."
+}

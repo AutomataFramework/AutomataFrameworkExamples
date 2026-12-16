@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "바로 바꾸기",
+  "howTo": "별을 잡으세요. 그다음 다른 파일을 고르거나 글을 바꾸고, 게임이 바뀌는 것을 보세요.",
+  "stars": "별",
+  "move": "이동",
+  "pickAFile": "파일 고르기",
+  "fileText": "파일의 글",
+  "calmNight": "조용한 밤",
+  "busyDay": "바쁜 낮",
+  "giantSquare": "큰 네모",
+  "oneWithAMistake": "잘못이 있는 파일",
+  "allGood": "문제없어요.",
+  "gameUsesThis": "게임이 지금 이것을 쓰고 있어요.",
+  "lineIs": "{line}번째 줄:",
+  "keepsLastGood": "게임은 마지막으로 맞았던 파일을 계속 써요.",
+  "didNotOpen": "그 파일이 열리지 않았어요. 다시 해 보세요."
+}
