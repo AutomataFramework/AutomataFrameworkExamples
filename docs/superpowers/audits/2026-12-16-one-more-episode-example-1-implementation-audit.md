@@ -1,9 +1,9 @@
-f733054 FAIL: 3 important
+2305fc6 PASS
 
-- Task: review Examples #90 (step 10 unit S10-2, `examples/core/one-more-episode`), lane 2, round 1 of at most 2.
-- Last commit: f733054 examined (file written 2026-12-16 07:18 UTC by this container's `date`).
-- Next step: the builder fixes I1 to I3; this reviewer rechecks only the fix diff and rewrites line 1.
-- Open decisions: none of the owner's.
+- Task: review Examples #90 (step 10 unit S10-2, `examples/core/one-more-episode`), lane 2, round 2 of at most 2.
+- Last commit: 2305fc6 rechecked (2026-12-16 07:39 UTC by this container's `date`); f733054 examined first.
+- Next step: the builder cherry-picks this file; a clean pick of an audit file keeps the PASS.
+- Open decisions: none of the owner's. What is left over is listed at the end, for queue rows.
 
 # One more episode example: implementation audit 1
 
@@ -171,3 +171,46 @@ Mine, in a cloud container, Chromium on SwiftShader:
 `node harness/run.ts build`, the built `examples/core-one-more-episode/dist` served on 127.0.0.1, driven with the
 container's Playwright by four scratch scripts (clicks, taps through CDP touch events, keys, `localStorage` reads,
 bounding boxes, a routed `content/night.json`). Pictures: `/mnt/project-files/step-10-s10-2-review/`.
+
+## Recheck at 2305fc6
+
+Line 1 was `f733054 FAIL: 3 important`. Read: the fix diff 13726e9..2305fc6 only (13726e9 is this file,
+cherry-picked). Rebuilt and played at 2305fc6.
+
+- **I1 fixed.** `pane.ts` blurs the break button after a pointer's press that does not start the page again
+  (`event.detail > 0`). By a real click on the computer: on the menu ArrowDown then moves the menu's focus ("New
+  game"); in play ArrowRight walks the square. By keys (Tab to the button, Enter) the focus stays on it, so the
+  visible focus and Escape work as before. Harness `break-with-nothing-saved` now ends with that walk.
+- **I2 fixed.** `breakIfAsked` cuts the newest save only when its `:before` reads, and gives back `'not-asked'`,
+  `'broken'` or `'kept-no-earlier'`; `main.ts` hands that to `openPage`, and the pane says "Nothing was broken.
+  Collect one more star first, so there is an earlier save to go back to." (six languages). New unit test (no
+  `:before`, and one that does not read: the save is whole, the ask is used). New harness case
+  `break-needs-an-earlier-save` on three sizes, each a feature-map row and in piece 1: one star, Main menu, Leave,
+  break: the save's text is unchanged, the line shows, Continue plays 1 star. The line measured whole at all four
+  sizes in English and Spanish (three lines in the sideways pane, y 198 to 253 of 360; the pane does not scroll).
+- **I3 fixed.** The live-state file is deleted in 2305fc6. The body carries piece 1 at f733054's code: 170 of 173,
+  the 3 `splat/shows-on-*` cases failing for a splat build not made, 173 of 173 after `pnpm build:splat`. My own
+  piece 1 run at f733054 agrees: 170 of 173, the same 3, each `ERR_HTTP_RESPONSE_CODE_FAILURE` (I ran `build`,
+  which does not build the splat spike, and did not run `build:splat`). The fix touches only this example, its
+  cases and its tests, so that run stands for the other examples.
+- N1 fixed (the case plays on into Night with 3 stars). N2 fixed (the line clears on the shell's `saved` event;
+  the harness reads it empty after a star). N3 fixed (the sideways pane is aligned to the top, so a line under the
+  buttons cannot move them: y 34, 90, 144 measured with the line showing; read in the CSS, not measured without it).
+
+Runs at 2305fc6, mine: `bun test tests/examples/one-more-episode.test.ts tests/harness
+tests/feature-map.test.ts`: 43 pass, 0 fail. The 30 `one-more-episode` harness cases: 30 of 30 pass (Chromium,
+SwiftShader). CI at 2305fc6: `plan`, `rules`, `commit-authors`, `static`, `checks`, `games`, `ruken`, `preview`
+and `gate` all `success`; the body's last line and its preview link line are in place.
+
+Edge cases at 2305fc6: leaving mid-request, the smallest phone and the break paths are re-run above. The slow
+and failed file runs and the WebKit line stand from f733054: the fix does not touch what they exercise.
+
+### Left over, for queue rows (none blocks)
+
+- The owner's look at the slice end (N4): computer pane 397 px wide and picture 883 by 497 against the mockup's
+  320 and 960 by 540; top bar and strip span only the game's column; upright the strip sits between game and pane;
+  stars are circles; and, new with N3's fix, the sideways pane is top-aligned where the mockup centres it.
+- N5: a HUD item that shows a word by its name (Framework), so the episode's name need not sit in the store.
+- `README.md` line 14 runs past 120 columns after the fix: wrap it when the file is next touched.
+- Examples CI plays no piece 1 harness case and no WebKit; both are by hand today (Pre-existing).
+- For the slice-end walk: a gamepad cannot reach the pane; a thumb on the drawn stick does not walk straight.
