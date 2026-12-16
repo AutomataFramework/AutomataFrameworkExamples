@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "episodes",
+  "kind": "episodes",
+  "episodes": [
+    { "id": "morning", "name": "morning", "status": "out" },
+    { "id": "night", "name": "night", "status": "locked" },
+    { "id": "winter", "name": "winter", "status": "coming-soon" }
+  ],
+  "editions": [
+    { "id": "standard", "name": "standard", "opens": [] },
+    { "id": "deluxe", "name": "deluxe", "opens": ["night"] }
+  ]
+}

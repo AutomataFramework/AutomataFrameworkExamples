@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "morning-level",
+  "kind": "level",
+  "sky": "#7cc4f0",
+  "ground": "#2f8f5b",
+  "stars": 3
+}

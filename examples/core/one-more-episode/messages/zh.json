@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "再玩一集",
+  "howTo": "接住三颗星星就能玩完一集。你的星星会带到下一集。",
+  "stars": "星星",
+  "episode": "集",
+  "move": "移动",
+  "morning": "早上",
+  "night": "夜晚",
+  "winter": "冬天",
+  "standard": "标准版",
+  "deluxe": "豪华版",
+  "yourEdition": "你的版本",
+  "deluxeOpensNight": "豪华版还能玩第二集，夜晚。",
+  "breakMyNewestSave": "弄坏我最新的存档",
+  "nothingSavedYet": "还没有存档。先接住一颗星星。",
+  "oneMoreStarFirst": "什么都没有弄坏。先再接住一颗星星，这样才有更早的存档可以回去。"
+}

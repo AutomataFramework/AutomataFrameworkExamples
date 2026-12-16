@@ -167,6 +167,38 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-tablet` |
 | The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-computer` |
 
+## Core: episodes and editions (`core`, step 10: `examples/core/one-more-episode`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the small phone, a new game plays Morning under the HUD's "Stars 0" and "Morning": the walking square moves, seen 0.5 s and 3.5 s apart | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-seen-apart-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-seen-apart-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-seen-apart-computer` |
+| On the small phone, as Deluxe, three stars lead to "Play next episode"; Night starts with "Stars 3" under a different sky, and a reload with Continue keeps it | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-deluxe-plays-night-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-deluxe-plays-night-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-deluxe-plays-night-computer` |
+| On the small phone, as Standard, three stars lead to "This episode isn't in your edition of the game." with nothing to play; after picking Deluxe and Continue the third star leads on to Night | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-standard-stops-at-night-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-standard-stops-at-night-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-standard-stops-at-night-computer` |
+| On the small phone, after Night the screen says "Coming soon. Check back later!" | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-winter-coming-soon-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-winter-coming-soon-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-winter-coming-soon-computer` |
+| On the small phone, after two stars "Break my newest save" then Continue asks "Autosave is damaged"; "Not now" leaves the menu as it was, "Load the earlier save" plays on with 2 stars | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-offers-earlier-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-offers-earlier-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-offers-earlier-computer` |
+| On the small phone, with nothing saved, "Break my newest save" says "Nothing is saved yet. Collect a star first." and the page stays | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-with-nothing-saved-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-with-nothing-saved-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-with-nothing-saved-computer` |
+| On the small phone, with one star saved and the game left from the menu, "Break my newest save" breaks nothing and says to collect one more star first; Continue still plays with the star | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-computer` |
+| On the small phone, and in the 212 px box (640 by 360), the pane and the game's box never meet; the edition buttons and the break button are whole, under the game when upright | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-computer` |
+| On the small phone, with keys alone Tab reaches Standard, Deluxe and "Break my newest save"; keys there never move the square; Escape hands the keys back to the game | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-phone` |
+| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-tablet` |
+| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-computer` |
+
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
 | Journey | Case file | Case |
@@ -177,6 +209,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Move with anything, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-phone` |
 | Move with anything, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-tablet` |
 | Move with anything, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-move-with-anything-computer` |
+| One more episode, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-one-more-episode-phone` |
+| One more episode, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-one-more-episode-tablet` |
+| One more episode, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-one-more-episode-computer` |
 | Open a window, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-open-a-window-phone` |
 | Open a window, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-open-a-window-tablet` |
 | Open a window, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-open-a-window-computer` |

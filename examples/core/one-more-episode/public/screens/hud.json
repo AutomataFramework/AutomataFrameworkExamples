@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "hud",
+  "kind": "hud",
+  "items": [
+    { "type": "text", "shows": "game.stars", "label": "stars", "where": "top-left" },
+    { "type": "icon", "shows": "game.episodeName", "label": "episode", "where": "top-right" }
+  ]
+}

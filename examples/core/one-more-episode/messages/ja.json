@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "もう一話",
+  "howTo": "星を三つ取ると一話が終わります。取った星は次の話に持っていけます。",
+  "stars": "星",
+  "episode": "話",
+  "move": "移動",
+  "morning": "朝",
+  "night": "夜",
+  "winter": "冬",
+  "standard": "通常版",
+  "deluxe": "デラックス版",
+  "yourEdition": "あなたの版",
+  "deluxeOpensNight": "デラックス版では二話目の「夜」も遊べます。",
+  "breakMyNewestSave": "いちばん新しいセーブを壊す",
+  "nothingSavedYet": "まだ何もセーブされていません。先に星を一つ取ろう。",
+  "oneMoreStarFirst": "何も壊していません。先に星をもう一つ取ると、前のセーブに戻れるようになります。"
+}

@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "night-level",
+  "kind": "level",
+  "sky": "#1d2b53",
+  "ground": "#1f5c44",
+  "stars": 3
+}
