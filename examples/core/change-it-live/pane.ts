@@ -85,16 +85,18 @@ function fillPane(pane: HTMLElement, change: ChangeContent): void {
   const says = part(pane, 'div', 'says')
   says.setAttribute('role', 'status')
   let mistake: { line: number; message: string; fix: string } | undefined
+  let unopened = false // the last file picked did not come
 
   /** The words in the language now chosen: the drop-down's, and the line under the text. */
   const dress = (): void => {
     pick.setAttribute('aria-label', word('pickAFile'))
     area.setAttribute('aria-label', word('fileText'))
     for (const [at, name] of files.entries()) (pick.options[at] as HTMLOptionElement).textContent = word(name)
-    says.className = mistake ? 'says mistake' : 'says'
+    says.className = mistake || unopened ? 'says mistake' : 'says'
     says.replaceChildren()
     const words = part(says, 'div')
     const first = part(words, 'span')
+    if (unopened) return void (part(first, 'b').textContent = word('didNotOpen'))
     part(first, 'b').textContent = mistake ? word('lineIs', { line: mistake.line }) : word('allGood')
     first.append(` ${mistake ? `${mistake.message} ${mistake.fix}`.trim() : word('gameUsesThis')}`)
     if (mistake) part(words, 'span', 'keeps').textContent = word('keepsLastGood')
@@ -116,6 +118,7 @@ function fillPane(pane: HTMLElement, change: ChangeContent): void {
     const result = change('level', area.value)
     if (result !== 'ok' && result.length === 0) return void setTimeout(send, 200)
     mistake = result === 'ok' ? undefined : result[0]
+    unopened = false
     dress()
     number()
   }
@@ -125,17 +128,30 @@ function fillPane(pane: HTMLElement, change: ChangeContent): void {
     lines.scrollTop = area.scrollTop
   }
 
+  // A file that did not come (no network, or the server said no) is forgotten, so picking it again asks again.
   const texts = new Map<string, Promise<string>>()
   const read = (path: string): Promise<string> => {
-    if (!texts.has(path)) texts.set(path, fetch(path).then((answer) => answer.text()))
-    return texts.get(path) as Promise<string>
+    const asked = texts.get(path) ?? fetch(path).then((answer) => (answer.ok ? answer.text() : Promise.reject(answer)))
+    texts.set(path, asked)
+    asked.catch(() => texts.delete(path))
+    return asked
   }
   const textOf = (at: number): Promise<string> => {
     const file = readyMade[at]
     return file ? read(file.path) : read('content/level.json').then(withMistake)
   }
+  let shown = '0' // the pick whose text is in the box
   pick.addEventListener('change', async () => {
-    area.value = await textOf(Number(pick.value))
+    const chosen = pick.value
+    const answer = await textOf(Number(chosen)).catch(() => undefined)
+    if (pick.value !== chosen) return // a later pick came first: that one wins
+    if (answer === undefined) {
+      pick.value = shown
+      unopened = true
+      return dress()
+    }
+    shown = chosen
+    area.value = answer
     send()
     reveal()
   })

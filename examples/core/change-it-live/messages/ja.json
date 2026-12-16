@@ -13,5 +13,6 @@
   "allGood": "問題なし。",
   "gameUsesThis": "ゲームは今これを使っています。",
   "lineIs": "{line} 行目:",
-  "keepsLastGood": "ゲームは最後の正しいファイルを使い続けます。"
+  "keepsLastGood": "ゲームは最後の正しいファイルを使い続けます。",
+  "didNotOpen": "そのファイルは開きませんでした。もう一度どうぞ。"
 }

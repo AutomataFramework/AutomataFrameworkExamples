@@ -13,5 +13,6 @@
   "allGood": "一切正常。",
   "gameUsesThis": "游戏现在用的就是这个。",
   "lineIs": "第 {line} 行：",
-  "keepsLastGood": "游戏继续用上一个正确的文件。"
+  "keepsLastGood": "游戏继续用上一个正确的文件。",
+  "didNotOpen": "那个文件没有打开。请再试一次。"
 }

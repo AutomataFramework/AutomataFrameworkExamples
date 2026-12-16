@@ -282,4 +282,48 @@ export const cases: Case[] = [
       if ((await square(page)).x >= after.x) throw new Error('After Escape the left arrow did not walk the square.')
     },
   })),
+  ...forEachSize((profile) => ({
+    id: `core/change-it-live-file-did-not-come-${profile}`,
+    slice: 'core',
+    check: `On the ${profile}, a ready-made file that does not come (no network, then the server's "no") puts the drop-down back and says "That file did not open. Try again."; picked again once it can come, it is taken; and of two picks, the later one wins even when the first comes last.`,
+    kind: 'page',
+    game,
+    profile,
+    async run(page) {
+      await newGame(page)
+      const choose = async (name: string): Promise<void> => {
+        await press(page, pick(page))
+        await pick(page).selectOption({ label: name })
+        await page.keyboard.press('Escape')
+      }
+      const chosen = (): Promise<string> => pick(page).evaluate((select: HTMLSelectElement) => select.selectedOptions[0]?.textContent ?? '')
+      const calmStill = async (how: string): Promise<void> => {
+        await page.waitForFunction(() => document.querySelector('.live-pane .says')?.textContent?.includes('That file did not open.'))
+        if ((await chosen()) !== 'Calm night') throw new Error(`${how}, the drop-down says "${await chosen()}", not "Calm night" again.`)
+        if (!(await text(page).inputValue()).includes('#1e2b55')) throw new Error(`${how}, the text is no longer Calm night's.`)
+        if ((await starsShown(page)) !== '0 / 3') throw new Error(`${how}, the HUD shows "${await starsShown(page)}", not "0 / 3".`)
+      }
+      await page.route('**/ready-made/busy-day.json', (route) => route.abort())
+      await choose('Busy day')
+      await calmStill('With no network')
+      await page.unroute('**/ready-made/busy-day.json')
+      await page.route('**/ready-made/busy-day.json', (route) => route.fulfill({ status: 500, body: 'Internal error' }))
+      await choose('Busy day')
+      await page.waitForTimeout(300)
+      await calmStill('With the server saying no')
+      await page.unroute('**/ready-made/busy-day.json')
+      await pickFile(page, 'Busy day')
+      if ((await starsShown(page)) !== '0 / 9') throw new Error(`Picked again once it can come, Busy day gives "${await starsShown(page)}", not "0 / 9".`)
+      await page.route('**/ready-made/giant-square.json', async (route) => {
+        await new Promise((done) => setTimeout(done, 2000))
+        await route.continue()
+      })
+      await choose('Giant square')
+      await pickFile(page, 'Calm night')
+      await page.waitForTimeout(2500) // Giant square comes now, after Calm night
+      if ((await chosen()) !== 'Calm night') throw new Error(`The slow Giant square came last and the drop-down says "${await chosen()}".`)
+      if (!(await text(page).inputValue()).includes('#1e2b55')) throw new Error('The slow Giant square came last and took the text.')
+      if ((await starsShown(page)) !== '0 / 3') throw new Error(`The slow Giant square came last and the HUD shows "${await starsShown(page)}".`)
+    },
+  })),
 ]

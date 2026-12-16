@@ -13,5 +13,6 @@
   "allGood": "Tudo certo.",
   "gameUsesThis": "O jogo já está usando isto.",
   "lineIs": "Linha {line}:",
-  "keepsLastGood": "O jogo continua com o último arquivo bom."
+  "keepsLastGood": "O jogo continua com o último arquivo bom.",
+  "didNotOpen": "Esse arquivo não abriu. Tente de novo."
 }

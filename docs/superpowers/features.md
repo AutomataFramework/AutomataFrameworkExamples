@@ -163,6 +163,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, with keys alone Tab reaches the drop-down (its arrows change the file, not the square), then the text; Escape hands the keys back to the game | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-phone` |
 | The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-tablet` |
 | The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-computer` |
+| On the small phone, a ready-made file that does not come puts the drop-down back and says so; picked again it is taken; of two picks the later wins | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-phone` |
+| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-tablet` |
+| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-computer` |
 
 ## Core: the controls strip under every example (`core`, Framework spec criterion 17)
 
