@@ -1,9 +1,37 @@
-**dbebdc3 FAIL: 1 important**
+**ca3b8e2 PASS**
 
 Task: the one review of Examples #100 (pane examples upright: a taller game, the square clear of the stick).
-Last commit judged: dbebdc3. Next: the builder fixes I1 and messages this reviewer, who reads only the fix.
-Open decisions: none of mine; one fact for the owner under "For the owner". Written 2026-12-16T20:36Z (`date -u`).
+Last commit judged: ca3b8e2 (the fix for I1). Next: the builder cherry-picks this file, then ready and auto-merge.
+Open decisions: none of mine; one fact for the owner under "For the owner". Rechecked 2026-12-16T20:52Z (`date -u`).
 Reviewer: Fable 5.2, medium. Changed nothing but this file.
+
+## Recheck at ca3b8e2
+
+Old line: `dbebdc3 FAIL: 1 important`. Read only the fix diff, dbebdc3..ca3b8e2 less this file (76d0ec3 is this audit
+cherry-picked; ca3b8e2 is the fix; author and committer McThayDT on both). Everything below this section is round 1.
+
+- **Scope.** Five files: the two `pane.ts`, `harness/cases/core/pane-examples-upright.ts`, and one line each in
+  `docs/superpowers/features.md` and the `queue.md` row. Nothing outside I1, N1 and N2.
+- **I1 fixed.** Upright, the game is now `min(25/36 of the width, 255 px, max(9/16 of the width, the page's height
+  less the bars and the pane's need))`: it gives way on a short page and never goes under 16:9. `--pane` is 180 px
+  (Change it live) and 155 px (One more episode), 195 and 225 px from 720 wide. Landscape rules are untouched.
+- **What ran at ca3b8e2.** `pnpm build:games`; `core/pane-examples-upright-change-it-live` PASS (14.0 s) and
+  `core/pane-examples-upright-one-more-episode` PASS (13.6 s); `probe.cjs local` at 13 sizes, 4 looks, both examples
+  (104 runs): no pane part cut in any run. The five sizes that failed: Change it live's box is 184 px at 310x512,
+  206 at 325x534, 232 at 360x560, 225 at 375x553, 549 at 820x860; One more episode's is 209, 225.7, 250, 250, 519,
+  and 669 at 1000x1010 (694.4 for Change it live). Roomy pages are as in round 1: 250 at 360x640, 255 at 375x667
+  and 390x844, 569.4 at 820x1180; 640x360 and 1440x900 unchanged; no two play controls meet.
+- **The case fails by itself.** It now has 310x512, 360x560 and 820x860, where the pane was cut at dbebdc3
+  (round 1's probe), and checks every pane part whole at every size.
+- **N1 fixed** (Spanish Normal and 375x667 are in the case). **N2 fixed** (the comments and the row give 250 px as
+  the owner card's number; the mockups draw about 330 and about 190). **N3 stands** as a nit (the square's box 2 px
+  into the stick's box at 310 wide); the builder passed it to the coordinator.
+- **CI at ca3b8e2.** Run 49900891420: plan, rules, commit-authors, checks, static, games, ruken, gate, all success.
+  Run 49900891295: preview success.
+- **Not rerun.** The other 56 cases (the builder reports 58 of 58; the fix is CSS for short pages and the numbers at
+  the matrix sizes are identical to round 1), the finished-card and edge scripts, and the live preview of the fix.
+- **Still as on main, not this change:** at 310x512 Change it live's "Settings" menu button is cut at Normal (P3's
+  family). Evidence: `/mnt/project-files/pane-examples-upright/review/fix-local/`.
 
 Examples #100 at dbebdc3afcb4d3e1de45bb5d34ca1ddf6835a970, against its own acceptance criteria (short path). Lane 2.
 One Important finding, three nits, three pre-existing notes.
