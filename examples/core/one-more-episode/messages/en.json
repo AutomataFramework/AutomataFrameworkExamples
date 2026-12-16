@@ -1,0 +1,17 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "One more episode",
+  "howTo": "Collect three stars to finish an episode. Your stars come with you into the next one.",
+  "stars": "Stars",
+  "episode": "Episode",
+  "move": "Move",
+  "morning": "Morning",
+  "night": "Night",
+  "winter": "Winter",
+  "standard": "Standard",
+  "deluxe": "Deluxe",
+  "yourEdition": "Your edition",
+  "deluxeOpensNight": "Deluxe also opens the second episode, Night.",
+  "breakMyNewestSave": "Break my newest save",
+  "nothingSavedYet": "Nothing is saved yet. Collect a star first."
+}

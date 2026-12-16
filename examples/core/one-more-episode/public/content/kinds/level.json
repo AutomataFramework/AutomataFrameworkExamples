@@ -1,0 +1,27 @@
+{
+  "description": "An episode's level: the sky, the ground and how many stars finish it. Leave out format, id and kind: every file has them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sky", "ground", "stars"],
+  "properties": {
+    "sky": {
+      "description": "The colour behind everything.",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "examples": ["#7cc4f0"]
+    },
+    "ground": {
+      "description": "The colour of the strip of ground at the bottom.",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "examples": ["#2f8f5b"]
+    },
+    "stars": {
+      "description": "How many stars finish the episode, from one to three.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3,
+      "examples": [3]
+    }
+  }
+}

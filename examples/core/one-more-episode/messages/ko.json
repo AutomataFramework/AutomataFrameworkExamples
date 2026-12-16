@@ -1,0 +1,17 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "한 편 더",
+  "howTo": "별 세 개를 모으면 한 편이 끝나요. 모은 별은 다음 편으로 가져가요.",
+  "stars": "별",
+  "episode": "편",
+  "move": "이동",
+  "morning": "아침",
+  "night": "밤",
+  "winter": "겨울",
+  "standard": "일반판",
+  "deluxe": "디럭스판",
+  "yourEdition": "내 판",
+  "deluxeOpensNight": "디럭스판은 두 번째 편, 밤도 열려요.",
+  "breakMyNewestSave": "가장 새 저장 망가뜨리기",
+  "nothingSavedYet": "아직 저장된 게 없어요. 먼저 별을 하나 모으세요."
+}
