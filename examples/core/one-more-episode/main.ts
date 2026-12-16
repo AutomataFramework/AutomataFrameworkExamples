@@ -1,4 +1,4 @@
-import { clear2D, drawRect2D, drawSet2D, shape2D } from '@automataframework/2d'
+import { clear2D, drawRect2D, drawSet2D, shape2D, view2D } from '@automataframework/2d'
 import { type Game, type State, checkpoint, content, isDown, position2D, set, stick, trait, win } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 import { openPage } from './pane.ts'
@@ -47,12 +47,12 @@ const game: Game<Episodes> = {
   init: (start) => ({ episode: start.episode ?? 'morning', stars: (start.carried as { stars?: number } | undefined)?.stars ?? 0, caught: 0, episodeName: '' }),
   update: (state) => state,
   carry: (state) => ({ stars: state.game.stars }),
-  draw(state) { // the episode's sky and ground; the 2d draw system draws the things over them
+  draw(state) { // the sky, and the ground across all the screen shows (`view2D()`); the 2d draw system draws the things over them
     clear2D(levelOf(state).sky)
-    drawRect2D(0, ground, width, height - ground, levelOf(state).ground)
+    const view = view2D()
+    drawRect2D(view.left, ground, view.right - view.left, view.bottom - ground, levelOf(state).ground)
   },
   systems: { start: [set('spawn', [spawn])], update: [set('play', [walk, collect, nameEpisode])], draw: [drawSet2D] },
 }
-const broke = breakIfAsked(localStorage) // before the game reads its saves; then it starts as the visitor's edition
-const edition = editionKept(localStorage)
+const [broke, edition] = [breakIfAsked(localStorage), editionKept(localStorage)] // the break first, before the game reads its saves
 startGame(game, { root: openPage(edition, broke).game, edition })

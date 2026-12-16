@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "广阔的世界",
+  "howTo": "走和跳到旗子那里。转动手机或把窗口拉宽：你会看到更多的世界。按线，看每个屏幕都显示的部分。",
+  "stars": "星星",
+  "move": "移动",
+  "jump": "跳",
+  "lines": "线"
+}

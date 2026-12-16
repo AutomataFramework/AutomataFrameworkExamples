@@ -100,16 +100,15 @@ export const cases: Case[] = [
   {
     id: 'core/phone-asks-to-turn-sideways',
     slice: 'core',
-    check: 'On a phone held upright it first asks to turn sideways; "Play upright anyway", then the language, reaches the menu.',
+    check: 'On a phone held upright, a game that does not grow (Music and sounds) first asks to turn sideways; "Play upright anyway" reaches the menu.',
     kind: 'page',
-    game,
+    // Step 10c: only a game that does not grow taller asks; this page's own game grows both ways, Music and sounds none.
+    game: 'examples/core-music-and-sounds',
     profile: 'phone',
     async run(page) {
       // Turning sideways comes before every other question, while the loading screen is still under it.
       await press(page, 'Play upright anyway')
-      await reaches(page, 'pick-language')
-      await press(page, 'Go on')
-      await reaches(page, 'menu')
+      await reaches(page, 'menu') // Music and sounds asks no language first
     },
   },
   {

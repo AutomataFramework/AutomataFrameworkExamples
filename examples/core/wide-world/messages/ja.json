@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "広い世界",
+  "howTo": "歩いてジャンプして旗まで進もう。画面を回すか、ウィンドウを広げると、世界がもっと見えます。線を押すと、どの画面でも見える部分がわかります。",
+  "stars": "スター",
+  "move": "移動",
+  "jump": "ジャンプ",
+  "lines": "線"
+}

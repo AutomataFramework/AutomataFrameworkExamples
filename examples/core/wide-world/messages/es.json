@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Mundo ancho",
+  "howTo": "Camina y salta hasta la bandera. Gira tu teléfono o ensancha la ventana: ves más del mundo. Pulsa Líneas para ver la parte que muestra toda pantalla.",
+  "stars": "Estrellas",
+  "move": "Mover",
+  "jump": "Saltar",
+  "lines": "Líneas"
+}

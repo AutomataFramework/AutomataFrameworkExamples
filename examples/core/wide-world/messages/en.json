@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Wide world",
+  "howTo": "Walk and jump to the flag. Turn your phone or make the window wider: you see more of the world. Press Lines to see the part every screen shows.",
+  "stars": "Stars",
+  "move": "Move",
+  "jump": "Jump",
+  "lines": "Lines"
+}

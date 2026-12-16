@@ -108,14 +108,15 @@ export const cases: Case[] = [
   {
     id: 'core/window-plays-on-a-phone',
     slice: 'core',
-    check: 'On a phone held upright, "Play upright anyway" opens the window, which plays: seconds count and the balls move.',
+    check: 'On a phone held upright, the window opens without asking to turn (it grows both ways) and plays: seconds count and the balls move.',
     kind: 'page',
     game,
     profile: 'phone',
     async run(page) {
-      await page.getByText('Play upright anyway', { exact: true }).click()
       await reaches(page, 'play')
       await plays(page)
+      // Step 10c: only a game that does not grow taller asks to turn; this one grows both ways.
+      if ((await page.getByText('Play upright anyway', { exact: true }).count()) > 0) throw new Error('The phone is asked to turn sideways.')
     },
   },
 ]

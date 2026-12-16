@@ -70,8 +70,9 @@ straight line, so its middle sounds like half. The words are the shell's own.
 
 The files in `public/`, set up in `config/`, made of `content/`, shown in `screens/`:
 
-- `automata.json`: the name, the size (640 by 360, which `main.ts` reads too), the language, the files, the five sounds
-  and the star picture.
+- `automata.json`: the name, the size (640 by 360, which `main.ts` reads too), `"grows": "none"` (the two rooms are
+  the whole world, so a screen of another shape shows a soft, darker copy of them around the game, never more world),
+  the language, the files, the five sounds and the star picture.
 - `config/controls.json`: one action, `move` (a stick), and the floating stick.
 - `config/page.json`: the top bar's link, "Click to try" and the controls strip.
 - `content/rooms.json`: the two rooms and their tracks.

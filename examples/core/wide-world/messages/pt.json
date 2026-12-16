@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Mundo largo",
+  "howTo": "Ande e pule até a bandeira. Gire o celular ou alargue a janela: você vê mais do mundo. Toque em Linhas para ver a parte que toda tela mostra.",
+  "stars": "Estrelas",
+  "move": "Mover",
+  "jump": "Pular",
+  "lines": "Linhas"
+}

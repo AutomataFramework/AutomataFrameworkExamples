@@ -2,7 +2,7 @@
 // The shell ships no font: a game brings OpenDyslexic, and the letters switch shows only on a page that has it.
 import '@fontsource/opendyslexic/400.css'
 import '@fontsource/opendyslexic/700.css'
-import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
+import { clear2D, drawRect2D, drawSet2D, shape2D, view2D } from '@automataframework/2d'
 import { type Game, type State, isDown, position2D, set, stick, takePress, trait } from '@automataframework/core'
 import { playerColours, startGame } from '@automataframework/shell'
 
@@ -16,10 +16,8 @@ const picture = { width: 640, height: 360 }
 const floor = 300
 const ground = floor - size
 
-/** At the start of a new game: the floor, and the square standing on it in the middle. */
+/** At the start of a new game: the square, standing on the floor in the middle. */
 function spawn(state: State<Jumps>): void {
-  const floorLook = shape2D({ kind: 'rect', width: picture.width, height: picture.height - floor, color: '#5f574f' })
-  state.world.spawn(position2D({ x: 0, y: floor }), floorLook)
   const look = shape2D({ kind: 'rect', width: size, height: size, color: '#ffec27' })
   state.world.spawn(walker, jumper, position2D({ x: (picture.width - size) / 2, y: ground }), look)
 }
@@ -46,11 +44,14 @@ function jump(state: State<Jumps>): void {
     if (at.y === ground) Object.assign(body, { fallSpeed: 0, onGround: true })
   })
 }
-
 const game: Game<Jumps> = {
   init: () => ({ jumps: 0 }),
   update: (state) => state,
-  draw: () => clear2D('#1d2b53'),
+  draw: () => {
+    const view = view2D() // the floor runs across all the screen shows, so a screen of any shape shows more floor
+    clear2D('#1d2b53')
+    drawRect2D(view.left, floor, view.right - view.left, view.bottom - floor, '#5f574f')
+  },
   systems: { start: [set('spawn', [spawn])], update: [set('move', [walk, jump])], draw: [drawSet2D] },
 }
 

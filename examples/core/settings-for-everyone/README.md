@@ -28,7 +28,8 @@ framework does the rest.
 
 **Things are entities.** The square is one entity in the game's world (Koota) with four traits: `position2D` from
 `@automataframework/core`, `shape2D` from `@automataframework/2d`, and two made here: `walker` (how fast it walks) and
-`jumper` (how fast it falls, and whether it stands). The floor is a second entity, a grey `shape2D`.
+`jumper` (how fast it falls, and whether it stands). The floor is drawn, not a thing: `draw` paints it across all the
+screen shows (`view2D()`), so a phone held upright or a wide window shows more floor, never an empty strip.
 
 **The rest is in the store.** How many jumps there were is not a thing, so it is in the store: read it as
 `state.game.jumps`, write it with `state.store.setKey('jumps', ...)`. The HUD listens to it.
@@ -77,7 +78,7 @@ you want.
   **Type Object**: a layout is a row of data, not a class. **State**: the flow, with a timed splash. **Update Method**
   and **Game Loop**: `walk` and `jump` run once a tick, and `takePress` reads that tick's recorded inputs, so a replay
   jumps on the same tick. **Observer**: the HUD and the screens listen to the store and the settings.
-- **Architecture: entity-component-system** (the square and the floor are their traits; the systems hold the rules),
+- **Architecture: entity-component-system** (the square is its traits; the systems hold the rules),
   **data-driven** (every setting is switched on by a file) and **layered** (the shell reads the devices and shows the
   screens; the game knows nothing of either).
 - **Design: Decorator** (a palette is laid over the theme's colours), **Memento** (the on-screen buttons' draft: Save
