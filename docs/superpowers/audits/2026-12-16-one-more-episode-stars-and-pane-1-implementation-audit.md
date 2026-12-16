@@ -1,11 +1,10 @@
-3d4a36e PASS
+ff447b0 PASS
 
-- Task: review Examples #91 (step 10 design round fix B: I1 stars under the HUD, I3 part 1 edition buttons), lane 2,
-  round 1 of at most 2.
-- Last commit: 3d4a36e examined (2026-12-16 09:07 UTC by this container's `date`).
-- Next step: the builder bumps the pin to fix A's preview packages on this pull request; this same reviewer rechecks
-  that head, and that recheck is the one the merge needs. Three things are due with it (under "Due with the pin bump").
-- Open decisions: none of the owner's.
+- Task: review Examples #91 (step 10 design round fix B: I1 stars under the HUD, I3 part 1 edition buttons, then
+  the pin bump to fix A), lane 2, round 2 of at most 2.
+- Last commit: ff447b0 rechecked (2026-12-16 11:18 UTC by this container's `date`); 3d4a36e examined first.
+- Next step: the builder cherry-picks this file; a clean pick of an audit file keeps the PASS.
+- Open decisions: none of the owner's. What is left over is at the end of "Recheck at ff447b0", for queue rows.
 
 # One more episode, stars and pane: implementation audit 1
 
@@ -14,8 +13,9 @@ Reviewer: Fable 5.2, medium. Judged against the pull request's acceptance criter
 `/mnt/project-files/step-10-slice-end/fix-brief.md`, and `REVIEW.md` and the feature map read from `main` (60f0ec2).
 Evidence (my pictures, log and the two scripts): `/mnt/project-files/step-10-fix-b-review/`.
 
-**What this PASS covers:** criteria 1 and 2 (I1 and I3 part 1) at 3d4a36e. Criterion 3, the pin bump, is not built
-yet and is not judged; the body says so. This line does not stand for the head the pin bump makes.
+**Round 1, at 3d4a36e,** judged criteria 1 and 2 (I1 and I3 part 1); criterion 3, the pin bump, was not built yet.
+Everything down to "How it was run" is that round. **Round 2, at ff447b0,** is "Recheck at ff447b0" at the end: it
+judges the pin bump and the three things due with it, and its PASS is the one line 1 carries.
 
 ## What holds
 
@@ -150,3 +150,69 @@ served on 127.0.0.1 and driven with the container's Playwright by `measure.cjs` 
 `feedRuns` to walk to each star, bounding boxes of every chip, star, pane part) and `preview.cjs` (the preview
 link). Old-code proof: `git checkout origin/main -- main.ts pane.ts`, one `vite build` of the example, the two
 cases, then the head's files and the build again.
+
+## Recheck at ff447b0
+
+Line 1 was `3d4a36e PASS` (criteria 1 and 2 only). Read: the fix diff 3d4a36e..ff447b0 only: 52f5b83 (this file,
+cherry-picked, McThayDT author and committer), 1bc6c80 (the pane's comment) and ff447b0 (the pin, the refusal words,
+the live file gone, a flaky note). Installed, rebuilt and played at ff447b0.
+
+The three things due:
+
+- **1, done.** `docs/superpowers/live/claude-project-thread-pjsg9u.md` is deleted in ff447b0.
+- **2, done.** The body's "Checks" now says no CI job plays a piece 1 case and carries the piece 1 count on the new
+  pin (177 of 178, the one failure named and recorded as a flake). The body's preview link line and its last line
+  ("Requested by **McThayDT**") are in place.
+- **3, criterion 3, PASS.**
+  - The pin: all four `@automataframework/*` at `0.0.1-preview.219.sha-7f6a4c2`, in `package.json` and the lockfile;
+    npm's `preview` tag for `@automataframework/shell` reads the same. Framework 6fe6b5d..7f6a4c2 is #237 and #238
+    and touches `packages/shell` only (the next-episode screen, `Screen.svelte`, `Text.svelte`, `formats.ts`, the
+    words in six languages).
+  - The refusal's new words: the shell now says "Not in your edition." The case
+    `core/one-more-episode-standard-stops-at-night-*`, its feature-map row and the README say so; the body names the
+    changed case and why. No other file in the repo holds the old words (searched).
+  - Played by taps at Bigger text 2 with the letters, on the box (640 by 360) and the small phone upright
+    (360 by 640), English and Spanish (`out2/`, `log-finished.txt`, `finished.cjs` in the evidence folder):
+
+| Screen | Size | "Main menu" / "Menú principal" | Room under it in its box |
+| --- | --- | --- | --- |
+| Standard refusal ("Next episode: Night" on one line, "Not in your edition.") | Box | whole, 328 by 44, on top, outside the scrolling words | 11 px |
+| Standard refusal | Phone | whole, 311 by 44, on top | 11 px |
+| Coming soon (after Night) | Box | whole, 328 by 44, on top | 11 px |
+| Coming soon | Phone | whole, 311 by 44, on top; the words above scroll 9 px under a 10 px fade | 11 px |
+| Deluxe, after Morning ("Play next episode" and "Main menu") | Box and phone | both whole, on top | 10 px (5 px in Spanish on the phone) |
+
+    Looked at: `standard-box-es-bigger2-letters-refusal.png`, `deluxe-phone-es-bigger2-letters-coming-soon.png`. The
+    design round's I2 (the only button a sliver under the fade) is gone through this example.
+
+Nits from round 1: N1 and N2 fixed in words (1bc6c80: the comment says the room inside the padding and the 159 px
+floor; the body's criterion 2 says the range and sends the 390 and 360 frames to I3 part 2). N3 and N4 stand, noted.
+
+Runs at ff447b0, mine (cloud container, Node 22, Chromium on SwiftShader):
+
+- `pnpm lint`: clean. `bun check`: no type errors in 115 files. `bun test`: 246 pass, 0 fail.
+- Piece 1 whole, after `node harness/run.ts build` and `pnpm build:splat`: **178 of 178 pass**, one run, nothing
+  run twice. That includes all 32 cases named `one-more-episode` and `core/change-it-live-seen-apart-computer`,
+  the case the builder saw fail once.
+- CI at ff447b0, every job ended: `plan`, `rules`, `commit-authors`, `static`, `checks`, `games`, `ruken`, `gate`
+  (run 49780141955) and `preview` (run 49780141994), all `success`. None plays a piece 1 case, as before.
+
+The flake (`docs/superpowers/flaky/2026-12-16-change-it-live-seen-apart-computer.md`): recorded in its own file as
+`CLAUDE.md` asks, with a likely cause and a bounded fix; not caused by this diff (Change it live is untouched and
+the case passed in my run on the same pin). The builder says it ran the case alone once after the failure, to
+diagnose, and did not count that as the result; the body reports the 177. It needs its queue row (wrap-up thread).
+
+Reaches at ff447b0: the pin reaches every example, and piece 1 ran them all. The changed words reach the three
+`standard-stops-at-night` cases, the feature-map row and the README, all in the diff. No exported symbol changed.
+
+Edge cases at ff447b0: leaving mid-request, the slow and failed file loads and the smallest phone are exercised
+again by the piece 1 run and the table above; the WebKit line stands as written (not run here and by no CI job of
+this repo; I did not read Framework #238's browser jobs; assumed to pass, not tested, in this example).
+
+### Left over, for queue rows (none blocks)
+
+- P1: the Site's 390 frame still cuts "Standard" (pane 105 px), and 360 hides the pane: both are I3 part 2, the
+  Site row "Small phone: the examples frame". The design round's last look should not expect 390 whole.
+- The flake above: a queue row to fix or delete the case.
+- N3: the stars case in Spanish too. N4: the narrow-pane case at 662 by 520, the audit's frame.
+- Examples CI plays no piece 1 case and no WebKit (Pre-existing, already a leftover of #90's review).
