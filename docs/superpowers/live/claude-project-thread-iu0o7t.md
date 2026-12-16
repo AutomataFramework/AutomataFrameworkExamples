@@ -1,4 +1,0 @@
-- Task: S10c-2 (step 10c), the `wide-world` example, every core example filling its frame, pin to Framework 2197256's preview.
-- Last commit: 72eb5cc (main; first commit of this branch comes next).
-- Next step: piece 1 at the new pin, verify drive, open the draft PR, ask for the Fable reviewer.
-- Open decisions: none (calls listed in the PR body under "Calls made").
