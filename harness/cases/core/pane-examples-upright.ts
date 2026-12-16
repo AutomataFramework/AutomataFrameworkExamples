@@ -1,6 +1,8 @@
 // The two examples with a pane, Change it live and One more episode, held upright (owner cards 2026-12-16 19:28 UTC,
 // "Taller, like both mockups", about 250 px on a 360 px phone): the game is that high, not a 16 by 9 strip, so the main
-// menu shows whole, every button inside the game's box, and the pane still fits whole under the game.
+// menu shows whole, every button inside the game's box, and the pane still fits whole under the game. The controls
+// strip sits as each one's mockup draws it: right under the game in Change it live (step 9), under the pane in One
+// more episode (step 10's board 1, owner card 2026-12-16 19:28 UTC "Between the game and the strip").
 import type { Locator, Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import { pressToTry } from '../../ready.ts'
@@ -10,9 +12,9 @@ type Box = { x: number; y: number; width: number; height: number }
 type Look = { language: 'en' | 'es'; textSize: 0 | 2 }
 
 const examples = [
-  { name: 'change-it-live', pane: '.live-pane', parts: ['.live-pane select', '.live-pane .text', '.live-pane .says'] },
-  { name: 'one-more-episode', pane: '.edition-pane', parts: ['.edition-pane .pick button', '.edition-pane .break'] },
-]
+  { name: 'change-it-live', pane: '.live-pane', parts: ['.live-pane select', '.live-pane .text', '.live-pane .says'], strip: 'under the game' },
+  { name: 'one-more-episode', pane: '.edition-pane', parts: ['.edition-pane .pick button', '.edition-pane .break'], strip: 'under the pane' },
+] as const
 // `roomy`: the page leaves the pane its room under a game of 25 / 36 of the width. The short ones are the Site's frame
 // on a 360 by 640 phone (310 by 512), a phone with its browser bars showing (360 by 560) and a short tablet window:
 // there the game gives way to the pane, never shorter than 16 by 9.
@@ -82,6 +84,13 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
     // oxlint-disable-next-line no-await-in-loop
     const pane = await boxOf(page.locator(example.pane), 'pane')
     if (pane.y < box.y + box.height - 0.5) throw new Error(`${where}: the pane starts at ${pane.y} px, over the game (bottom ${box.y + box.height} px).`)
+    // oxlint-disable-next-line no-await-in-loop
+    const band = await boxOf(page.locator('.automata-controls-banner'), 'controls strip')
+    if (!inside(band, page_) || Math.round(band.height) !== (view.width < 720 ? 96 : 64)) throw new Error(`${where}: the controls strip ${JSON.stringify(band)} is not whole on the page at its height.`)
+    const [over, under] = example.strip === 'under the pane' ? [pane, null] : [box, pane]
+    if (band.y < over.y + over.height - 0.5) throw new Error(`${where}: the controls strip starts at ${band.y} px, not ${example.strip} (bottom ${over.y + over.height} px).`)
+    if (under && under.y < band.y + band.height - 0.5) throw new Error(`${where}: the pane starts at ${under.y} px, over the controls strip (bottom ${band.y + band.height} px).`)
+    if (!under && Math.abs(band.y + band.height - view.height) > 1) throw new Error(`${where}: the controls strip ends at ${band.y + band.height} px, not at the page's bottom (${view.height} px).`)
     for (const selector of example.parts)
       // oxlint-disable-next-line no-await-in-loop
       for (const part of await page.locator(selector).all()) {
@@ -134,7 +143,7 @@ async function squareClearOfStick(page: Page, example: (typeof examples)[number]
 export const cases: Case[] = examples.map((example) => ({
   id: `core/pane-examples-upright-${example.name}`,
   slice: 'core',
-  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860) the game gives way, never under 16 by 9; the pane is always whole under it.`,
+  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860) the game gives way, never under 16 by 9; the pane is always whole under it, and the controls strip whole under the game (Change it live) or under the pane at the page's bottom (One more episode).`,
   kind: 'page',
   game: `examples/core-${example.name}`,
   profile: 'phone',

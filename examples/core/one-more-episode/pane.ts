@@ -6,7 +6,10 @@ import { type BreakDone, type EditionId, askToBreak, editions, keepEdition } fro
 import { word } from './words.ts'
 
 // The game's column is as wide as its picture can be beside the pane: the top bar (52 px) and the controls strip
-// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9. Held upright the game is
+// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9. The strip is the page's own
+// part (`strip`), under the game sideways and under the pane upright, as the step 10 mockup's board 1 draws it (owner
+// card 2026-12-16 19:28 UTC, "Between the game and the strip"); so the game's column holds only the bar and the
+// picture, and the strip always shows. Held upright the game is
 // taller than that, 25 / 36 of the width (owner card 2026-12-16 19:28 UTC, "about 250 px on a 360 px phone"), so the
 // menu and the cards show whole; the game grows to fill it. On a phone it stops at 255 px: from 260 to 279 px high
 // the shell's menu buttons grow and its second row no longer fits. On a short page (the Site's frame, a phone with
@@ -19,17 +22,20 @@ html,body{margin:0;height:100%;background:#000}
 font:500 16px/1.35 var(--automata-letters,'Noto Sans'),system-ui,-apple-system,"Segoe UI",sans-serif}
 .episode-page{--pane:155px}
 .episode-page .game{position:relative;flex:none;overflow:hidden;
-height:calc(min(100vw * 25 / 36, 255px, max(100vw * 9 / 16, 100dvh - 148px - var(--pane))) + 148px)}
+height:calc(min(100vw * 25 / 36, 255px, max(100vw * 9 / 16, 100dvh - 148px - var(--pane))) + 52px)}
 @media (min-width:720px){.episode-page{--pane:225px}
-.episode-page .game{height:calc(min(100vw * 25 / 36, max(100vw * 9 / 16, 100dvh - 116px - var(--pane))) + 116px)}}
+.episode-page .game{height:calc(min(100vw * 25 / 36, max(100vw * 9 / 16, 100dvh - 116px - var(--pane))) + 52px)}}
+.episode-page .strip{flex:none;position:relative;min-width:0}
 .edition-pane{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;
 padding:10px 16px;border-top:1px solid #2a2c38;background:#1b1d29;box-sizing:border-box;overflow:auto}
 @media (orientation:landscape){
-.episode-page{flex-direction:row}
-.episode-page .game{height:auto;width:min(69vw,calc((100dvh - 116px) * 16 / 9))}
-.edition-pane{justify-content:center;border-top:0;border-left:1px solid #2a2c38}}
+.episode-page{--column:min(69vw,calc((100dvh - 116px) * 16 / 9));
+display:grid;grid-template:"game pane" minmax(0,1fr) "strip pane" auto / var(--column) minmax(0,1fr)}
+.episode-page .game{grid-area:game;height:auto}
+.episode-page .strip{grid-area:strip}
+.edition-pane{grid-area:pane;justify-content:center;border-top:0;border-left:1px solid #2a2c38}}
 @media (orientation:landscape) and (max-height:500px){
-.episode-page .game{width:min(69vw,calc((100dvh - 148px) * 16 / 9))}
+.episode-page{--column:min(69vw,calc((100dvh - 148px) * 16 / 9))}
 .edition-pane{padding:8px 10px;gap:6px;justify-content:flex-start}
 .edition-pane .pick{flex-direction:column;gap:5px}}
 @media (min-width:720px) and (min-height:500px){.edition-pane{padding:24px;gap:14px}}
@@ -61,14 +67,14 @@ function part<Tag extends keyof HTMLElementTagNameMap>(into: HTMLElement, tag: T
 
 /**
  * Lays the page out, the pane filled for `edition`, saying why when a break asked for was not done (`broke`). Gives
- * back the game's column, where `startGame` puts the game.
+ * back where `startGame` puts them: the game's column (`root`) and the part under the pane for the controls strip.
  */
-export function openPage(edition: EditionId, broke: BreakDone): { game: HTMLElement } {
+export function openPage(edition: EditionId, broke: BreakDone): { root: HTMLElement; strip: HTMLElement } {
   part(document.head, 'style').textContent = styles
   const page = part(document.body, 'div', 'episode-page') // not a landmark: the top bar stays the page's banner
-  const game = part(page, 'div', 'game')
+  const root = part(page, 'div', 'game')
   fillPane(part(page, 'section', 'edition-pane'), edition, broke === 'kept-no-earlier' ? 'oneMoreStarFirst' : undefined)
-  return { game }
+  return { root, strip: part(page, 'div', 'strip') }
 }
 
 /** The pane: "Your edition" and its two buttons, the line under them, "Break my newest save" and what it says. */

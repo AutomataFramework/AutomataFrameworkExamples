@@ -55,4 +55,4 @@ const game: Game<Episodes> = {
   systems: { start: [set('spawn', [spawn])], update: [set('play', [walk, collect, nameEpisode])], draw: [drawSet2D] },
 }
 const [broke, edition] = [breakIfAsked(localStorage), editionKept(localStorage)] // the break first, before the game reads its saves
-startGame(game, { root: openPage(edition, broke).game, edition })
+startGame(game, { ...openPage(edition, broke), edition }) // the game in its column, the controls strip under the pane
