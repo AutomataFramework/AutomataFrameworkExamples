@@ -457,6 +457,16 @@
         "",
         "- An example's own screens and page code (`examples/*/*/main.ts`, `pane.ts`, `screens/`, `content/`, or a pin bump): measured in the example's 212 px box (640 by 360) and on the upright small phone, at Normal and at Bigger text 2 with the dyslexia-friendly letters, in English and Spanish. Everything the player must reach or read is whole inside each box that clips it and clear of the HUD chips. Failure: step 10's design round I1 (stars under the chips) and I2 (the finished screen's only button under the fade), after #90's review measured the pane at Normal only."
       ]
+    },
+    {
+      "file": "REVIEW.md",
+      "reason": "Mockup differences block a merge (owner card \"Should any difference from an approved mockup block a merge?\": \"Yes, always block\", 2026-12-16 18:22 UTC; step 10c's touch buttons); folded into the picture approval line, the same in all four repos, so Framework's file stays within 60 rows. Kit issue: goes upstream to mcthaydt/claude-md-kit",
+      "adds": [
+        "- A changed picture, shot beside its approved mockup board by board, differs only where the owner OK'd (`visual-check`)."
+      ],
+      "drops": [
+        "- A changed picture has the owner's approval (`visual-check`)."
+      ]
     }
   ],
   "watching": []
