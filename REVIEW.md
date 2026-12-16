@@ -37,3 +37,5 @@ Contrast, overlap between controls, sizes, positions and how much shows through 
 ## Lessons
 
 One line each, with its trigger (the paths or the kind of change a diff shows), what to look for and the failure behind it. The retrospective prunes them.
+
+- An example's own screens and page code (`examples/*/*/main.ts`, `pane.ts`, `screens/`, `content/`, or a pin bump): measured in the example's 212 px box (640 by 360) and on the upright small phone, at Normal and at Bigger text 2 with the dyslexia-friendly letters, in English and Spanish. Everything the player must reach or read is whole inside each box that clips it and clear of the HUD chips. Failure: step 10's design round I1 (stars under the chips) and I2 (the finished screen's only button under the fade), after #90's review measured the pane at Normal only.
