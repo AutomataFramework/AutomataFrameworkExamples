@@ -33,6 +33,7 @@ import {
   openTicks,
   places,
   roundTicks,
+  sign,
   squareSize,
   star,
   walker,
@@ -56,6 +57,9 @@ function run(state: State<Helpers>, count: number, press: Press = {}) {
   }
   return { state, hints, popups }
 }
+const signOf = (state: State<Helpers>) => state.world.queryFirst(sign)?.get(sign)
+/** One tap: down a tick, up a tick (as the shell's own tap is). */
+const tap = (state: State<Helpers>, name: string) => run(run(state, 1, { down: [name] }).state, 1).state
 const squareX = (state: State<Helpers>): number => state.world.queryFirst(walker, position2D)?.get(position2D)?.x ?? -1
 const starOf = (state: State<Helpers>) => state.world.queryFirst(star, position2D)?.get(position2D)
 /** Walks until the square's middle is at `x` (within a step), then stands one tick. */
@@ -151,16 +155,31 @@ describe('the Little helpers example', () => {
     expect(dropped?.x).toBeLessThanOrEqual(landing.most)
   })
 
-  test('with the chest and the sign both in reach, Next lights the sign; Use reads it out', () => {
+  test('with the chest and the sign both in reach, the sign is lit first; Next rolls Read, Turn it, then the chest', () => {
+    const state = walkTo(start(), (places.chest + places.sign) / 2 + 4)
+    const lits = [run(state, 1)]
+    for (let press = 0; press < 3; press += 1) lits.push(run(tap(lits.at(-1)?.state ?? state, 'next'), 1))
+    expect(lits[0]?.hints.map((one) => `${one.thing} ${one.label} ${one.lit}`)).toEqual([
+      'sign read true',
+      'sign turn false',
+      'chest open false',
+    ])
+    expect(lits.map((seen) => seen.hints.findIndex((one) => one.lit))).toEqual([0, 1, 2, 0])
+  })
+
+  test('Read lights the sign for good and Turn it turns it, each kept on the sign; neither shows a pop-up', () => {
     let state = walkTo(start(), (places.chest + places.sign) / 2 + 4)
-    let seen = run(state, 1)
-    expect(seen.hints.map((one) => `${one.thing} ${one.label} ${one.lit}`)).toEqual(['sign read true', 'chest open false'])
-    state = run(run(seen.state, 1, { down: ['next'] }).state, 1).state
-    seen = run(state, 1)
-    expect(seen.hints.map((one) => `${one.thing} ${one.lit}`)).toEqual(['sign false', 'chest true'])
-    state = run(run(seen.state, 1, { down: ['next'] }).state, 1).state
+    expect(signOf(state)).toEqual({ read: false, turned: false })
+    let seen = run(state, 1, { down: ['use'] })
+    expect(signOf(seen.state)).toEqual({ read: true, turned: false })
+    state = tap(run(seen.state, 1).state, 'next')
     seen = run(state, 1, { down: ['use'] })
-    expect(seen.popups).toEqual(['signSays'])
+    expect(signOf(seen.state)).toEqual({ read: true, turned: true })
+    expect(seen.popups).toEqual([])
+    seen = run(run(seen.state, 1).state, 1, { down: ['use'] })
+    expect(signOf(seen.state)).toEqual({ read: true, turned: false })
+    const back = restoreState<Helpers>(JSON.parse(JSON.stringify(serialize(seen.state))))
+    expect(back.ok && signOf(back.state)).toEqual({ read: true, turned: false })
   })
 
   test('three hurts lose; the time running out wins holding the star and loses without it', () => {

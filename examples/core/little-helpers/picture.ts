@@ -15,6 +15,7 @@ const colours = {
   lid: '#c47a35',
   edge: '#5c3310',
   board: '#e8d9b0',
+  lit: '#fff27a',
   spike: '#dfe5ee',
   star: '#ff9f43',
 }
@@ -75,11 +76,23 @@ function drawChest(open: boolean): void {
   )
 }
 
-/** The sign: a post, and a board on top of it. */
-function drawSign(x: number): void {
-  drawRect2D(x - 3, ground - 50, 6, 50, colours.edge)
-  drawRect2D(x - 21, ground - 50, 42, 25, colours.edge)
-  drawRect2D(x - 21 + edge, ground - 50 + edge, 42 - 2 * edge, 25 - 2 * edge, colours.board)
+/**
+ * The sign: a post, and a board on top of it shaped as an arrow. Turned, the arrow points the other way; read, the
+ * board is lit for good.
+ */
+function drawSign(x: number, { read, turned }: { read: boolean; turned: boolean }): void {
+  const way = turned ? -1 : 1
+  const [top, high] = [ground - 50, 25]
+  const arrow = (grow: number): Vector2D[] => [
+    { x: x - way * (21 + grow), y: top - grow },
+    { x: x + way * (13 + grow), y: top - grow },
+    { x: x + way * (25 + grow * 1.5), y: top + high / 2 },
+    { x: x + way * (13 + grow), y: top + high + grow },
+    { x: x - way * (21 + grow), y: top + high + grow },
+  ]
+  drawRect2D(x - 3, top, 6, 50, colours.edge)
+  fillShape2D(arrow(0), colours.edge)
+  fillShape2D(arrow(-edge), read ? colours.lit : colours.board)
 }
 
 /** The spike: one pale triangle on the ground. */
@@ -105,7 +118,7 @@ export function drawPicture(state: State<Helpers>): void {
   clear2D(colours.sky)
   drawRect2D(view.left, ground, view.right - view.left, Math.max(view.bottom - ground, 0), colours.ground)
   state.world.query(chest).readEach(([kept]) => drawChest(kept.open))
-  state.world.query(position2D, sign).readEach(([at]) => drawSign(at.x))
+  state.world.query(position2D, sign).readEach(([at, board]) => drawSign(at.x, board))
   state.world.query(position2D, spike).readEach(([at]) => drawSpike(at.x))
   const hurt = state.game.moving.at(-1) === 'hurt' && Math.floor(state.tick / 8) % 2 === 0
   state.world.query(position2D, walker).readEach(([at]) => drawRect2D(at.x, at.y, squareSize, squareSize, hurt ? colours.hurt : colours.square))

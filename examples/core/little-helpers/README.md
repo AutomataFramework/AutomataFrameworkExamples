@@ -8,9 +8,11 @@ what the square is doing now ("Doing now: Walking › Opening").
 Walk with the arrow keys (or a gamepad's stick, or the on-screen stick under your left thumb) and dash with Space
 (or the pad's A, or "Dash").
 
-- **Use and Next.** By a thing, a hint shows what Use does: E on a keyboard, the pad's X, or a button you tap. With
-  the sign and the chest both in reach, the nearest thing is lit; Tab (the pad's RB) lights the next action, and
-  holding it jumps to the other thing. On a touch screen you tap the hint you want, or the other thing's ring.
+- **Use and Next.** By a thing, a hint shows what Use does: E on a keyboard, the pad's X, or a button you tap. The
+  sign has two actions: "Read" lights its board, "Turn it" turns it to point the other way. With the sign and the
+  chest both in reach, the nearest thing is lit; Tab (the pad's RB) lights the next action, rolling from the sign's
+  last action on to the chest, and holding it jumps to the other thing. On a touch screen you tap the hint you want,
+  or the other thing's ring.
 - **Hold to open.** The chest opens only while Use is held; let go and its ring drains.
 
 The Spanish words were written by a machine. No native speaker has checked them yet.
@@ -40,10 +42,10 @@ Each of core's game helpers is used where a game would otherwise write it by han
 - **`randomInteger`** (`game.ts`, `launchStar`): where the star lands, from the game's own dice, so a replay lands it
   in the same place.
 - **`hint`, `nextLit`, `heldTicks`** (`game.ts`, `useThings`): each tick the game says which actions are in reach and
-  where; `nextLit` moves the light on a tap of Next and jumps to the next thing on a hold. The lit hint is in the
-  store, so replays agree. The shell draws the marker, the buttons and the hold ring. The chest's hint carries how far
-  it is opened (`hold`).
-- **`popup`** (`game.ts`): reading the sign shows its words.
+  where (the sign's two, the chest's one); `nextLit` moves the light on a tap of Next and jumps to the next thing on
+  a hold. The lit hint is in the store, so replays agree. The shell draws the marker, the buttons and the hold ring.
+  The chest's hint carries how far it is opened (`hold`). Read and Turn it change the sign itself (`sign`, kept on its
+  entity), so neither needs words on the screen.
 
 The files in `public/`, set up in `config/` and shown in `screens/`:
 
@@ -67,4 +69,4 @@ and let a parent state take what its children share.
   the systems hold the rules), **data-driven** (the controls, the screens, the HUD and the words are files) and
   **separation of concerns** (the rules never see the screen; only `picture.ts` and `page.ts` do).
 - **Design: Observer** (the HUD and the "Doing now" line listen to the store) and **Memento** (a save holds both
-  stacks; a kept round plays again for the replay).
+  stacks and the sign as it was left; a kept round plays again for the replay).

@@ -13,7 +13,6 @@ import {
   lose,
   nearestIndex2D,
   nextLit,
-  popup,
   position2D,
   randomInteger,
   set,
@@ -85,7 +84,9 @@ const [riseHeight, markerHeight] = [78, 204]
 // The things in the world are entities: the square, the chest, the sign, the spike and the star.
 export const walker = trait('walker')
 export const chest = trait('chest', { open: false as boolean })
-export const sign = trait('sign')
+/** The sign, with two actions: Read lights its board for good, Turn it turns it to face the other way. Both are kept
+ * on the entity, so a save and a replay hold them. */
+export const sign = trait('sign', { read: false as boolean, turned: false as boolean })
 export const spike = trait('spike')
 /** The star's flight: from where, how high it rises first, to where, and the ticks the rise and the flight end on. */
 type Flight = { fromX: number; fromY: number; rise: number; toX: number; toY: number; risesUntil: number; landsAt: number }
@@ -250,7 +251,7 @@ function inReach(state: Play): Usable[] {
   const from = middleOf(squareAt(state))
   const things: Usable[] = []
   state.world.query(chest, position2D).readEach(([kept, at]) => void (kept.open || things.push({ name: 'chest', at: { ...at }, actions: ['open'] })))
-  state.world.query(position2D, sign).readEach(([at]) => void things.push({ name: 'sign', at: { ...at }, actions: ['read'] }))
+  state.world.query(position2D, sign).readEach(([at]) => void things.push({ name: 'sign', at: { ...at }, actions: ['read', 'turn'] }))
   const near = things.filter((thing) => Math.abs(thing.at.x - from.x) < reachPx)
   const ordered: Usable[] = []
   while (near.length > 0) ordered.push(...near.splice(nearestIndex2D(from, near.map((thing) => ({ x: thing.at.x, y: from.y }))), 1))
@@ -281,7 +282,8 @@ function useThings(state: Play): void {
   state.store.setKey('reach', names)
   const chosen = all[lit]
   if (!chosen || !wasPressed('use')) return
-  if (chosen.action === 'read') popup('signSays')
+  if (chosen.action === 'read') state.world.query(sign).updateEach(([board]) => void (board.read = true))
+  else if (chosen.action === 'turn') state.world.query(sign).updateEach(([board]) => void (board.turned = !board.turned))
   else if (moving.isIn(state.game.moving, 'onFoot')) withStack(state, 'moving', (subject) => moving.push(subject.stack, 'opening', subject))
 }
 
