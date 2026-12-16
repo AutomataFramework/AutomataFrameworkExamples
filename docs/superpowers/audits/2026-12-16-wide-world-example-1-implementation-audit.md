@@ -1,10 +1,13 @@
-c0e535a FAIL: 1 important
+ba52b61 PASS
 
 - Task: review Examples #96 (step 10c unit S10c-2, the Wide world example and every core example filling its frame),
-  lane 2, round 1.
-- Last commit: c0e535a examined (2026-12-16 13:34 UTC by this container's `date`).
-- Next step: the builder fixes I1 and messages this reviewer, who reads only the fix diff and rewrites line 1.
-- Open decisions: none of the owner's.
+  lane 2, round 2.
+- Last commit: ba52b61 rechecked (2026-12-16 13:43 UTC by this container's `date`); c0e535a examined first.
+- Next step: the builder cherry-picks this file; a clean pick of an audit file keeps the PASS.
+- Open decisions: none of the owner's. What is left over is at the end of round 1, for queue rows.
+
+Round 1, at c0e535a, is everything down to "Left over". Round 2 is "Recheck at ba52b61" at the end, and its PASS
+is the one line 1 carries.
 
 # Wide world example: implementation audit 1
 
@@ -158,3 +161,39 @@ mean nothing; the places and sizes beside them are right and are what this audit
 - N6: a case that holds "no black corner" for the other ten examples.
 - Music and sounds' fill is very dark round a dark game: the owner's look at the slice end.
 - Examples CI plays no piece 1 case and no WebKit (Pre-existing).
+
+## Recheck at ba52b61
+
+Line 1 was `c0e535a FAIL: 1 important`. Read: the fix diff c0e535a..ba52b61 only: 05dc8cf (this file, cherry-picked,
+McThayDT author and committer) and ba52b61 (the fix). Installed, rebuilt and played at ba52b61.
+
+- **I1, fixed.** `howTo` is one sentence shorter in the six `messages/*.json`; nothing else of the example changed.
+  Measured again by `probe.cjs` at 640 by 360, Normal text (`recheck/log.txt`): the menu's list does not scroll;
+  "New game" 126,162 388 by 44 and "Settings" 126,211 388 by 44, whole in the game's box 0,52 640 by 212 with 8.7 px
+  under the second button. The same numbers in Spanish ("Juego nuevo", "Ajustes"). On the small phone upright, the
+  tablet both ways and the computer the menu fits as before.
+- **Its check.** `core/wide-world-menu-fits-in-212-box-en` and `-es` (phone profile at 640 by 360: both buttons whole
+  in the game's box, and no parent of them scrolls), each with its feature-map row and its id in piece 1. Both pass
+  at ba52b61, played by me one at a time. The builder reports both fail on c0e535a's words with "Settings" at
+  126,233 388 by 44, which is the place I measured in round 1; I did not replay the old words.
+- **Scope.** The diff touches the six message files, `harness/cases/core/wide-world.ts`, `harness/pieces.ts` and
+  `docs/superpowers/features.md`, as the finding allowed. No exported symbol changed; Reaches stands.
+- Still true, not a finding: at Bigger text 2 forced through the kept settings (no player can reach it in this
+  example) the 212 px box's menu scrolls (list 201 px in 163) and "Settings" is cut. For whoever adds an
+  accessibility screen here.
+- Nits N1 to N6 stand, noted; none was in the fix's scope.
+
+Runs at ba52b61, mine (cloud container, Node 22, Chromium on SwiftShader):
+
+- `pnpm lint`: clean. `bun check`: no type errors in 121 files. `bun test`: 263 pass, 0 fail (it holds the six
+  languages' keys, the CJK letters of the new words, the feature map and the pieces list).
+- The two new cases: 2 of 2 pass. `probe.cjs` over five sizes, English and Spanish: 20 of 20 looks reach the win
+  card, no two controls meet. Piece 1 whole was not run again: the fix changes words only, and it ran 195 of 195 at
+  c0e535a.
+- CI at ba52b61, every job ended: `plan`, `rules`, `commit-authors`, `static`, `checks`, `games`, `ruken`, `gate`
+  (run 49809696214) and `preview` (run 49809696337), all `success`. None plays a piece 1 case, as before.
+- The pull request: head ba52b61, draft, the preview link line in place, last line "Requested by **McThayDT**".
+
+Edge cases at ba52b61: the smallest phone's line is now PASS (the menu fits the 212 px box). Leaving mid-request
+and the slow and failed files stand as run at c0e535a (the fix does not touch what they exercise). The WebKit line
+stands as written: not run here and by no CI job of this repo; assumed to pass, not tested.
