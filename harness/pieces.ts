@@ -187,6 +187,8 @@ export const pieces: string[][] = [
     'core/wide-world-lines-phone',
     'core/wide-world-lines-tablet',
     'core/wide-world-lines-computer',
+    'core/wide-world-menu-fits-in-212-box-en',
+    'core/wide-world-menu-fits-in-212-box-es',
     'core/wide-world-controls-apart-in-212-box-phone',
     'core/wide-world-controls-apart-in-212-box-tablet',
     'core/wide-world-same-replay-two-shapes-phone',

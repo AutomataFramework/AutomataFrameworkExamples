@@ -310,6 +310,42 @@ export const cases: Case[] = [
       }
     },
   })),
+  ...([
+    ['en', 'English', 'Go on', ['New game', 'Settings']],
+    ['es', 'Español', 'Seguir', ['Juego nuevo', 'Ajustes']],
+  ] as const).map(
+    ([code, language, goOn, names]): Case => ({
+      id: `core/wide-world-menu-fits-in-212-box-${code}`,
+      slice: 'core',
+      check: `In ${code === 'en' ? 'English' : 'Spanish'}, in the example's 212 px box (640 by 360 with the top bar and the strip), the menu does not scroll and "${names[0]}" and "${names[1]}" are each whole in the game's box.`,
+      kind: 'page',
+      game: example,
+      profile: 'phone',
+      async run(page) {
+        await page.setViewportSize({ width: 640, height: 360 })
+        await reaches(page, 'pick-language')
+        await press(page, page.getByText(language, { exact: true }).first())
+        await press(page, button(page, goOn))
+        await reaches(page, 'menu')
+        await closeNotice(page)
+        const gameBox = await boxOf(page.locator('[data-automata="box"]'), "game's box")
+        if (Math.round(gameBox.height) > 220) throw new Error(`The game's box is ${gameBox.height} px high, not about 212: the case proves nothing.`)
+        for (const name of names) {
+          // oxlint-disable-next-line no-await-in-loop -- one button after the other
+          const one = await boxOf(button(page, name), `"${name}"`)
+          if (!whole(one, gameBox)) throw new Error(`"${name}" ${said(one)} is not whole in the game's box ${said(gameBox)}.`)
+        }
+        // The menu's own list must not scroll: a button scrolled to is still under the fade before the scroll.
+        const over = await button(page, names[0]).evaluate((start) => {
+          for (let part = start.parentElement; part; part = part.parentElement)
+            if (part.scrollHeight > part.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(part).overflowY))
+              return part.scrollHeight - part.clientHeight
+          return 0
+        })
+        if (over > 0) throw new Error(`The menu's list scrolls: it is ${over} px taller than its room.`)
+      },
+    }),
+  ),
   ...(['phone', 'tablet'] as ProfileName[]).map(
     (profile): Case => ({
       id: `core/wide-world-controls-apart-in-212-box-${profile}`,

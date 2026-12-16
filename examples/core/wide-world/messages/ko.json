@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "gameName": "넓은 세계",
-  "howTo": "걷고 뛰어서 깃발까지 가세요. 휴대폰을 돌리거나 창을 넓히면 세계가 더 보여요. 선을 누르면 모든 화면에 보이는 부분이 보여요.",
+  "howTo": "걷고 뛰어서 깃발까지 가세요. 화면이 넓으면 세계가 더 보여요. 선을 누르면 모든 화면에 보이는 부분이 보여요.",
   "stars": "별",
   "move": "이동",
   "jump": "점프",

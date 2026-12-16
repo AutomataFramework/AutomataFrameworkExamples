@@ -214,6 +214,8 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, sideways and upright, a tap on the on-screen "Lines" draws a dashed line round a box of the game's own shape, whole on screen; a second tap takes it away | `harness/cases/core/wide-world.ts` | `core/wide-world-lines-phone` |
 | The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-lines-tablet` |
 | On the computer, L and then a pad's Y each turn "Lines" on and off, the box of the game's own shape whole on screen | `harness/cases/core/wide-world.ts` | `core/wide-world-lines-computer` |
+| In English, in the example's 212 px box (640 by 360), the menu does not scroll and "New game" and "Settings" are each whole | `harness/cases/core/wide-world.ts` | `core/wide-world-menu-fits-in-212-box-en` |
+| In Spanish, in the example's 212 px box (640 by 360), the menu does not scroll and "Juego nuevo" and "Ajustes" are each whole | `harness/cases/core/wide-world.ts` | `core/wide-world-menu-fits-in-212-box-es` |
 | On the small phone, in the example's 212 px box (640 by 360), the stick, "Jump" and "Lines" are each whole and no two meet | `harness/cases/core/wide-world.ts` | `core/wide-world-controls-apart-in-212-box-phone` |
 | The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-controls-apart-in-212-box-tablet` |
 | On the small phone, a walk to the flag wins; its replay, watched sideways and then upright, ends on the round's own state hash both times | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-phone` |
