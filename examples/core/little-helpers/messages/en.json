@@ -1,0 +1,22 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Little helpers",
+  "howTo": "Open the chest, catch the star and keep it till the time is up. Mind the spike.",
+  "hearts": "Hearts",
+  "time": "Time",
+  "move": "Move",
+  "dash": "Dash",
+  "use": "Use",
+  "next": "Next",
+  "chest": "Chest",
+  "sign": "Sign",
+  "open": "Open",
+  "read": "Read",
+  "signSays": "Keep the star till the time is up.",
+  "doingNow": "Doing now:",
+  "standing": "Standing",
+  "walking": "Walking",
+  "dashing": "Dashing",
+  "opening": "Opening",
+  "hurt": "Hurt"
+}

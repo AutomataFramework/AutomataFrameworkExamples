@@ -1,0 +1,22 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Pequeñas ayudas",
+  "howTo": "Abre el cofre, atrapa la estrella y guárdala hasta que acabe el tiempo. Cuidado con el pincho.",
+  "hearts": "Corazones",
+  "time": "Tiempo",
+  "move": "Mover",
+  "dash": "Impulso",
+  "use": "Usar",
+  "next": "Siguiente",
+  "chest": "Cofre",
+  "sign": "Cartel",
+  "open": "Abrir",
+  "read": "Leer",
+  "signSays": "Guarda la estrella hasta que acabe el tiempo.",
+  "doingNow": "Haciendo ahora:",
+  "standing": "De pie",
+  "walking": "Andando",
+  "dashing": "Lanzándose",
+  "opening": "Abriendo",
+  "hurt": "Herido"
+}

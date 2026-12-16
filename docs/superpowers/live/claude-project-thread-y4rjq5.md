@@ -1,0 +1,4 @@
+- Task: S10a-2, the Little helpers example (Framework spec 2026-12-16-step-10a-game-helpers-design.md, criterion 23)
+- Last commit: (this commit) example, its Node tests and README on framework preview 226; 20:05 UTC 12-16
+- Next step: harness cases (states by keys, pad, touch; save while Opening; replay; 212 box measures), feature rows, draft PR
+- Open decisions: none (the "Doing now" line is built as board 4 draws it, owner 19:59 UTC)

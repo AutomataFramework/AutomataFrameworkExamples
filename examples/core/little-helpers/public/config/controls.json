@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "controls",
+  "kind": "controls",
+  "actions": [
+    {
+      "id": "move",
+      "label": "move",
+      "kind": "stick",
+      "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+      "pad": ["stick:left", "dpad"]
+    },
+    {
+      "id": "dash",
+      "label": "dash",
+      "kind": "button",
+      "keys": ["Space"],
+      "pad": ["button:0"]
+    },
+    {
+      "id": "use",
+      "label": "use",
+      "kind": "button",
+      "keys": ["KeyE"],
+      "pad": ["button:2"],
+      "touch": false
+    },
+    {
+      "id": "next",
+      "label": "next",
+      "kind": "button",
+      "keys": ["Tab"],
+      "pad": ["button:5"],
+      "touch": false
+    }
+  ],
+  "players": []
+}
