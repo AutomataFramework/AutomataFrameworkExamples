@@ -1,0 +1,17 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Cámbialo en vivo",
+  "howTo": "Atrapa las estrellas. Luego elige otro archivo, o cambia el texto, y mira cómo cambia el juego.",
+  "stars": "Estrellas",
+  "move": "Mover",
+  "pickAFile": "Elige un archivo",
+  "fileText": "El texto del archivo",
+  "calmNight": "Noche tranquila",
+  "busyDay": "Día movido",
+  "giantSquare": "Cuadrado gigante",
+  "oneWithAMistake": "Uno con un error",
+  "allGood": "Todo bien.",
+  "gameUsesThis": "El juego ya usa esto.",
+  "lineIs": "Línea {line}:",
+  "keepsLastGood": "El juego sigue con el último archivo bueno."
+}

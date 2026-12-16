@@ -7,7 +7,7 @@ import { smallExamples } from '../../harness/examples.ts'
 describe('the small examples', () => {
   test('each is named for its folder in its automata.json', () => {
     const found = smallExamples()
-    expect(found.map((e) => e.id)).toEqual(['core/move-with-anything', 'core/music-and-sounds', 'core/open-a-window', 'core/page-around-the-game', 'core/record-and-replay', 'core/save-and-come-back', 'core/say-hello', 'core/settings-for-everyone'])
+    expect(found.map((e) => e.id)).toEqual(['core/change-it-live', 'core/move-with-anything', 'core/music-and-sounds', 'core/open-a-window', 'core/page-around-the-game', 'core/record-and-replay', 'core/save-and-come-back', 'core/say-hello', 'core/settings-for-everyone'])
     for (const example of found) {
       const manifest = JSON.parse(readFileSync(join(example.source, 'public', 'automata.json'), 'utf8')) as { id: string }
       expect(manifest.id).toBe(example.id.split('/')[1] ?? '')
@@ -37,7 +37,8 @@ describe('the small examples', () => {
       expect(code).toMatch(/\bstate\.store\.setKey\(/)
       expect(code).toMatch(/\bsystems: \{/)
       expect(code).toMatch(/\bset\('[a-z-]+'/)
-      expect(code).toMatch(/^startGame\(game\b/m)
+      // Kept as it is given back, the game's door for a changed file goes to the page around it (Change it live).
+      expect(code).toMatch(/^(const \{ changeContent \} = )?startGame\(game\b/m)
       // The old way: one array or object of things kept in the state, or the bare loop with no page around it.
       expect(code).not.toMatch(/\brun\(game\)/)
     }

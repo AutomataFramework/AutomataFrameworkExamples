@@ -1,0 +1,25 @@
+{
+  "description": "The rooms the square walks between, left to right. Leave out format, id and kind: every file has them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rooms"],
+  "properties": {
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "music", "background", "x", "width", "color"],
+        "properties": {
+          "name": { "description": "The room's name.", "type": "string", "minLength": 1, "examples": ["Garden"] },
+          "music": { "description": "The id of the music in automata.json.", "type": "string", "examples": ["garden-music"] },
+          "background": { "description": "The id of its background sound.", "type": "string", "examples": ["birds"] },
+          "x": { "description": "Where the room starts, in pixels from the left.", "type": "number", "minimum": 0, "examples": [0] },
+          "width": { "description": "How wide the room is, in pixels.", "type": "number", "minimum": 1, "examples": [320] },
+          "color": { "description": "The room's floor colour.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "examples": ["#16261c"] }
+        }
+      }
+    }
+  }
+}

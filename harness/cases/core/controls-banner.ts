@@ -44,8 +44,14 @@ async function stripUnderGame(page: Page, want: { slide: string; name: string })
   const height = viewport.width < 720 ? 96 : 64
   if (Math.round(under.height) !== height)
     throw new Error(`The strip is ${under.height} px high on a page ${viewport.width} px wide, not ${height} px.`)
-  if (Math.round(under.y + under.height) !== viewport.height)
-    throw new Error(`The strip ends at ${under.y + under.height} px, not at the bottom of the page (${viewport.height} px).`)
+  // The bottom of the part the game is put in: the page, or an example's own column for it (Change it live's pane sits
+  // under the game when the screen is upright).
+  const bottom = await page.evaluate(() => {
+    const root = document.querySelector('.automata-top-bar')?.parentElement
+    return !root || root === document.body ? window.innerHeight : root.getBoundingClientRect().bottom
+  })
+  if (Math.round(under.y + under.height) !== Math.round(bottom))
+    throw new Error(`The strip ends at ${under.y + under.height} px, not at the bottom of the game's part of the page (${bottom} px).`)
   if (under.y < canvas.y + canvas.height - 1)
     throw new Error(`The strip's top (${under.y} px) is over the game, whose bottom is at ${canvas.y + canvas.height} px.`)
   if (bar.y + bar.height > canvas.y + 1)
