@@ -1,4 +1,0 @@
-- Task: S10a-2, the Little helpers example (Framework spec 2026-12-16-step-10a-game-helpers-design.md, criterion 23)
-- Last commit: a517271 (sign's Read and Turn it); this commit adds the 20 harness cases and feature rows; 20:21 UTC 12-16
-- Next step: move the other core examples onto the helpers, shoot board 4 beside the mockup, open the draft PR
-- Open decisions: none (sign: Read lights it, Turn it turns it, no pop-up: lead 20:11 UTC; line as drawn: owner 19:59)
