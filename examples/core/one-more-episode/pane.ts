@@ -6,8 +6,9 @@ import { type BreakDone, type EditionId, askToBreak, editions, keepEdition } fro
 import { word } from './words.ts'
 
 // The game's column is as wide as its picture can be beside the pane: the top bar (52 px) and the controls strip
-// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9. A pane 260 px wide or less
-// (a small frame, as on the site) puts the edition buttons one over the other, so neither name is cut.
+// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9. A pane whose room inside
+// its padding is 260 px or less (a pane up to about 280 px; a small frame, as on the site) puts the edition buttons
+// one over the other, so neither name is cut while the pane is about 159 px wide or more.
 const styles = `
 html,body{margin:0;height:100%;background:#000}
 .episode-page{position:fixed;inset:0;display:flex;flex-direction:column;background:#14151f;color:#fff;
