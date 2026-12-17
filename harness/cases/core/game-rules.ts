@@ -109,13 +109,22 @@ async function layout(page: Page, width: number, height: number, spanish = false
   close(rule.width, expectedWidth)
   close(key.x, 0.7 * size)
   close(key.y - game.y, 0.7 * size)
-  close(rule.x, key.x)
+  const row = game.height <= 260
+  close(rule.x, row ? key.x + key.width + 0.4 * size : key.x)
+  close(rule.y, row ? key.y : key.y + key.height + 0.4 * size)
   close(rule.height, 2.2 * size)
-  close(chimes.y, key.y)
+  // The rule below the key can come within 8 px of Chimes on a narrow phone.
+  const crowded = !row && rule.y - key.y - chimes.height < 8 && rule.x + rule.width + 8 > pause.x - 8 - chimes.width
+  close(chimes.y, crowded ? pause.y + pause.height + 8 : key.y)
   close(pause.x, width - 48 - 0.7 * size)
-  close(rule.y + rule.height - game.y, 5.5 * size)
-  close(chimes.x + chimes.width, width - 48 - 1.2 * size)
-  assert(chimes.x > key.x + key.width && pause.x > chimes.x + chimes.width)
+  close(rule.y + rule.height - game.y, (row ? 2.9 : 5.5) * size)
+  if (crowded) {
+    close(chimes.x, rule.x + rule.width + 8)
+    assert(chimes.x >= rule.x + rule.width + 8 && chimes.y >= pause.y + pause.height + 8)
+  } else {
+    close(chimes.x + chimes.width, width - 48 - 1.2 * size)
+    assert(chimes.x > key.x + key.width && pause.x > chimes.x + chimes.width)
+  }
   const scale = Math.min(width / 640, game.height / 360)
   const gate = width === 820
   close(marker.x + marker.width / 2, width / 2 + (gate ? 190 : -20) * scale)

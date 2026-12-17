@@ -13,7 +13,7 @@ import { looksApart, newGame, press, reaches, startAt } from '../../screen.ts'
 
 type Thing = { position2D: { x: number; y: number }; walker?: unknown }
 type Inputs = { down: string[]; sticks: Record<string, [number, number]> }
-type Seen = { scale: number; canvas: { left: number; top: number; width: number; height: number }; view: { left: number; top: number } }
+type Seen = { scale: number; origin: [number, number] }
 type Replay = { tick: number; last: number; same: boolean | null }
 type Shell = {
   send(event: string): void
@@ -49,12 +49,13 @@ const button = (page: Page, name: string): Locator => page.getByRole('button', {
 
 const said = (box: Box): string => `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}`
 
-/** Where the part always seen is on the page, from the test API's `view()`: the scale, the canvas's box and the view. */
+/** Where the part always seen is on the page, using the exact origin. The view edges round out to whole game pixels. */
 async function alwaysSeen(page: Page): Promise<Box> {
   const seen = await shell(page, (automata) => automata.view())
+  const box = await boxOf(page.locator('[data-automata="box"]'), "game's box")
   return {
-    x: seen.canvas.left - seen.view.left * seen.scale,
-    y: seen.canvas.top - seen.view.top * seen.scale,
+    x: box.x + seen.origin[0],
+    y: box.y + seen.origin[1],
     width: size.width * seen.scale,
     height: size.height * seen.scale,
   }
@@ -103,14 +104,19 @@ function turns(page: Page): [Way, Way] {
 /** Turns the page to `way` and waits until the picture has been fitted to it. */
 async function turn(page: Page, way: { width: number; height: number }): Promise<void> {
   await page.setViewportSize(way)
+  await frames(page, 6)
+}
+
+async function frames(page: Page, count: number): Promise<void> {
   // Frames, not ticks: the game's clock stands still on the win card while its replay shows.
   await page.evaluate(
-    () =>
+    (count) =>
       new Promise<void>((done) => {
-        let left = 6
+        let left = count
         const next = () => (--left === 0 ? done() : requestAnimationFrame(next))
         requestAnimationFrame(next)
       }),
+    count,
   )
 }
 
@@ -128,6 +134,7 @@ async function linesByOnePress(page: Page, how: string, pressLines: () => Promis
   if (await linesShow(page)) throw new Error(`Before ${how}, the line already shows.`)
   await pressLines()
   await ticks(page, 4)
+  await frames(page, 2)
   if (!(await game(page)).lines) throw new Error(`${how} did not turn "Lines" on.`)
   if (!(await linesShow(page))) throw new Error(`After ${how}, "Lines" is on but no line shows at the part's corner.`)
   const always = await alwaysSeen(page)
@@ -137,6 +144,7 @@ async function linesByOnePress(page: Page, how: string, pressLines: () => Promis
     throw new Error(`After ${how}, the lined part is ${said(always)}, not the game's own shape (640 by 360).`)
   await pressLines()
   await ticks(page, 4)
+  await frames(page, 2)
   if ((await game(page)).lines || (await linesShow(page))) throw new Error(`A second ${how} did not turn "Lines" off.`)
 }
 

@@ -204,6 +204,35 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | At Bigger text 2 with the dyslexia-friendly letters, in the 212 px box and on a small phone held upright, every star is drawn clear of the HUD's chips | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-stars-clear-of-hud` |
 | In a frame as small as the site's on a computer (pane about 205 px wide), "Standard" and "Deluxe" stack, each whole and uncut | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-narrow-pane` |
 
+## Little helpers (`core`, step 10a, `examples/core/little-helpers`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| Carry the star to the door and leave before time runs out. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-door` |
+| Check the hearts and watch the square move and the countdown change on the phone. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-seen-apart-phone` |
+| Check the hearts and watch the square move and the countdown change on the tablet. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-seen-apart-tablet` |
+| Check the hearts and watch the square move and the countdown change on the computer. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-seen-apart-computer` |
+| Dash, interrupt a hold, open the chest, catch the star and hit the spike using keys. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-every-state-by-keys` |
+| Dash, interrupt a hold, open the chest, catch the star and hit the spike using a gamepad. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-every-state-by-pad` |
+| Dash, interrupt a hold, open the chest, catch the star and hit the spike using phone touch controls. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-every-state-by-touch-phone` |
+| Dash, interrupt a hold, open the chest, catch the star and hit the spike using tablet touch controls. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-every-state-by-touch-tablet` |
+| Save while opening on the phone, reload and finish the partial hold. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-save-while-opening-phone` |
+| Save while opening on the tablet, reload and finish the partial hold. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-save-while-opening-tablet` |
+| Save while opening on the computer, reload and finish the partial hold. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-save-while-opening-computer` |
+| Lose three hearts on the phone and replay to the same state hash. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-same-replay-phone` |
+| Lose three hearts on the tablet and replay to the same state hash. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-same-replay-tablet` |
+| Lose three hearts on the computer and replay to the same state hash. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-same-replay-computer` |
+| At 360 × 640 check the HUD, disjoint 44 px touch targets and the opening ring. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-phone-upright-en-normal` |
+| At Bigger text 2 the timer clears Dash and Pause, and both markers still work. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-phone-upright-bt2` |
+| In the 183 px box the HUD clears the stick. Hold Open by touch, then read the sign and walk away to see its message. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-phone-sideways-touch` |
+| In the 183 px box the Hold chip and leader clear the action bar. Hold E, read the sign and walk away to reveal the message. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-phone-sideways-keyboard-hold` |
+| At 820 × 1180 tap the chest marker and hold Open above Dash. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-tablet-upright` |
+| At 1024 × 768 open the chest and read the sign using the touch row. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-tablet-sideways` |
+| At 1280 × 720 cycle with Tab, hold E and check the hint and object clearances. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-computer-keyboard` |
+| Read the Spanish HUD and open the chest by touch at Bigger text 2. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-spanish-upright` |
+| In Spanish hold E in the 183 px box. Mantener clears the HUD and the sign. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-spanish-keys` |
+| Repeat in Spanish at Bigger text 2. The Hold chip clears the bar and both objects. | `harness/cases/core/little-helpers.ts` | `core/little-helpers-spanish-keys-bigger` |
+
 ## Core game rules (`core`, step 10a-events, `examples/core/game-rules`)
 
 | Journey | Case file | Case |
@@ -272,6 +301,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Record and replay, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-phone` |
 | Record and replay, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-tablet` |
 | Record and replay, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-computer` |
+| Little helpers keeps the controls strip below the game on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-little-helpers-phone` |
+| Little helpers keeps the controls strip below the game on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-little-helpers-tablet` |
+| Little helpers keeps the controls strip below the game on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-little-helpers-computer` |
 | Game rules on the phone keeps the Touch strip below the game after the first press. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-game-rules-phone` |
 | Game rules on the tablet keeps the Touch strip below the game after the first press. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-game-rules-tablet` |
 | Game rules on the computer keeps the Keyboard and mouse strip below the game after the first press. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-game-rules-computer` |

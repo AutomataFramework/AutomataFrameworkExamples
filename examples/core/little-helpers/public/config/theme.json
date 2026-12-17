@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "theme",
+  "kind": "theme",
+  "colours": {
+    "page": "#14151f",
+    "words": "#e9edf2",
+    "muted": "#b9c2ce",
+    "button": "#303444",
+    "buttonWords": "#e9edf2",
+    "primary": "#7fd1ff",
+    "primaryWords": "#14151f",
+    "line": "#3a3f52",
+    "focus": "#ffd23f"
+  }
+}

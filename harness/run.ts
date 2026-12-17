@@ -35,8 +35,8 @@ function buildSmallExamples(): void {
   }
 }
 
-async function play(selected: Case[]): Promise<boolean> {
-  const browser = selected.some((c) => c.kind === 'page') ? await launch() : null
+async function play(selected: Case[], swiftshader: boolean): Promise<boolean> {
+  const browser = selected.some((c) => c.kind === 'page') ? await launch(process.env, swiftshader ? 'swiftshader' : 'default') : null
   let passed = 0
   try {
     for (const c of selected) {
@@ -97,7 +97,7 @@ async function main(args: string[]): Promise<number> {
   const pieceNumber = flag('--piece')
   const caseId = flag('--case')
   const wanted = caseId ? [caseId] : pieceNumber ? piece(Number(pieceNumber)) : all.map((c) => c.id)
-  // An example name runs its device cases together. A full slice/case id still selects exactly one case.
+  // An example name (e.g. --case little-helpers) runs its device cases together. A full slice/case id still selects exactly one case.
   const selected = all.filter((c) => wanted.includes(c.id) ||
     (caseId && !caseId.includes('/') && c.kind === 'page' && c.game === `examples/${c.slice}-${caseId}`))
   // An empty run proves nothing, so it fails.
@@ -105,7 +105,7 @@ async function main(args: string[]): Promise<number> {
     console.log(`No case matches ${caseId ?? `piece ${pieceNumber}`}.`)
     return 1
   }
-  return (await play(selected)) ? 0 : 1
+  return (await play(selected, args.includes('--swiftshader'))) ? 0 : 1
 }
 
 process.exitCode = await main(process.argv.slice(2))

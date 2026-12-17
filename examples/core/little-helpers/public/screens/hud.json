@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "hud",
+  "kind": "hud",
+  "items": [
+    { "type": "count", "icon": "heart", "of": 3, "shows": "game.hearts", "label": "hearts", "where": "top-left" },
+    { "type": "bar", "shows": "game.dashBar", "label": "dash", "where": "top-left" },
+    { "type": "text", "as": "time", "shows": "game.timeLeft", "label": "time", "where": "top" }
+  ]
+}
