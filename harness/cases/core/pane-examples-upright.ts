@@ -160,10 +160,44 @@ async function squareClearOfStick(page: Page, example: (typeof examples)[number]
   }
 }
 
+/**
+ * Full screen keeps the how-to-play strip, held upright and sideways, as in every other example (owner card
+ * 2026-12-17 00:05 UTC, "Yes, like the other examples"): the part the top bar puts full screen holds the strip, which
+ * is whole on the screen at its height; leaving full screen puts the page back.
+ */
+async function fullScreenKeepsStrip(page: Page, example: (typeof examples)[number]): Promise<void> {
+  for (const view of [{ width: 360, height: 640 }, { width: 640, height: 360 }]) {
+    // oxlint-disable-next-line no-await-in-loop -- one size at a time
+    await page.setViewportSize(view)
+    // oxlint-disable-next-line no-await-in-loop
+    await page.waitForTimeout(400)
+    const where = `${example.name} at ${view.width} by ${view.height} in full screen`
+    // oxlint-disable-next-line no-await-in-loop
+    await page.locator('.automata-top-bar button').first().click()
+    // oxlint-disable-next-line no-await-in-loop
+    await page.waitForFunction(() => document.fullscreenElement !== null, undefined, { timeout: 5000 })
+    // oxlint-disable-next-line no-await-in-loop
+    await page.waitForTimeout(400)
+    // oxlint-disable-next-line no-await-in-loop
+    const seen = await page.evaluate(() => {
+      const band = document.querySelector('.automata-controls-banner')
+      const full = document.fullscreenElement
+      const at = band?.getBoundingClientRect()
+      return { holds: !!band && !!full && full.contains(band), at: at ? { y: at.y, height: at.height, bottom: at.bottom } : null, screen: innerHeight }
+    })
+    if (!seen.holds) throw new Error(`${where}: the controls strip is outside the part put full screen.`)
+    if (!seen.at || seen.at.height < 63 || seen.at.y < 0 || seen.at.bottom > seen.screen + 0.5) throw new Error(`${where}: the controls strip ${JSON.stringify(seen.at)} is not whole on the screen.`)
+    // oxlint-disable-next-line no-await-in-loop
+    await page.locator('.automata-top-bar button').first().click()
+    // oxlint-disable-next-line no-await-in-loop
+    await page.waitForFunction(() => document.fullscreenElement === null, undefined, { timeout: 5000 })
+  }
+}
+
 export const cases: Case[] = examples.map((example) => ({
   id: `core/pane-examples-upright-${example.name}`,
   slice: 'core',
-  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone; One more episode's grows into a taller page's spare room, never 256 to 279 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860, 360 by 570, 320 by 568) the game gives way, never under 16 by 9; the pane is always whole under it, and the controls strip whole under the game (Change it live) or under the pane at the page's bottom with no empty block over it (One more episode).`,
+  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone; One more episode's grows into a taller page's spare room, never 256 to 279 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860, 360 by 570, 320 by 568) the game gives way, never under 16 by 9; the pane is always whole under it, and the controls strip whole under the game (Change it live) or under the pane at the page's bottom with no empty block over it (One more episode); in full screen, upright and sideways, the strip stays whole on the screen.`,
   kind: 'page',
   game: `examples/core-${example.name}`,
   profile: 'phone',
@@ -174,6 +208,7 @@ export const cases: Case[] = examples.map((example) => ({
       // oxlint-disable-next-line no-await-in-loop
       await checkUpright(page, example, look)
     }
+    await fullScreenKeepsStrip(page, example)
     await squareClearOfStick(page, example)
   },
 }))
