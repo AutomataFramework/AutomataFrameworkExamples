@@ -1,6 +1,10 @@
 # Queue
 
-The work list, in roadmap order. The coordinator reads it on every wake and starts the next item whose wait is met whenever a writer place is free. One line per item: what it is, its lane, what it waits on, and where it stands (waiting, building, in review, merged).
+Use `docs/superpowers/queue.md` on Framework’s `main` for work order. This table tracks local work and its history.
+
+10a (helpers) remains postponed. Examples #101 closed as an unmerged draft. Next comes 10b.
+Release the whole examples batch only with explicit owner approval. After 14–14b, start with 3D and game work.
+Improve the editors as the game needs it, then return to the game and repeat.
 
 | Item | Lane | Waits on | Status |
 |---|---|---|---|

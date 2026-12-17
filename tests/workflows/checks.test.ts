@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
@@ -27,15 +28,35 @@ describe('lint and the typecheck in CI', () => {
     expect(run.indexOf('pnpm lint')).toBeGreaterThan(install)
     expect(run.indexOf('pnpm typecheck')).toBeGreaterThan(install)
   })
+})
 
-  test('the gate needs the static job: success on a code run, skipped on a docs-only run', () => {
-    const gate = job('gate')
-    expect(gate).toMatch(/needs: \[[^\]]*\bstatic\b[^\]]*\]/)
-    expect(gate).toContain('STATIC: ${{ needs.static.result }}')
-    expect(gate).toMatch(/echo "[^"]*static: \$STATIC/)
-    expect(gate).toContain(
-      'if [ "$DOCS" = true ]; then [ "$STATIC" = skipped ] || exit 1; else [ "$STATIC" = success ] || exit 1; fi',
-    )
+describe('the merge gate', () => {
+  const { jobs } = Bun.YAML.parse(ci) as {
+    jobs: { gate: { needs: string[]; steps: [{ run: string }] } }
+  }
+  const gate = jobs.gate
+  const passes = (env: Record<string, string>) => spawnSync('bash', ['-e', '-c', gate.steps[0].run], { env }).status === 0
+  const code = {
+    PLAN: 'success', EVENT: 'pull_request', AUTHORS: 'success', DOCS: 'false',
+    CHECKS: 'success', STATIC: 'success', HAS_GAMES: 'true', GAMES: 'success', HAS_RUKEN: 'true', RUKEN: 'success',
+  }
+
+  test('every job feeds the gate and an applicable job must succeed', () => {
+    expect(gate.needs.toSorted()).toEqual(Object.keys(jobs).filter((name) => name !== 'gate').sort())
+    expect(passes(code)).toBe(true)
+    for (const key of ['PLAN', 'CHECKS', 'STATIC', 'GAMES', 'RUKEN', 'AUTHORS']) {
+      expect(passes({ ...code, [key]: 'skipped' })).toBe(false)
+    }
+  })
+
+  test('only planned skips pass', () => {
+    const docs = { ...code, DOCS: 'true', CHECKS: 'skipped', STATIC: 'skipped', GAMES: 'skipped', RUKEN: 'skipped' }
+    expect(passes(docs)).toBe(true)
+    expect(passes({ ...docs, AUTHORS: 'failure' })).toBe(false)
+    expect(passes({ ...docs, STATIC: 'success' })).toBe(false)
+    expect(passes({ ...code, EVENT: 'push', AUTHORS: 'skipped' })).toBe(true)
+    expect(passes({ ...code, HAS_GAMES: 'false', GAMES: 'skipped' })).toBe(true)
+    expect(passes({ ...code, HAS_RUKEN: 'false', RUKEN: 'skipped' })).toBe(true)
   })
 })
 
