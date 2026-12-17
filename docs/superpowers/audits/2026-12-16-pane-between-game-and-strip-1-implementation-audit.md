@@ -1,9 +1,28 @@
-**b5c22d9 FAIL: 1 important**
+**a7ab04d PASS**
 
 Task: the one review of Examples #103 (One more episode: "Your edition" pane between the game and the strip, upright).
-Last commit judged: b5c22d9 (fix for I1). Next: the builder fixes R1 below; I recheck that diff only.
-Open decisions: the owner's, on the small leftover gap (R2). Rechecked 2026-12-17 00:04 UTC (`date -u`).
+Last commit judged: a7ab04d (fix for R1). Next: the builder cherry-picks this file, then ready and auto-merge.
+Open decisions: none. Rechecked 2026-12-17 00:12 UTC (`date -u`).
 Reviewer: Opus 5.5, medium (owner, 2026-12-16 23:46 UTC: "using opus for now"). Changed nothing but this file.
+
+## Recheck at a7ab04d
+
+Old line: `b5c22d9 FAIL: 1 important`. Read only the fix diff b5c22d9..a7ab04d (one commit, author and committer
+McThayDT): `pane.ts` (`.capped` holds the box at 255 px), the upright case (320x568 added; room = padding + 1 + 24 only
+where the box is 255), two `features.md` rows, one `owner-rules.md` line. CI at a7ab04d, watched to the end: gate,
+ruken, checks, static, games, plan, commit-authors, rules, preview: all success.
+
+- **R1 fixed.** Measured on the preview at a7ab04d (`m2.cjs`), break button's bottom to strip's top: 320x568 capped,
+  box 255, 22 px (was 55). 360x560 / 570 / 580 capped at 255: 14 / 24 / 34 px. Every other size as before: 10 px on
+  phones (360x640, 375x667, 390x844, 412x915, 360x600, 310x512), 24 px on the tablet (820x1180, 820x860).
+- **R2 settled by the owner.** Card "Where should the spare room go on phones taller than the mockup?", answered
+  2026-12-17 00:05 UTC with option 0, "The game grows into it", whose text reads "skipping the 260-279 px band that
+  cuts Settings": that is the owner's written OK for the up-to-24 px over the padding in that band (read from the
+  builder thread's card, not from a relay). Line added to `owner-rules.md`.
+- **N1 settled by the owner.** Card "Should One more episode keep its how-to-play strip in full screen?": "Yes, like
+  the other examples" (00:05 UTC). It is a Framework change and a later pin bump; this PR keeps today's behaviour, as
+  the coordinator decided. Not a blocker here.
+- **N2.** Check before ready that the body names the measured gaps and the owner's two answers.
 
 ## Recheck at b5c22d9
 
