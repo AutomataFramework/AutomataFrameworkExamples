@@ -204,6 +204,18 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | At Bigger text 2 with the dyslexia-friendly letters, in the 212 px box and on a small phone held upright, every star is drawn clear of the HUD's chips | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-stars-clear-of-hud` |
 | In a frame as small as the site's on a computer (pane about 205 px wide), "Standard" and "Deluxe" stack, each whole and uncut | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-narrow-pane` |
 
+## Core game rules (`core`, step 10a-events, `examples/core/game-rules`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the upright and sideways phone, take the key, ring the bell and open the gate by touch. The HUD and hints clear the controls even in the 212 px box. | `harness/cases/core/game-rules.ts` | `core/game-rules-phone` |
+| On the upright phone, the Spanish labels fit at Bigger text. | `harness/cases/core/game-rules.ts` | `core/game-rules-spanish` |
+| Try the locked gate on the upright tablet. Turn sideways and ring twice during the cooldown, then again when ready. | `harness/cases/core/game-rules.ts` | `core/game-rules-tablet` |
+| Walk to the bell with the gamepad stick and hold A for one chime. | `harness/cases/core/game-rules.ts` | `core/game-rules-pad` |
+| Use arrows, E and the mouse in the sideways phone box with the keyboard hint. | `harness/cases/core/game-rules.ts` | `core/game-rules-keyboard` |
+| Save from pause, reload the page and load from pause. The gate stays open and its firing tick stays unchanged after Use. | `harness/cases/core/game-rules.ts` | `core/game-rules-load` |
+| On the computer the Rules tab shows all five winners in order, including the celebration when both bell rules are ready. | `harness/cases/core/game-rules.ts` | `core/game-rules-debug` |
+
 ## Core: fill the whole screen (`core`, step 10c: `examples/core/wide-world`)
 
 | Journey | Case file | Case |
@@ -260,6 +272,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Record and replay, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-phone` |
 | Record and replay, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-tablet` |
 | Record and replay, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-record-and-replay-computer` |
+| Game rules on the phone keeps the Touch strip below the game after the first press. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-game-rules-phone` |
+| Game rules on the tablet keeps the Touch strip below the game after the first press. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-game-rules-tablet` |
+| Game rules on the computer keeps the Keyboard and mouse strip below the game after the first press. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-game-rules-computer` |
 | Wide world, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-phone` |
 | Wide world, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-tablet` |
 | Wide world, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-computer` |

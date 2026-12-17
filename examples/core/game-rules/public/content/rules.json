@@ -1,0 +1,23 @@
+{ "format": 1, "id": "rules", "kind": "rules",
+  "rules": [
+  { "id": "take-key", "trigger": "use", "repeat": "once",
+    "when": [ { "type": "custom", "name": "at", "params": { "thing": "key" } } ],
+    "then": [ { "type": "addItem", "name": "key", "count": 1 } ] },
+  { "id": "open-gate", "trigger": "use", "priority": 1, "repeat": "once",
+    "when": [ { "type": "custom", "name": "at", "params": { "thing": "gate" } },
+      { "type": "item", "name": "key", "atLeast": 1 } ],
+    "then": [ { "type": "setFlag", "name": "gateOpen", "value": true } ] },
+  { "id": "locked-gate", "trigger": "use", "repeat": "always",
+    "when": [ { "type": "custom", "name": "at", "params": { "thing": "gate" } },
+      { "type": "flag", "name": "gateOpen", "value": false } ],
+    "then": [ { "type": "custom", "name": "say", "params": { "words": "locked" } } ] },
+  { "id": "bell-celebrate", "trigger": "use", "repeat": "always",
+    "when": [ { "type": "custom", "name": "at", "params": { "thing": "bell" } },
+      { "type": "flag", "name": "gateOpen", "value": true } ],
+    "then": [ { "type": "addQuality", "name": "chimes", "by": 1 },
+      { "type": "custom", "name": "burst" } ] },
+  { "id": "bell-chime", "trigger": "use", "repeat": "cooldown", "cooldownTicks": 180,
+    "when": [ { "type": "custom", "name": "at", "params": { "thing": "bell" } } ],
+    "then": [ { "type": "addQuality", "name": "chimes", "by": 1 },
+      { "type": "custom", "name": "ring" } ] }
+] }
