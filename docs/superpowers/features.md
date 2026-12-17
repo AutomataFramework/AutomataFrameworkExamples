@@ -53,6 +53,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 
 ## Core: saves (`core`, step 5: `examples/core/save-and-come-back`)
 
+For 1,000 seeds, [the star tests](../../tests/examples/save-and-come-back.test.ts) check that each star starts
+on screen at least three square widths away and that loading a save repeats the next placement.
+
 | Journey | Case file | Case |
 | --- | --- | --- |
 | On the small phone, a new game plays: the walking square moves, seen 0.5 s and 3.5 s apart, and the HUD counts a star | `harness/cases/core/save-and-come-back.ts` | `core/collects-stars-seen-apart-phone` |

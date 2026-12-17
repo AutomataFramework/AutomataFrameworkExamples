@@ -1,26 +1,20 @@
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
-import { type Game, type State, checkpoint, isDown, position2D, random, set, stick, trait } from '@automataframework/core'
+import { type Game, type State, checkpoint, isDown, position2D, set, stick, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
+import { picture, size, somewhere } from './stars.ts'
 
 // A square that collects stars. Each star is a checkpoint: the game saves itself there, into the Autosave. Pause to
 // save into a slot of your own, or to load one. Every save card shows a small picture, the stars and the time played.
 const walker = trait('walker', { speed: 3 })
 const star = trait('star')
 type Stars = { stars: number }
-const size = 32
-const picture = { width: 640, height: 360 }
-
-/** Somewhere new for a star, picked with the game's own seeded dice, so a save keeps where the next one goes. */
-const somewhere = (state: State<Stars>) => ({
-  x: 20 + Math.floor(random(state) * (picture.width - 40)),
-  y: 40 + Math.floor(random(state) * (picture.height - 60)),
-})
 
 /** At the start of a new game: the square on the left, and the first star. */
 function spawn(state: State<Stars>): void {
   const look = shape2D({ kind: 'rect', width: size, height: size, color: '#ffec27' })
-  state.world.spawn(walker, position2D({ x: 40, y: (picture.height - size) / 2 }), look)
-  state.world.spawn(star, position2D(somewhere(state)), shape2D({ kind: 'circle', radius: 12, color: '#ff77a8' }))
+  const start = { x: 40, y: (picture.height - size) / 2 }
+  state.world.spawn(walker, position2D(start), look)
+  state.world.spawn(star, position2D(somewhere(state, start)), shape2D({ kind: 'circle', radius: 12, color: '#ff77a8' }))
 }
 
 /** Every tick: a finger or the mouse held on the picture pulls the square to it; else the "move" stick pushes it. */
@@ -43,7 +37,7 @@ function collect(state: State<Stars>): void {
     if (Math.hypot(at.x - me.x - size / 2, at.y - me.y - size / 2) > size) return
     state.store.setKey('stars', state.game.stars + 1)
     checkpoint()
-    Object.assign(at, somewhere(state))
+    Object.assign(at, somewhere(state, me))
   })
 }
 
