@@ -6,17 +6,16 @@
 // `docs/superpowers/specs/2026-12-16-step-10c-fill-the-whole-screen-design.md`, criterion 19.
 import type { Locator, Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
+import { type Box, boxOf, meet, whole } from '../../layout.ts'
 import type { ProfileName } from '../../profiles.ts'
 import { pressToTry } from '../../ready.ts'
-import { closeNotice, looksApart } from '../../screen.ts'
+import { looksApart, newGame, press, reaches, startAt } from '../../screen.ts'
 
-type Box = { x: number; y: number; width: number; height: number }
 type Thing = { position2D: { x: number; y: number }; walker?: unknown }
 type Inputs = { down: string[]; sticks: Record<string, [number, number]> }
 type Seen = { scale: number; canvas: { left: number; top: number; width: number; height: number }; view: { left: number; top: number } }
 type Replay = { tick: number; last: number; same: boolean | null }
 type Shell = {
-  screen(): string
   send(event: string): void
   feedRuns(runs: [number, Inputs[]][]): void
   view(): Seen
@@ -32,22 +31,9 @@ const lineColour = [255, 255, 255]
 
 const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<Result>
-const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
 const game = (page: Page) => shell(page, (automata) => automata.state().game)
-const touchScreen = (page: Page): Promise<boolean> => page.evaluate(() => navigator.maxTouchPoints > 0)
 const square = async (page: Page): Promise<{ x: number; y: number }> =>
   (await shell(page, (automata) => automata.state().entities?.find((thing) => 'walker' in thing)?.position2D)) ?? { x: -1, y: -1 }
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string, timeout = 15_000): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await screenNow(page)}".`)
-  }
-}
 
 /** Waits for `count` more of the game's ticks. */
 async function ticks(page: Page, count: number): Promise<void> {
@@ -59,42 +45,8 @@ async function ticks(page: Page, count: number): Promise<void> {
   )
 }
 
-/** Presses `part` the way this profile does: a finger's tap where there is touch, else a click. */
-async function press(page: Page, part: Locator): Promise<void> {
-  if (await touchScreen(page)) await part.tap()
-  else await part.click()
-}
 const button = (page: Page, name: string): Locator => page.getByRole('button', { name, exact: true })
 
-/** From the menu (past "Go on" under "Pick your language" and the no-graphics-card notice), a new game in play. */
-async function newGame(page: Page): Promise<void> {
-  for (const started = Date.now(); Date.now() - started < 15_000; ) {
-    // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
-    if ((await screenNow(page)) === 'menu') break
-    const answer = page.getByRole('button', { name: 'Go on', exact: true })
-    // oxlint-disable-next-line no-await-in-loop
-    if (await answer.isVisible()) await press(page, answer)
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(100)
-  }
-  await reaches(page, 'menu')
-  await closeNotice(page)
-  await press(page, button(page, 'New game'))
-  await reaches(page, 'play')
-}
-
-const boxOf = async (part: Locator, name: string): Promise<Box> => {
-  const box = await part.boundingBox()
-  if (!box) throw new Error(`The ${name} is not on the page.`)
-  return box
-}
-const meet = (one: Box, two: Box): boolean =>
-  one.x < two.x + two.width - 0.5 && two.x < one.x + one.width - 0.5 && one.y < two.y + two.height - 0.5 && two.y < one.y + one.height - 0.5
-const whole = (part: Box, inside: Box): boolean =>
-  part.x >= inside.x - 0.5 &&
-  part.y >= inside.y - 0.5 &&
-  part.x + part.width <= inside.x + inside.width + 0.5 &&
-  part.y + part.height <= inside.y + inside.height + 0.5
 const said = (box: Box): string => `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}`
 
 /** Where the part always seen is on the page, from the test API's `view()`: the scale, the canvas's box and the view. */
@@ -326,8 +278,7 @@ export const cases: Case[] = [
         await reaches(page, 'pick-language')
         await press(page, page.getByText(language, { exact: true }).first())
         await press(page, button(page, goOn))
-        await reaches(page, 'menu')
-        await closeNotice(page)
+        await startAt(page, 'menu')
         const gameBox = await boxOf(page.locator('[data-automata="box"]'), "game's box")
         if (Math.round(gameBox.height) > 220) throw new Error(`The game's box is ${gameBox.height} px high, not about 212: the case proves nothing.`)
         for (const name of names) {

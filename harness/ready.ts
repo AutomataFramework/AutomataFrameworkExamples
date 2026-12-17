@@ -50,11 +50,11 @@ const onGpu = (): boolean => spawnSync('nvidia-smi', ['-L']).status === 0
 const imageCopy = '/usr/local/lib/node_modules/playwright-core'
 
 /** Chromium: the image's on a pod (with the flags that reach the GPU), else `AUTOMATA_CHROMIUM` or Playwright's own. */
-export async function launch(env: NodeJS.ProcessEnv = process.env): Promise<Browser> {
+export async function launch(env: NodeJS.ProcessEnv = process.env, mode: 'default' | 'swiftshader' = 'default'): Promise<Browser> {
   const { chromium } = (
     existsSync(imageCopy) ? createRequire('/usr/local/lib/node_modules/')('playwright-core') : await import('playwright-core')
   ) as typeof import('playwright-core')
-  const args = onGpu() ? VULKAN_ARGS : []
+  const args = mode === 'swiftshader' ? ['--use-gl=angle', '--use-angle=swiftshader'] : onGpu() ? VULKAN_ARGS : []
   const executablePath = env['AUTOMATA_CHROMIUM']
   return chromium.launch({ args, ...(executablePath ? { executablePath } : {}) })
 }

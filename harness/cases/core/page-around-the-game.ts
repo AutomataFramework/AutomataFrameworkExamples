@@ -4,28 +4,16 @@
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import { pressToTry } from '../../ready.ts'
-import { looksApart } from '../../screen.ts'
+import { looksApart, reaches, startAt } from '../../screen.ts'
 
 type Shell = {
   started: boolean
-  screen(): string
   state(): { tick: number; game: { seconds: number }; entities: { position2D: { x: number; y: number } }[] }
   debug: null | { lines(): string[] }
 }
 
 const shell = <T>(page: Page, read: (api: Shell) => T): Promise<T> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<T>
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout: 10_000,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await shell(page, (automata) => automata.screen())}".`)
-  }
-}
 
 /** Clicks the button or row whose words are exactly `words`. */
 const press = (page: Page, words: string): Promise<void> => page.getByText(words, { exact: true }).first().click()
@@ -44,7 +32,7 @@ export const cases: Case[] = [
       await reaches(page, 'pick-language')
       await press(page, 'Español')
       await press(page, 'Seguir')
-      await reaches(page, 'menu')
+      await startAt(page, 'menu')
       for (const words of ['La página alrededor del juego', 'Juego nuevo'])
         if (!(await page.getByText(words, { exact: true }).isVisible()))
           throw new Error(`The menu is not in Spanish: "${words}" is not on the screen.`)
@@ -65,7 +53,7 @@ export const cases: Case[] = [
     async run(page) {
       await reaches(page, 'pick-language')
       await press(page, 'Go on')
-      await reaches(page, 'menu')
+      await startAt(page, 'menu')
       await press(page, 'New game')
       await reaches(page, 'play')
       // The seconds live in the game's state; the dots are entities in its ECS world, which the state's JSON lists.
@@ -108,7 +96,7 @@ export const cases: Case[] = [
     async run(page) {
       // Turning sideways comes before every other question, while the loading screen is still under it.
       await press(page, 'Play upright anyway')
-      await reaches(page, 'menu') // Music and sounds asks no language first
+      await startAt(page, 'menu') // Music and sounds asks no language first
     },
   },
   {
@@ -122,10 +110,11 @@ export const cases: Case[] = [
       // The debug window opens once the start-up questions are answered, so the language is picked first.
       await reaches(page, 'pick-language')
       await press(page, 'Go on')
-      await reaches(page, 'menu')
+      await startAt(page, 'menu')
       if ((await shell(page, (automata) => automata.debug)) !== null) throw new Error('The debug window is there without ?debug.')
       await page.goto(`${page.url().split('?')[0]}?debug`)
       await pressToTry(page)
+      await startAt(page, 'menu')
       await page.waitForFunction(() => (window as unknown as { __automata: Shell }).__automata.debug !== null, null, {
         timeout: 15_000,
       })

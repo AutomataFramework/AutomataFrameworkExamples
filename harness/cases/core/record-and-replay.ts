@@ -6,7 +6,8 @@
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import type { ProfileName } from '../../profiles.ts'
-import { closeNotice, looksApart } from '../../screen.ts'
+import { pressToTry } from '../../ready.ts'
+import { choose, looksApart, newGame, openSection, press, reaches, screenNow, touchScreen } from '../../screen.ts'
 
 type Thing = { position2D: { x: number; y: number }; walker?: unknown }
 type Replay = { tick: number; first: number; last: number; speed: 'slow' | 'normal' | 'fast'; same: boolean | null }
@@ -25,20 +26,7 @@ type Box = { x: number; y: number; width: number; height: number }
 const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<Result>
 
-const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
 const replayNow = (page: Page): Promise<Replay | null> => shell(page, (automata) => automata.replay())
-const touchScreen = (page: Page): Promise<boolean> => page.evaluate(() => navigator.maxTouchPoints > 0)
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string, timeout = 15_000): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await screenNow(page)}".`)
-  }
-}
 
 /** Waits until the replay meets `wanted`, and says where it is if it never does. */
 async function replayIs(page: Page, wanted: string, check: (now: Replay) => boolean, timeout = 20_000): Promise<void> {
@@ -50,41 +38,6 @@ async function replayIs(page: Page, wanted: string, check: (now: Replay) => bool
     await page.waitForTimeout(50)
   }
   throw new Error(`The replay never ${wanted}: it is at ${JSON.stringify(await replayNow(page))}.`)
-}
-
-/** Presses `part` the way this profile does: a tap where there is touch, else a click. */
-async function press(page: Page, part: ReturnType<Page['locator']>): Promise<void> {
-  if (await touchScreen(page)) await part.tap()
-  else await part.click()
-}
-
-/** Presses the button named `name`. */
-const choose = (page: Page, name: string | RegExp): Promise<void> =>
-  press(page, page.getByRole('button', { name, exact: typeof name === 'string' }).first())
-
-/**
- * On the menu, past the questions before it ("Play upright anyway" on an upright screen, then "Go on" under "Pick your
- * language" on a first visit), with the no-graphics-card notice closed.
- */
-async function toMenu(page: Page): Promise<void> {
-  for (const started = Date.now(); Date.now() - started < 15_000; ) {
-    // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
-    if ((await screenNow(page)) === 'menu') break
-    const answer = page.getByRole('button', { name: /^(Play upright anyway|Go on)$/ }).first()
-    // oxlint-disable-next-line no-await-in-loop
-    if (await answer.isVisible()) await press(page, answer)
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(100)
-  }
-  await reaches(page, 'menu')
-  await closeNotice(page)
-}
-
-/** From the menu into a new game. */
-async function newGame(page: Page): Promise<void> {
-  await toMenu(page)
-  await choose(page, 'New game')
-  await reaches(page, 'play')
 }
 
 const still: Inputs = { down: [], sticks: {} }
@@ -153,20 +106,6 @@ const playTicksPerSecond = (page: Page): Promise<number> =>
     await new Promise((done) => setTimeout(done, 3000))
     return (api.state().tick - from.tick) / ((performance.now() - from.at) / 1000)
   })
-
-/** Opens a drop-down on a screen by its heading, the way this profile presses. */
-async function openSection(page: Page, name: string): Promise<void> {
-  const heading = page.locator('.automata-shell [data-fold]').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) })
-  if ((await heading.getAttribute('data-fold')) === 'closed') await press(page, heading)
-  await page.waitForFunction(
-    (wanted) =>
-      [...document.querySelectorAll('.automata-shell [data-fold]')].some(
-        (one) => one.textContent?.trim() === wanted && one.getAttribute('data-fold') === 'open',
-      ),
-    name,
-    { timeout: 5000 },
-  )
-}
 
 const game = 'examples/core-record-and-replay'
 const sizes: ProfileName[] = ['phone', 'tablet', 'computer']
@@ -350,9 +289,7 @@ export const cases: Case[] = [
         localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? '{}'), motion: 1 }))
       })
       await page.reload()
-      await page.waitForFunction(() => (window as { __automata?: { ready?: boolean } }).__automata?.ready === true)
-      const cover = page.locator('.automata-press-to-start')
-      if (await cover.isVisible()) await press(page, cover)
+      await pressToTry(page)
       const less = await slowTicks()
       if (less.length > 0) throw new Error(`With Less motion on, ${less.length} ticks still ran slower than Normal.`)
     },

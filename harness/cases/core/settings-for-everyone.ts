@@ -5,7 +5,8 @@
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import type { ProfileName } from '../../profiles.ts'
-import { looksApart } from '../../screen.ts'
+import { pressToTry } from '../../ready.ts'
+import { choose, looksApart, openSection, reaches, screenNow, startAt, touchScreen } from '../../screen.ts'
 
 type Player = {
   position2D: { x: number; y: number }
@@ -13,34 +14,11 @@ type Player = {
   shape2D: { color: string }
 }
 type Shell = {
-  screen(): string
   state(): { tick: number; game: { jumps: number }; entities?: Player[] }
 }
 
 const shell = <T>(page: Page, read: (api: Shell) => T): Promise<T> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<T>
-
-const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string, timeout = 10_000): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await screenNow(page)}".`)
-  }
-}
-
-const touchScreen = (page: Page): Promise<boolean> => page.evaluate(() => navigator.maxTouchPoints > 0)
-
-/** Presses the part named `name` the way this profile does: a tap where there is touch, else a click. */
-async function choose(page: Page, name: string | RegExp, role: 'button' | 'radio' | 'switch' = 'button'): Promise<void> {
-  const part = page.getByRole(role, { name, exact: typeof name === 'string' }).first()
-  if (await touchScreen(page)) await part.tap()
-  else await part.click()
-}
 
 /** Waits until `count` more ticks have run, so what was pressed has been read. */
 async function ticks(page: Page, count: number): Promise<void> {
@@ -65,21 +43,14 @@ const player = (page: Page) =>
     }
   })
 
-/** On a phone held upright the shell asks to turn it; a person can say "Play upright anyway". */
-async function upright(page: Page): Promise<void> {
-  const anyway = page.getByText('Play upright anyway', { exact: true })
-  if (await anyway.isVisible()) await anyway.click()
-}
-
 /** Past the splash, as a person would once it lets them: a key, or a tap where there is touch. */
 async function pastSplash(page: Page): Promise<void> {
+  await startAt(page, 'splash')
   const skipWords = page.locator('.automata-shell .splash .skip')
   for (const started = Date.now(); Date.now() - started < 10_000; ) {
     // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
     const now = await screenNow(page)
     if (now === 'menu') return
-    // oxlint-disable-next-line no-await-in-loop
-    await upright(page)
     // oxlint-disable-next-line no-await-in-loop
     if (now === 'splash' && (await skipWords.isVisible())) {
       // oxlint-disable-next-line no-await-in-loop
@@ -98,22 +69,9 @@ async function pastSplash(page: Page): Promise<void> {
  * returns the time the splash first showed.
  */
 async function toSplash(page: Page): Promise<number> {
-  await page.waitForFunction(() => (window as { __automata?: { ready?: boolean } }).__automata?.ready === true)
-  const cover = page.getByRole('button', { name: /^(Click|Tap) to try$/ })
-  if (await cover.isVisible()) {
-    if (await touchScreen(page)) await cover.tap()
-    else await cover.click()
-  }
-  const anyway = page.getByText('Play upright anyway', { exact: true })
-  for (const started = Date.now(); Date.now() - started < 10_000; ) {
-    // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the splash or the question shows
-    if ((await screenNow(page)) === 'splash') return Date.now()
-    // oxlint-disable-next-line no-await-in-loop
-    if (await anyway.isVisible()) await anyway.click()
-    // oxlint-disable-next-line no-await-in-loop
-    else await page.waitForTimeout(20)
-  }
-  throw new Error(`The splash never showed; the shell shows "${await screenNow(page)}".`)
+  await pressToTry(page)
+  await startAt(page, 'splash')
+  return Date.now()
 }
 
 /** From the menu into play. */
@@ -140,19 +98,6 @@ async function toControlsFromPlay(page: Page): Promise<void> {
   await reaches(page, 'settings')
   await choose(page, 'Controls')
   await reaches(page, 'controls')
-}
-
-/**
- * Opens one of the Controls screen's drop-downs ("Ready-made layouts", "Your keys") by its heading, when it is closed:
- * the screen opens with all closed on a first visit and the last one opened on a return (Framework step 8, criterion 20).
- */
-async function openSection(page: Page, name: string): Promise<void> {
-  const heading = page.locator('.automata-shell [data-fold]').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) })
-  if ((await heading.getAttribute('data-fold')) === 'closed') await heading.click()
-  await page
-    .locator('.automata-shell [data-fold="open"]')
-    .filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) })
-    .waitFor({ timeout: 5000 })
 }
 
 /** From Controls back into play, through Settings and pause. */
@@ -279,9 +224,7 @@ export const cases: Case[] = [
       const status = (await page.locator('.automata-shell .controls-status').innerText()).trim()
       if (status !== 'Now using Letter keys.') throw new Error(`The line under the controls says "${status}".`)
       await page.reload()
-      await page.waitForFunction(() => (window as { __automata?: { ready?: boolean } }).__automata?.ready === true)
-      const cover = page.getByRole('button', { name: /^(Click|Tap) to try$/ })
-      if (await cover.isVisible()) await cover.click()
+      await pressToTry(page)
       await newGame(page)
       const before = await player(page)
       await page.keyboard.down('KeyD')

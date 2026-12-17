@@ -4,28 +4,16 @@
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import { pressToTry } from '../../ready.ts'
-import { closeNotice, looksApart } from '../../screen.ts'
+import { looksApart, newGame, reaches, startAt } from '../../screen.ts'
 
 type Square = { position2D: { x: number; y: number }; shape2D: { color: string } }
 type Shell = {
-  screen(): string
   state(): { tick: number; game: { changes: number }; entities?: Square[] }
   hud(): { values: string[] }
 }
 
 const shell = <T>(page: Page, read: (api: Shell) => T): Promise<T> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<T>
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout: 10_000,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await shell(page, (automata) => automata.screen())}".`)
-  }
-}
 
 /** Clicks the button whose words are exactly `words`. */
 const press = (page: Page, words: string): Promise<void> => page.getByText(words, { exact: true }).first().click()
@@ -67,15 +55,6 @@ async function onPage(page: Page, x: number, y: number): Promise<{ x: number; y:
 
 function atLeast(what: string, seen: number, least: number): void {
   if (seen < least) throw new Error(`${what}: ${seen}, wanted at least ${least}.`)
-}
-
-/** From the menu, New game, then play. On a phone or tablet held upright it plays upright, as asked. */
-async function newGame(page: Page): Promise<void> {
-  const upright = page.getByText('Play upright anyway', { exact: true })
-  if (await upright.isVisible()) await upright.click()
-  await reaches(page, 'menu')
-  await press(page, 'New game')
-  await reaches(page, 'play')
 }
 
 const game = 'examples/core-move-with-anything'
@@ -134,9 +113,7 @@ export const cases: Case[] = [
       })
       atLeast('Pixels a two-finger scroll moved the square right', scrolled.right, 10)
 
-      // A click held near the bottom of the picture pulls the square down to it. A person closes the no-graphics-card
-      // notice first, which sits at the bottom middle on a machine without one.
-      await closeNotice(page)
+      // A click held near the bottom of the picture pulls the square down to it.
       const below = await onPage(page, 320, 330)
       const pulled = await whileDoing(page, async () => {
         await page.mouse.move(below.x, below.y)
@@ -265,7 +242,7 @@ export const cases: Case[] = [
     game,
     profile: 'computer',
     async run(page) {
-      await reaches(page, 'menu')
+      await startAt(page, 'menu')
       await press(page, 'Controls')
       await reaches(page, 'controls')
       // The first cap: since step 4 the row also has an "Add a key" cap after its keys.

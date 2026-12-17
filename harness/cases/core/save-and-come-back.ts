@@ -5,11 +5,11 @@
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import type { ProfileName } from '../../profiles.ts'
-import { looksApart } from '../../screen.ts'
+import { pressToTry } from '../../ready.ts'
+import { choose, looksApart, newGame, reaches, startAt, touchScreen } from '../../screen.ts'
 
 type Thing = { position2D: { x: number; y: number }; walker?: unknown; star?: unknown }
 type Shell = {
-  screen(): string
   hash(): string
   loaded: string | null
   state(): { tick: number; game: { stars: number }; entities?: Thing[] }
@@ -17,28 +17,6 @@ type Shell = {
 
 const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<Result>
-
-const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string, timeout = 10_000): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await screenNow(page)}".`)
-  }
-}
-
-const touchScreen = (page: Page): Promise<boolean> => page.evaluate(() => navigator.maxTouchPoints > 0)
-
-/** Presses the button named `name` the way this profile does: a tap where there is touch, else a click. */
-async function choose(page: Page, name: string | RegExp): Promise<void> {
-  const part = page.getByRole('button', { name, exact: typeof name === 'string' }).first()
-  if (await touchScreen(page)) await part.tap()
-  else await part.click()
-}
 
 /** A save's card on "Your saves" or "Save your game": the button whose words start with the save's name. */
 const card = (page: Page, name: string) =>
@@ -77,32 +55,6 @@ const kept = (page: Page): Promise<Record<string, string>> =>
       ['auto', '1', '2', '3'].map((slot) => [slot, localStorage.getItem(`automata:save-and-come-back:save:${slot}`) ?? '']),
     ),
   )
-
-/** On a phone held upright the shell asks to turn it; a person can say "Play upright anyway". */
-async function upright(page: Page): Promise<void> {
-  const anyway = page.getByText('Play upright anyway', { exact: true })
-  if (await anyway.isVisible()) await anyway.click()
-}
-
-/** On the menu, answering "Play upright anyway" first if it is asked. */
-async function toMenu(page: Page): Promise<void> {
-  for (const started = Date.now(); Date.now() - started < 10_000; ) {
-    // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
-    if ((await screenNow(page)) === 'menu') return
-    // oxlint-disable-next-line no-await-in-loop
-    await upright(page)
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(50)
-  }
-  await reaches(page, 'menu')
-}
-
-/** From the menu into a new game. */
-async function newGame(page: Page): Promise<void> {
-  await toMenu(page)
-  await choose(page, 'New game')
-  await reaches(page, 'play')
-}
 
 /** Walks the square onto the star with the arrow keys, a few ticks at a time, until the store counts one more star. */
 async function catchStar(page: Page): Promise<void> {
@@ -249,10 +201,8 @@ export const cases: Case[] = [
 
         // Reload the page (from pause, so nothing is saved as it closes): Continue opens "Your saves", the Autosave first, with its picture, stars and play time.
         await page.reload()
-        await page.waitForFunction(() => (window as { __automata?: { ready?: boolean } }).__automata?.ready === true)
-        const cover = page.getByRole('button', { name: /^(Click|Tap) to try$/ })
-        if (await cover.isVisible()) await choose(page, /^(Click|Tap) to try$/)
-        await toMenu(page)
+        await pressToTry(page)
+        await startAt(page, 'menu')
         await choose(page, 'Continue')
         await reaches(page, 'saves')
         const first = (await page.locator('.automata-shell .view button.item.save').first().innerText()).trim()

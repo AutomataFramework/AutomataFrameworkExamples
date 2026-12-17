@@ -4,57 +4,20 @@
 // Spec: Framework `docs/superpowers/specs/2026-12-09-step-9-content-files-design.md`, criterion 16.
 import type { Locator, Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
+import { boxOf, checkPane } from '../../layout.ts'
 import type { ProfileName } from '../../profiles.ts'
-import { closeNotice, looksApart } from '../../screen.ts'
+import { looksApart, newGame, press, screenNow } from '../../screen.ts'
 
 type Thing = { position2D: { x: number; y: number }; walker?: unknown; star?: { spot: number } }
 type Inputs = { down: string[]; sticks: Record<string, [number, number]> }
 type Shell = {
-  screen(): string
   hud(): { values: string[] }
   feedRuns(runs: [number, Inputs[]][]): void
   state(): { tick: number; game: { caught: number[] }; entities?: Thing[] }
 }
-type Box = { x: number; y: number; width: number; height: number }
 
 const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<Result>
-const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
-const touchScreen = (page: Page): Promise<boolean> => page.evaluate(() => navigator.maxTouchPoints > 0)
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string, timeout = 15_000): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await screenNow(page)}".`)
-  }
-}
-
-/** Presses `part` the way this profile does: a finger's tap where there is touch, else a click. */
-async function press(page: Page, part: Locator): Promise<void> {
-  if (await touchScreen(page)) await part.tap()
-  else await part.click()
-}
-
-/** From "Click to try" to a new game, past "Go on" under "Pick your language" and the no-graphics-card notice. */
-async function newGame(page: Page): Promise<void> {
-  for (const started = Date.now(); Date.now() - started < 15_000; ) {
-    // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
-    if ((await screenNow(page)) === 'menu') break
-    const answer = page.getByRole('button', { name: /^(Play upright anyway|Go on)$/ }).first()
-    // oxlint-disable-next-line no-await-in-loop
-    if (await answer.isVisible()) await press(page, answer)
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(100)
-  }
-  await reaches(page, 'menu')
-  await closeNotice(page)
-  await press(page, page.getByRole('button', { name: 'New game', exact: true }))
-  await reaches(page, 'play')
-}
 
 const pick = (page: Page): Locator => page.locator('.live-pane select')
 const text = (page: Page): Locator => page.locator('.live-pane textarea')
@@ -102,14 +65,6 @@ async function pixelsPerTick(page: Page): Promise<number> {
 const starsShown = async (page: Page): Promise<string> => (await shell(page, (automata) => automata.hud().values[0])) ?? ''
 const starsOut = async (page: Page): Promise<number> =>
   (await shell(page, (automata) => automata.state().entities?.filter((thing) => 'star' in thing).length)) ?? 0
-
-const boxOf = async (part: Locator, name: string): Promise<Box> => {
-  const box = await part.boundingBox()
-  if (!box) throw new Error(`The ${name} is not on the page.`)
-  return box
-}
-const meet = (one: Box, two: Box): boolean =>
-  one.x < two.x + two.width - 0.5 && two.x < one.x + one.width - 0.5 && one.y < two.y + two.height - 0.5 && two.y < one.y + one.height - 0.5
 
 const game = 'examples/core-change-it-live'
 const sizes: ProfileName[] = ['phone', 'tablet', 'computer']
@@ -196,9 +151,9 @@ export const cases: Case[] = [
       await newGame(page)
       await press(page, text(page))
       const before = await square(page)
-      await page.keyboard.press('Control+Home')
+      await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home')
       for (let line = 1; line < 7; line += 1) await page.keyboard.press('ArrowDown')
-      await page.keyboard.press('End')
+      await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End')
       await page.keyboard.press('ArrowLeft')
       await page.keyboard.press('Backspace')
       await page.keyboard.type('9')
@@ -215,43 +170,19 @@ export const cases: Case[] = [
   ...forEachSize((profile) => ({
     id: `core/change-it-live-pane-beside-game-${profile}`,
     slice: 'core',
-    check: `On the ${profile}, and in the example's 212 px box (a phone held sideways, 640 by 360), the pane and the game's box never meet; the drop-down, the text and the line under it are whole on the page, under the game when the screen is upright.`,
+    check: `On the ${profile}, including a sideways phone, tablet or computer, the pane and the game's box never meet; the drop-down, the text and the line under it are whole on the page, under the game when the screen is upright.`,
     kind: 'page',
     game,
     profile,
     async run(page) {
       await newGame(page)
-      const views = [page.viewportSize(), { width: 640, height: 360 }]
-      for (const view of views) {
-        // oxlint-disable-next-line no-await-in-loop -- one size at a time
-        if (view) await page.setViewportSize(view)
-        // oxlint-disable-next-line no-await-in-loop
-        await page.waitForTimeout(300)
-        const size = `${view?.width} by ${view?.height}`
-        // oxlint-disable-next-line no-await-in-loop
-        const [box, pane, select, area, line] = await Promise.all([
-          boxOf(page.locator('[data-automata="box"]'), "game's box"),
-          boxOf(page.locator('.live-pane'), 'pane'),
-          boxOf(pick(page), 'drop-down'),
-          boxOf(text(page), 'text'),
-          boxOf(page.locator('.live-pane .says'), 'line under the text'),
-        ])
-        if (meet(box, pane)) throw new Error(`At ${size} the pane ${JSON.stringify(pane)} meets the game's box ${JSON.stringify(box)}.`)
-        for (const [name, part] of [['drop-down', select], ['text', area], ['line under the text', line]] as const) {
-          const whole = part.x >= -0.5 && part.y >= -0.5 && part.x + part.width <= (view?.width ?? 0) + 0.5 && part.y + part.height <= (view?.height ?? 0) + 0.5
-          if (!whole || part.height < 20) throw new Error(`At ${size} the ${name} is not whole on the page: ${JSON.stringify(part)}.`)
-        }
-        if (view && view.height > view.width && pane.y < box.y + box.height - 0.5)
-          throw new Error(`At ${size}, upright, the pane starts at ${pane.y} px, not under the game (${box.y + box.height} px).`)
-        if (view?.height === 360 && Math.round(box.height) < 205)
-          throw new Error(`At ${size} the game's box is ${box.height} px high, not about 212.`)
-      }
+      await checkPane(page, profile, '.live-pane', [pick(page), text(page), page.locator('.live-pane .says')], 20)
     },
   })),
   ...forEachSize((profile) => ({
     id: `core/change-it-live-keys-alone-${profile}`,
     slice: 'core',
-    check: `On the ${profile}, with keys alone: Tab reaches the drop-down (its arrows change the file, not the square), then the text; Escape hands the keys back, and the arrows walk the square again.`,
+    check: `On the ${profile}, with keys alone: Tab reaches the drop-down (a key changes the file without moving the square), then the text; Escape hands the keys back, and the arrows walk the square again.`,
     kind: 'page',
     game,
     profile,
@@ -266,10 +197,12 @@ export const cases: Case[] = [
       }
       if (!(await pick(page).evaluate((select) => select === document.activeElement))) throw new Error('Tab never reached the drop-down.')
       const before = await square(page)
-      await page.keyboard.press('ArrowDown')
+      // On macOS desktop Down opens the native picker. Type the first letter of Busy day to select it by key.
+      const key = process.platform === 'darwin' && profile === 'computer' ? 'b' : 'ArrowDown'
+      await page.keyboard.press(key)
       await page.waitForFunction(() => document.querySelector<HTMLSelectElement>('.live-pane select')?.value === '1')
       await page.waitForTimeout(300)
-      if ((await starsShown(page)) !== '0 / 9') throw new Error(`After the drop-down's arrow the HUD shows "${await starsShown(page)}", not "0 / 9" (Busy day).`)
+      if ((await starsShown(page)) !== '0 / 9') throw new Error(`After selecting Busy day the HUD shows "${await starsShown(page)}", not "0 / 9" (Busy day).`)
       const after = await square(page)
       if (after.x !== before.x || after.y !== before.y) throw new Error("The drop-down's arrow moved the square.")
       await page.keyboard.press('Tab')
