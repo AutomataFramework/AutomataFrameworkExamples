@@ -3,12 +3,12 @@
 // menu shows whole, every button inside the game's box, and the pane still fits whole under the game. The controls
 // strip sits as each one's mockup draws it: right under the game in Change it live (step 9), under the pane in One
 // more episode (step 10's board 1, owner card 2026-12-16 19:28 UTC "Between the game and the strip").
-import type { Locator, Page } from 'playwright-core'
+import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
+import { boxOf, whole, yellowUnder } from '../../layout.ts'
 import { pressToTry } from '../../ready.ts'
-import { closeNotice } from '../../screen.ts'
+import { reaches, startAt } from '../../screen.ts'
 
-type Box = { x: number; y: number; width: number; height: number }
 type Look = { language: 'en' | 'es'; textSize: 0 | 2 }
 
 const examples = [
@@ -38,23 +38,13 @@ const looks: Look[] = [
   { language: 'es', textSize: 2 },
 ]
 
-async function boxOf(part: Locator, name: string): Promise<Box> {
-  const box = await part.boundingBox()
-  if (!box) throw new Error(`The ${name} is not on the page.`)
-  return box
-}
-
-const inside = (part: Box, room: Box): boolean =>
-  part.x >= room.x - 0.5 && part.y >= room.y - 0.5 && part.x + part.width <= room.x + room.width + 0.5 && part.y + part.height <= room.y + room.height + 0.5
-
 /** Starts the example in `look`, past its cover, on the main menu. */
 async function toMenu(page: Page, name: string, look: Look): Promise<void> {
   const kept = { ...look, languagePicked: true, gpuNoted: true, flashSeen: true }
   await page.evaluate((settings) => localStorage.setItem(settings.key, settings.value), { key: `automata:${name}:settings`, value: JSON.stringify(kept) })
   await page.reload()
   await pressToTry(page)
-  await page.waitForFunction(() => (window as unknown as { __automata: { screen(): string } }).__automata.screen() === 'menu', undefined, { timeout: 15_000 })
-  await closeNotice(page)
+  await startAt(page, 'menu')
 }
 
 /** At each upright size: the game's box is tall, the menu's buttons are inside it, and the pane is whole under it. */
@@ -86,7 +76,7 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
       // oxlint-disable-next-line no-await-in-loop
       const part = await boxOf(button, 'menu button')
       // oxlint-disable-next-line no-await-in-loop
-      if (!inside(part, box)) throw new Error(`${where}: the menu's "${(await button.innerText()).trim()}" ${JSON.stringify(part)} is not whole inside the game ${JSON.stringify(box)}.`)
+      if (!whole(part, box)) throw new Error(`${where}: the menu's "${(await button.innerText()).trim()}" ${JSON.stringify(part)} is not whole inside the game ${JSON.stringify(box)}.`)
     }
     const page_ = { x: 0, y: 0, ...view }
     // oxlint-disable-next-line no-await-in-loop
@@ -94,7 +84,7 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
     if (pane.y < box.y + box.height - 0.5) throw new Error(`${where}: the pane starts at ${pane.y} px, over the game (bottom ${box.y + box.height} px).`)
     // oxlint-disable-next-line no-await-in-loop
     const band = await boxOf(page.locator('.automata-controls-banner'), 'controls strip')
-    if (!inside(band, page_) || Math.round(band.height) !== (view.width < 720 ? 96 : 64)) throw new Error(`${where}: the controls strip ${JSON.stringify(band)} is not whole on the page at its height.`)
+    if (!whole(band, page_) || Math.round(band.height) !== (view.width < 720 ? 96 : 64)) throw new Error(`${where}: the controls strip ${JSON.stringify(band)} is not whole on the page at its height.`)
     const [over, under] = example.strip === 'under the pane' ? [pane, null] : [box, pane]
     if (band.y < over.y + over.height - 0.5) throw new Error(`${where}: the controls strip starts at ${band.y} px, not ${example.strip} (bottom ${over.y + over.height} px).`)
     if (under && under.y < band.y + band.height - 0.5) throw new Error(`${where}: the pane starts at ${under.y} px, over the controls strip (bottom ${band.y + band.height} px).`)
@@ -116,7 +106,7 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
       for (const part of await page.locator(selector).all()) {
         // oxlint-disable-next-line no-await-in-loop
         const at = await boxOf(part, selector)
-        if (!inside(at, page_) || (/button|select/.test(selector) && at.height < 40)) throw new Error(`${where}: ${selector} ${JSON.stringify(at)} is not whole on the page, or a button under 40 px high.`)
+        if (!whole(at, page_) || (/button|select/.test(selector) && at.height < 40)) throw new Error(`${where}: ${selector} ${JSON.stringify(at)} is not whole on the page, or a button under 40 px high.`)
         // A status that fits on one line here can wrap to two on Linux. Leave room for the extra line in the Site frame.
         if (selector === '.live-pane .says' && view.width === 310 && view.height === 512 && at.height < 45) {
           const room = view.height - (at.y + at.height)
@@ -126,35 +116,11 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
   }
 }
 
-/** How many pixels of the player's yellow square (#ffe92e) the game draws under `part` of the page, read straight from the canvas. */
-const yellowUnder = (page: Page, part: Box): Promise<number> =>
-  page.evaluate(
-    (at) =>
-      new Promise<number>((resolve, reject) =>
-        requestAnimationFrame(() => {
-          const canvas = document.querySelector('canvas') as HTMLCanvasElement
-          const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGL2RenderingContext | null
-          if (!gl) return reject(new Error('The game screen is not a WebGL canvas.'))
-          const box = canvas.getBoundingClientRect()
-          const [across, down] = [canvas.width / box.width, canvas.height / box.height]
-          const [x, y] = [Math.max(0, Math.round((at.x - box.left) * across)), Math.max(0, Math.round((at.y - box.top) * down))]
-          const [width, height] = [Math.min(canvas.width - x, Math.round(at.width * across)), Math.min(canvas.height - y, Math.round(at.height * down))]
-          const out = new Uint8Array(width * height * 4)
-          gl.readPixels(x, canvas.height - y - height, width, height, gl.RGBA, gl.UNSIGNED_BYTE, out)
-          let found = 0
-          for (let i = 0; i < out.length; i += 4)
-            if (Math.abs((out[i] ?? 0) - 255) < 12 && Math.abs((out[i + 1] ?? 0) - 233) < 12 && Math.abs((out[i + 2] ?? 0) - 46) < 20) found += 1
-          resolve(found)
-        }),
-      ),
-    part,
-  )
-
 /** In play on the upright small phone, the square starts clear of the touch stick (the step 10 mockup's board 1). */
 async function squareClearOfStick(page: Page, example: (typeof examples)[number]): Promise<void> {
   await page.setViewportSize({ width: 360, height: 640 })
   await page.getByRole('button', { name: /^(New game|Juego nuevo)$/ }).first().tap()
-  await page.waitForFunction(() => (window as unknown as { __automata: { screen(): string } }).__automata.screen() === 'play', undefined, { timeout: 15_000 })
+  await reaches(page, 'play')
   await page.waitForTimeout(500)
   const pads = await page.locator('.automata-shell .touch .pad').all()
   if (pads.length === 0) throw new Error(`${example.name}: in play on the small phone no touch control shows.`)
@@ -183,15 +149,13 @@ async function fullScreenKeepsStrip(page: Page, example: (typeof examples)[numbe
     await page.waitForFunction(() => document.fullscreenElement !== null, undefined, { timeout: 5000 })
     // oxlint-disable-next-line no-await-in-loop
     await page.waitForTimeout(400)
-    // oxlint-disable-next-line no-await-in-loop
-    const seen = await page.evaluate(() => {
-      const band = document.querySelector('.automata-controls-banner')
-      const full = document.fullscreenElement
-      const at = band?.getBoundingClientRect()
-      return { holds: !!band && !!full && full.contains(band), at: at ? { y: at.y, height: at.height, bottom: at.bottom } : null, screen: innerHeight }
-    })
-    if (!seen.holds) throw new Error(`${where}: the controls strip is outside the part put full screen.`)
-    if (!seen.at || seen.at.height < 63 || seen.at.y < 0 || seen.at.bottom > seen.screen + 0.5) throw new Error(`${where}: the controls strip ${JSON.stringify(seen.at)} is not whole on the screen.`)
+    const band = page.locator('.automata-controls-banner')
+    if (!(await band.evaluate((strip) => document.fullscreenElement?.contains(strip) && strip.checkVisibility())))
+      throw new Error(`${where}: the controls strip is hidden or outside the full-screen element.`)
+    const strip = await boxOf(band, 'controls strip')
+    const box = await boxOf(page.locator('[data-automata="box"]'), 'game')
+    if (!whole(strip, { x: 0, y: 0, ...view }) || Math.round(strip.height) !== 96 || strip.y < box.y + box.height - 0.5)
+      throw new Error(`${where}: the strip ${JSON.stringify(strip)} must fit below the game ${JSON.stringify(box)}.`)
     // oxlint-disable-next-line no-await-in-loop
     await page.locator('.automata-top-bar button').first().click()
     // oxlint-disable-next-line no-await-in-loop

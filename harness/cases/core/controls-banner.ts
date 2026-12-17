@@ -4,22 +4,15 @@
 // The strip itself is the shell's (Framework CB-1); these cases check each example really turns it on.
 import type { Locator, Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
+import { boxOf } from '../../layout.ts'
 import { smallExamples } from '../../examples.ts'
 import { pressToTry, waitReady } from '../../ready.ts'
+import { closeNotice } from '../../screen.ts'
 import type { ProfileName } from '../../profiles.ts'
-
-type Box = { x: number; y: number; width: number; height: number }
 
 // The Controls screen is a region named "Controls" too, so the strip is found by its own class as well.
 const strip = (page: Page): Locator =>
   page.getByRole('region', { name: /^(Controls|Controles)$/ }).and(page.locator('.automata-controls-banner'))
-
-/** Where a part sits on the page, or why it cannot be measured. */
-async function boxOf(part: Locator, name: string): Promise<Box> {
-  const box = await part.boundingBox()
-  if (!box) throw new Error(`The ${name} is not on the page.`)
-  return box
-}
 
 /** The slide the strip should open on: Touch on a touch screen, Keyboard and mouse on the computer. */
 const slideFor: Record<ProfileName, { slide: string; name: string }> = {
@@ -35,7 +28,7 @@ async function stripUnderGame(page: Page, want: { slide: string; name: string })
   if (!(await band.isVisible())) throw new Error('The controls strip is on the page but hidden.')
   const viewport = page.viewportSize()
   if (!viewport) throw new Error('The page has no size.')
-  const [canvas, bar, under] = await Promise.all([
+  const [game, bar, under] = await Promise.all([
     // The game's box, not the canvas: a game that does not grow has a canvas past the box (its soft copy), clipped by it.
     boxOf(page.locator('[data-automata="box"]').first(), 'game'),
     // Held upright, the "Turn your screen sideways" question has a header too, so the bar is found by its own class.
@@ -56,10 +49,10 @@ async function stripUnderGame(page: Page, want: { slide: string; name: string })
   })
   if (Math.round(under.y + under.height) !== Math.round(bottom))
     throw new Error(`The strip ends at ${under.y + under.height} px, not at the bottom of the game's part of the page (${bottom} px).`)
-  if (under.y < canvas.y + canvas.height - 1)
-    throw new Error(`The strip's top (${under.y} px) is over the game, whose bottom is at ${canvas.y + canvas.height} px.`)
-  if (bar.y + bar.height > canvas.y + 1)
-    throw new Error(`The top bar ends at ${bar.y + bar.height} px, under the game's top at ${canvas.y} px.`)
+  if (under.y < game.y + game.height - 1)
+    throw new Error(`The strip's top (${under.y} px) is over the game, whose bottom is at ${game.y + game.height} px.`)
+  if (bar.y + bar.height > game.y + 1)
+    throw new Error(`The top bar ends at ${bar.y + bar.height} px, under the game's top at ${game.y} px.`)
   const slide = await band.getAttribute('data-slide')
   if (slide !== want.slide) throw new Error(`The strip shows the "${slide}" slide, not "${want.slide}".`)
   const current = band.locator('[aria-current="true"]')
@@ -98,6 +91,7 @@ async function floatingBarBeforeFirstTap(page: Page): Promise<void> {
   const line = (await strip(page).locator('[aria-current="true"] .line').innerText()).trim()
   if (line !== '') throw new Error(`Before the first press the strip says "${line}"; the hint should only float.`)
   await pressToTry(page)
+  await closeNotice(page)
   if (await bar.isVisible()) throw new Error('After the first press the floating bar is still there.')
 }
 

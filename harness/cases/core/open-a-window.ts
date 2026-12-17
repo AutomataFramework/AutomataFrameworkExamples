@@ -3,28 +3,16 @@
 // drives the built example the way a person would and reads what the shell says it is showing.
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
-import { looksApart } from '../../screen.ts'
+import { looksApart, reaches, startAt } from '../../screen.ts'
 
 type Ball = { position2D: { x: number; y: number }; speed: { x: number; y: number } }
 type Shell = {
-  screen(): string
   state(): { tick: number; game: { seconds: number }; entities?: Ball[] }
   hud(): { values: string[] }
 }
 
 const shell = <T>(page: Page, read: (api: Shell) => T): Promise<T> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<T>
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout: 10_000,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await shell(page, (automata) => automata.screen())}".`)
-  }
-}
 
 const game = 'examples/core-open-a-window'
 
@@ -78,7 +66,7 @@ export const cases: Case[] = [
       const still = await shell(page, (automata) => automata.state().tick)
       if (still !== first) throw new Error(`The window played before the click (tick ${first}, then ${still}).`)
       await cover.click()
-      await reaches(page, 'play')
+      await startAt(page, 'play')
       await plays(page)
     },
   },
@@ -90,7 +78,7 @@ export const cases: Case[] = [
     game,
     profile: 'computer',
     async run(page) {
-      await reaches(page, 'play')
+      await startAt(page, 'play')
       await plays(page)
       await page.keyboard.press('Escape')
       await reaches(page, 'pause')
@@ -113,7 +101,7 @@ export const cases: Case[] = [
     game,
     profile: 'phone',
     async run(page) {
-      await reaches(page, 'play')
+      await startAt(page, 'play')
       await plays(page)
       // Step 10c: only a game that does not grow taller asks to turn; this one grows both ways.
       if ((await page.getByText('Play upright anyway', { exact: true }).count()) > 0) throw new Error('The phone is asked to turn sideways.')

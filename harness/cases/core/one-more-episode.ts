@@ -6,9 +6,10 @@
 // `docs/superpowers/specs/2026-12-16-step-10-episodes-and-editions-design.md`, criterion 9.
 import type { Locator, Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
+import { type Box, boxOf, checkPane, meet } from '../../layout.ts'
 import type { ProfileName } from '../../profiles.ts'
 import { pressToTry } from '../../ready.ts'
-import { closeNotice, looksApart, pixel } from '../../screen.ts'
+import { looksApart, pixel, press, reaches, screenNow, startAt } from '../../screen.ts'
 
 type Thing = { position2D: { x: number; y: number }; walker?: unknown; star?: unknown }
 type Inputs = { down: string[]; sticks: Record<string, [number, number]> }
@@ -17,50 +18,16 @@ type Shell = {
   feedRuns(runs: [number, Inputs[]][]): void
   state(): { tick: number; game: { episode: string; stars: number; caught: number }; entities?: Thing[] }
 }
-type Box = { x: number; y: number; width: number; height: number }
 
 const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<Result>
-const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
-const touchScreen = (page: Page): Promise<boolean> => page.evaluate(() => navigator.maxTouchPoints > 0)
 const game = (page: Page) => shell(page, (automata) => automata.state().game)
 
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string, timeout = 15_000): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await screenNow(page)}".`)
-  }
-}
-
-/** Presses `part` the way this profile does: a finger's tap where there is touch, else a click. */
-async function press(page: Page, part: Locator): Promise<void> {
-  if (await touchScreen(page)) await part.tap()
-  else await part.click()
-}
 const button = (page: Page, name: string): Locator => page.getByRole('button', { name, exact: true })
-
-/** On the menu, past "Go on" under "Pick your language" and the no-graphics-card notice. */
-async function toMenu(page: Page): Promise<void> {
-  for (const started = Date.now(); Date.now() - started < 15_000; ) {
-    // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
-    if ((await screenNow(page)) === 'menu') break
-    const answer = page.getByRole('button', { name: /^(Play upright anyway|Go on)$/ }).first()
-    // oxlint-disable-next-line no-await-in-loop
-    if (await answer.isVisible()) await press(page, answer)
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(100)
-  }
-  await reaches(page, 'menu')
-  await closeNotice(page)
-}
 
 /** From the menu, presses `name` ("New game" or "Continue") and waits for play. */
 async function fromMenu(page: Page, name: string): Promise<void> {
-  await toMenu(page)
+  await startAt(page, 'menu')
   await press(page, button(page, name))
   await reaches(page, 'play')
 }
@@ -121,14 +88,6 @@ const shown = async (page: Page): Promise<string> =>
 const hud = async (page: Page): Promise<string> => (await page.locator('.automata-shell .hud').innerText()).replace(/\s+/g, ' ')
 /** The sky's colour, from a pixel near the picture's top left (no HUD is drawn in the picture). */
 const sky = (page: Page): Promise<string> => pixel(page, 4, 4).then((colour) => colour.join(','))
-
-const boxOf = async (part: Locator, name: string): Promise<Box> => {
-  const box = await part.boundingBox()
-  if (!box) throw new Error(`The ${name} is not on the page.`)
-  return box
-}
-const meet = (one: Box, two: Box): boolean =>
-  one.x < two.x + two.width - 0.5 && two.x < one.x + one.width - 0.5 && one.y < two.y + two.height - 0.5 && two.y < one.y + one.height - 0.5
 
 /** Bigger text 2 and the dyslexia-friendly letters, kept as the shell keeps them, then the page again: the HUD's chips
  * at their biggest. */
@@ -272,7 +231,7 @@ export const cases: Case[] = [
       } catch (error) {
         if (error instanceof Error && error.message.startsWith('The Autosave')) throw error
       }
-      await toMenu(page)
+      await startAt(page, 'menu')
       const question = page.getByRole('dialog')
       await press(page, button(page, 'Continue'))
       await question.waitFor({ timeout: 5000 })
@@ -301,7 +260,7 @@ export const cases: Case[] = [
     game: example,
     profile,
     async run(page) {
-      await toMenu(page)
+      await startAt(page, 'menu')
       await page.evaluate(() => Object.assign(window, { samePage: true }))
       await press(page, button(page, 'Break my newest save'))
       const says = page.locator('.edition-pane .says')
@@ -361,35 +320,13 @@ export const cases: Case[] = [
   ...forEachSize((profile) => ({
     id: `core/one-more-episode-pane-beside-game-${profile}`,
     slice: 'core',
-    check: `On the ${at(profile)}, and in the example's 212 px box (a phone held sideways, 640 by 360), the pane and the game's box never meet; the two edition buttons and the break button are whole on the page, under the game when the screen is upright.`,
+    check: `On the ${at(profile)}, including a sideways phone, tablet or computer, the pane and the game's box never meet; the two edition buttons and the break button are whole on the page, under the game when the screen is upright.`,
     kind: 'page',
     game: example,
     profile,
     async run(page) {
       await fromMenu(page, 'New game')
-      for (const view of [page.viewportSize(), { width: 640, height: 360 }]) {
-        // oxlint-disable-next-line no-await-in-loop -- one size at a time
-        if (view) await page.setViewportSize(view)
-        // oxlint-disable-next-line no-await-in-loop
-        await page.waitForTimeout(300)
-        const size = `${view?.width} by ${view?.height}`
-        // oxlint-disable-next-line no-await-in-loop
-        const [box, pane, ...parts] = await Promise.all([
-          boxOf(page.locator('[data-automata="box"]'), "game's box"),
-          boxOf(page.locator('.edition-pane'), 'pane'),
-          ...['Standard', 'Deluxe', 'Break my newest save'].map((name) => boxOf(button(page, name), `"${name}" button`)),
-        ])
-        if (meet(box, pane)) throw new Error(`At ${size} the pane ${JSON.stringify(pane)} meets the game's box ${JSON.stringify(box)}.`)
-        for (const part of parts) {
-          const whole = part.x >= -0.5 && part.y >= -0.5 && part.x + part.width <= (view?.width ?? 0) + 0.5 && part.y + part.height <= (view?.height ?? 0) + 0.5
-          if (!whole || part.height < 40) throw new Error(`At ${size} a pane button is not whole on the page, or under 40 px high: ${JSON.stringify(part)}.`)
-          if (meet(part, box)) throw new Error(`At ${size} a pane button ${JSON.stringify(part)} meets the game's box.`)
-        }
-        if (view && view.height > view.width && pane.y < box.y + box.height - 0.5)
-          throw new Error(`At ${size}, upright, the pane starts at ${pane.y} px, not under the game (${box.y + box.height} px).`)
-        if (view?.height === 360 && Math.round(box.height) < 205)
-          throw new Error(`At ${size} the game's box is ${box.height} px high, not about 212.`)
-      }
+      await checkPane(page, profile, '.edition-pane', ['Standard', 'Deluxe', 'Break my newest save'].map((name) => button(page, name)), 40)
     },
   })),
   ...forEachSize((profile) => ({
@@ -468,7 +405,7 @@ export const cases: Case[] = [
     profile: 'computer',
     async run(page) {
       await page.setViewportSize({ width: 664, height: 520 })
-      await toMenu(page)
+      await startAt(page, 'menu')
       const pane = await boxOf(page.locator('.edition-pane'), 'pane')
       if (pane.width > 260) throw new Error(`The pane is ${pane.width} px wide, not narrow (260 px or less): the case proves nothing.`)
       const standard = await boxOf(button(page, 'Standard'), '"Standard" button')

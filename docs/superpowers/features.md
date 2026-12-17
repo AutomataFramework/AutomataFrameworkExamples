@@ -22,6 +22,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | Opened fresh, the window waits, its first frame dimmed, under "Click to try", with the bar above it (name, Full screen, Mute, See the code); after the click it plays | `harness/cases/core/open-a-window.ts` | `core/window-waits-for-click-to-try` |
 | The window plays by itself: the seconds count and the balls move, seen 3 s apart; Escape stops the loop and Resume starts it | `harness/cases/core/open-a-window.ts` | `core/window-plays-pauses-and-resumes` |
 | On a phone held upright, the window (which grows both ways) opens without asking to turn, and plays | `harness/cases/core/open-a-window.ts` | `core/window-plays-on-a-phone` |
+| With SwiftShader, the slow-device notice fills the game with OK in view before play (360 by 640 and 1280 by 720) or the menu (640 by 360). OK leads to play without a popup | `harness/cases/core/slow-device.ts` | `core/slow-device-before-menu-and-play` |
 
 ## Core: input (`core`, step 3: `examples/core/move-with-anything`)
 
@@ -157,13 +158,13 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, typing 9 for the speed in the text is taken ("All good.", 9 pixels a tick); the keys typed never move the square | `harness/cases/core/change-it-live.ts` | `core/change-it-live-typed-speed-phone` |
 | The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-typed-speed-tablet` |
 | The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-typed-speed-computer` |
-| On the small phone, and in the 212 px box (640 by 360), the pane and the game's box never meet; the drop-down, the text and the line are whole, under the game when upright | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-phone` |
-| The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-tablet` |
-| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-computer` |
+| On the small phone, and in the 212 px box (640 by 360), the pane, game and controls strip fit without overlap. The drop-down, the text and the line are whole, under the game when upright | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-phone` |
+| The same on the tablet upright and sideways (1024 by 768) | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-tablet` |
+| The same on the computer, including 1280 by 720 | `harness/cases/core/change-it-live.ts` | `core/change-it-live-pane-beside-game-computer` |
 | Held upright (360 by 640, 375 by 667, 390 by 844, the tablet), English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone) and the menu's buttons are whole inside it; on a short page (310 by 512, 360 by 560, 820 by 860, 360 by 570, 320 by 568) the game gives way, down to 16 by 9; the pane is always whole under it, the controls strip whole right under the game (step 9's mockup) and still whole in full screen, upright and sideways, and the square starts clear of the stick | `harness/cases/core/pane-examples-upright.ts` | `core/pane-examples-upright-change-it-live` |
 | On the small phone, with keys alone Tab reaches the drop-down (its arrows change the file, not the square), then the text; Escape hands the keys back to the game | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-phone` |
 | The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-tablet` |
-| The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-computer` |
+| The same on the computer, using B to select Busy day on macOS | `harness/cases/core/change-it-live.ts` | `core/change-it-live-keys-alone-computer` |
 | On the small phone, a ready-made file that does not come puts the drop-down back and says so; picked again it is taken; of two picks the later wins | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-phone` |
 | The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-tablet` |
 | The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-file-did-not-come-computer` |
@@ -193,9 +194,9 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | On the small phone, with one star saved and the game left from the menu, "Break my newest save" breaks nothing and says to collect one more star first; Continue still plays with the star | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-break-needs-an-earlier-save-computer` |
-| On the small phone, and in the 212 px box (640 by 360), the pane and the game's box never meet; the edition buttons and the break button are whole, under the game when upright | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-phone` |
-| The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-tablet` |
-| The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-computer` |
+| On the small phone, and in the 212 px box (640 by 360), the pane, game and controls strip fit without overlap. The edition buttons and the break button are whole, under the game when upright | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-phone` |
+| The same on the tablet upright and sideways (1024 by 768) | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-tablet` |
+| The same on the computer, including 1280 by 720 | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-pane-beside-game-computer` |
 | Held upright (360 by 640, 375 by 667, 390 by 844, the tablet), English and Spanish at Normal and Spanish at Bigger text 2: the game is at least 25 / 36 of the width high (up to 255 px on a phone) and takes a taller page's spare room, never 256 to 279 px on a phone, and the menu's buttons are whole inside it; on a short page (310 by 512, 360 by 560, 820 by 860, 360 by 570, 320 by 568) the game gives way, down to 16 by 9; the pane is always whole under it, the controls strip whole under the pane at the page's bottom with no empty block over it (step 10's board 1) and still whole in full screen, upright and sideways, and the square starts left of the middle, clear of the stick | `harness/cases/core/pane-examples-upright.ts` | `core/pane-examples-upright-one-more-episode` |
 | On the small phone, with keys alone Tab reaches Standard, Deluxe and "Break my newest save"; keys there never move the square; Escape hands the keys back to the game | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-keys-alone-tablet` |
@@ -220,6 +221,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 | In Spanish, in the example's 212 px box (640 by 360), the menu does not scroll and "Juego nuevo" and "Ajustes" are each whole | `harness/cases/core/wide-world.ts` | `core/wide-world-menu-fits-in-212-box-es` |
 | On the small phone, in the example's 212 px box (640 by 360), the stick, "Jump" and "Lines" are each whole and no two meet | `harness/cases/core/wide-world.ts` | `core/wide-world-controls-apart-in-212-box-phone` |
 | The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-controls-apart-in-212-box-tablet` |
+| With four extra test actions at 360 by 640 and 640 by 360, Jump is larger than the five buttons on two rings around it. All six fit clear of each other, the stick, Stars, Pause and the starting square | `harness/cases/core/wide-world-arc.ts` | `core/wide-world-six-button-arc` |
 | On the small phone, a walk to the flag wins; its replay, watched sideways and then upright, ends on the round's own state hash both times | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-phone` |
 | The same on the tablet | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-tablet` |
 | The same on the computer | `harness/cases/core/wide-world.ts` | `core/wide-world-same-replay-two-shapes-computer` |

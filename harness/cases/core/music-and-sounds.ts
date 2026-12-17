@@ -9,14 +9,13 @@ import type { ProfileName } from '../../profiles.ts'
 import { pressToTry } from '../../ready.ts'
 import manifest from '../../../examples/core/music-and-sounds/public/automata.json' with { type: 'json' }
 import roomsFile from '../../../examples/core/music-and-sounds/public/content/rooms.json' with { type: 'json' }
-import { closeNotice, looksApart } from '../../screen.ts'
+import { choose, looksApart, newGame, press, reaches, touchScreen } from '../../screen.ts'
 
 type Point = { x: number; y: number }
 type Thing = { position2D: Point; walker?: unknown; star?: unknown }
 type Track = { id: string; level: number }
 type SoundNow = { time: number; tracks: { music: Track[]; background: Track[] }; effects: number }
 type Shell = {
-  screen(): string
   state(): { tick: number; game: { stars: number; room: string }; entities?: Thing[] }
   sound(): SoundNow
   gain(bus: string): number
@@ -40,31 +39,7 @@ const lengths = { garden: 16, cave: 12 }
 const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<Result>
 
-const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
 const soundNow = (page: Page): Promise<SoundNow> => shell(page, (automata) => automata.sound())
-
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string, timeout = 10_000): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, {
-      timeout,
-    })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await screenNow(page)}".`)
-  }
-}
-
-const touchScreen = (page: Page): Promise<boolean> => page.evaluate(() => navigator.maxTouchPoints > 0)
-
-/** Presses `part` the way this profile does: a tap where there is touch, else a click. */
-async function press(page: Page, part: ReturnType<Page['locator']>): Promise<void> {
-  if (await touchScreen(page)) await part.tap()
-  else await part.click()
-}
-
-/** Presses the button named `name`. */
-const choose = (page: Page, name: string | RegExp): Promise<void> =>
-  press(page, page.getByRole('button', { name, exact: typeof name === 'string' }).first())
 
 /** Waits until `count` more ticks have run. */
 async function ticks(page: Page, count: number): Promise<void> {
@@ -88,27 +63,6 @@ const seen = (page: Page) =>
       room: automata.state().game.room,
     }
   })
-
-/** On a phone held upright the shell asks to turn it; a person can say "Play upright anyway". */
-async function toMenu(page: Page): Promise<void> {
-  for (const started = Date.now(); Date.now() - started < 10_000; ) {
-    // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
-    if ((await screenNow(page)) === 'menu') return
-    const anyway = page.getByText('Play upright anyway', { exact: true })
-    // oxlint-disable-next-line no-await-in-loop
-    if (await anyway.isVisible()) await anyway.click()
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(50)
-  }
-  await reaches(page, 'menu')
-}
-
-/** From the menu into a new game: the press on "New game" is also what lets the page make sound. */
-async function newGame(page: Page): Promise<void> {
-  await toMenu(page)
-  await choose(page, 'New game')
-  await reaches(page, 'play')
-}
 
 /** Holds the arrow keys towards `goal` (the square's top left), a few ticks at a time, until `done` says stop. */
 async function walk(page: Page, goal: Point, done: (now: Awaited<ReturnType<typeof seen>>) => boolean): Promise<void> {
@@ -430,8 +384,6 @@ export const cases: Case[] = [
         const background = page.getByRole('slider', { name: 'Background sound' })
         const before = await shell(page, (automata) => automata.gain('background'))
         if (await touchScreen(page)) {
-          // A person closes a notice over the list (a machine with no graphics card gets one), then scrolls to the slider.
-          await closeNotice(page)
           await background.scrollIntoViewIfNeeded()
           const box = await background.boundingBox()
           if (!box) throw new Error('The Background sound slider has no place on the page.')

@@ -7,7 +7,7 @@ import type { Locator, Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import type { ProfileName } from '../../profiles.ts'
 import { pressToTry } from '../../ready.ts'
-import { looksApart } from '../../screen.ts'
+import { looksApart, press, reaches, startAt } from '../../screen.ts'
 import ownJapanese from '../../../examples/core/say-hello/messages/ja.json' with { type: 'json' }
 import ownKorean from '../../../examples/core/say-hello/messages/ko.json' with { type: 'json' }
 import ownSpanish from '../../../examples/core/say-hello/messages/es.json' with { type: 'json' }
@@ -17,7 +17,6 @@ import shellKorean from '@automataframework/shell/messages/ko.json' with { type:
 type Point = { x: number; y: number }
 type Thing = { position2D: Point; walker?: unknown; star?: unknown }
 type Shell = {
-  screen(): string
   state(): { tick: number; game: { stars: number }; entities?: Thing[] }
   languages(): { fetched: string[]; count: number | null }
 }
@@ -29,23 +28,8 @@ const settingsKey = 'automata:say-hello:settings'
 
 const shell = <Result>(page: Page, read: (api: Shell) => Result): Promise<Result> =>
   page.evaluate(`(${read.toString()})(window.__automata)`) as Promise<Result>
-const screenNow = (page: Page): Promise<string> => shell(page, (automata) => automata.screen())
 const countNow = (page: Page): Promise<number | null> => shell(page, (automata) => automata.languages().count)
 
-/** Waits until the shell shows the flow state `name`, and says which it shows if it never does. */
-async function reaches(page: Page, name: string, timeout = 10_000): Promise<void> {
-  try {
-    await page.waitForFunction((want) => (window as unknown as { __automata: Shell }).__automata.screen() === want, name, { timeout })
-  } catch {
-    throw new Error(`The screen "${name}" never showed; the shell shows "${await screenNow(page)}".`)
-  }
-}
-
-/** Presses `part` the way this profile does: a tap where there is touch, else a click. */
-async function press(page: Page, part: Locator): Promise<void> {
-  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await part.tap()
-  else await part.click()
-}
 const button = (page: Page, name: string): Locator => page.getByRole('button', { name, exact: true }).first()
 const question = (page: Page): Locator => page.locator('.automata-shell .modal [role="dialog"]')
 const title = (page: Page): Locator => page.locator('.automata-shell .view h1').first()
@@ -58,22 +42,6 @@ async function shows(page: Page, where: Locator, words: string, timeout = 10_000
   } catch {
     throw new Error(`"${words}" never showed; it says "${(await where.first().innerText().catch(() => '')).replace(/\s+/g, ' ')}".`)
   }
-}
-
-/** Past the questions before the menu: "Turn your screen sideways" on an upright screen, then "Pick your language" on a first visit. */
-async function toMenu(page: Page): Promise<void> {
-  for (const started = Date.now(); Date.now() - started < 15_000; ) {
-    // oxlint-disable-next-line no-await-in-loop -- a look a few times a second until the menu shows
-    const now = await screenNow(page)
-    if (now === 'menu') return
-    // Each question's main answer, in whatever language the page starts in: "Play upright anyway", then "Go on".
-    const answer = (now === 'pick-language' ? page.locator('.automata-shell .view') : question(page)).locator('button.primary').first()
-    // oxlint-disable-next-line no-await-in-loop
-    if (await answer.isVisible()) await press(page, answer)
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(100)
-  }
-  await reaches(page, 'menu')
 }
 
 /** From the menu, or from pause, to the Language screen: the one button on each that opens another screen. */
@@ -180,7 +148,7 @@ const keptLanguage = (page: Page): Promise<string> =>
 function keepsFarLanguage(code: 'ja' | 'ko', name: string, own: Record<string, string>, shellWords: Record<string, string>) {
   return async (page: Page): Promise<void> => {
     const files = watchFiles(page)
-    await toMenu(page)
+    await startAt(page, 'menu')
     await play(page)
     await ticks(page, 10)
     await pause(page)
@@ -227,7 +195,7 @@ export const cases: Case[] = [
     'seen-apart',
     (on) => `On the ${on}, after "Pick your language", Play starts the game: walking, the square or the star count changes, seen 0.5 s and 3.5 s apart, under the HUD's "Stars" and "Hello! Collect the stars."`,
     async (page) => {
-      await toMenu(page)
+      await startAt(page, 'menu')
       await play(page)
       await shows(page, page.locator('.automata-shell .hud'), 'Hello! Collect the stars.')
       await shows(page, page.locator('.automata-shell .hud'), 'Stars')
@@ -244,7 +212,7 @@ export const cases: Case[] = [
     'menu-in-noto-sans',
     (on) => `On the ${on}, the menu title's computed font names Noto Sans first, and the page has it loaded.`,
     async (page) => {
-      await toMenu(page)
+      await startAt(page, 'menu')
       const fonts = await title(page).evaluate((heading) => getComputedStyle(heading).fontFamily)
       if (!/^"?Noto Sans"?,/.test(fonts)) throw new Error(`The menu title's font is ${fonts}, not Noto Sans first.`)
       if (!(await page.evaluate(() => document.fonts.check('700 20px "Noto Sans"')))) throw new Error('Noto Sans is not loaded.')
@@ -254,7 +222,7 @@ export const cases: Case[] = [
     'keeps-spanish',
     (on) => `On the ${on}, picking Español asks "¿Seguir en Español?" with a count that is lower 3 s later; Keep keeps Spanish, and the HUD reads "Estrellas" and the greeting in Spanish.`,
     async (page) => {
-      await toMenu(page)
+      await startAt(page, 'menu')
       await toLanguage(page)
       await pick(page, 'Español')
       await shows(page, question(page), '¿Seguir en Español?')
@@ -277,7 +245,7 @@ export const cases: Case[] = [
     'japanese-runs-out',
     (on) => `On the ${on}, picking 日本語 and waiting 10 s with no answer brings English back, on the Language screen and the menu.`,
     async (page) => {
-      await toMenu(page)
+      await startAt(page, 'menu')
       await toLanguage(page)
       await pick(page, '日本語')
       await question(page).waitFor({ state: 'hidden', timeout: 15_000 })
@@ -302,13 +270,13 @@ export const cases: Case[] = [
     'reload-keeps-language',
     (on) => `On the ${on}, Español kept, then the page loaded again, starts in Spanish with no question: the menu reads "Di hola" and "Jugar".`,
     async (page) => {
-      await toMenu(page)
+      await startAt(page, 'menu')
       await toLanguage(page)
       await pick(page, 'Español')
       await keep(page)
       await page.reload()
       await pressToTry(page)
-      await toMenu(page)
+      await startAt(page, 'menu')
       await shows(page, title(page), ownSpanish.gameName)
       await shows(page, page.locator('.automata-shell .view'), ownSpanish.play)
       if (await question(page).isVisible()) throw new Error('After the reload a question is up.')
@@ -318,7 +286,7 @@ export const cases: Case[] = [
     'language-from-pause-keeps-place',
     (on) => `On the ${on}, a star caught, then Español picked and kept from pause: Resume brings back the square where it was and the count as it was, the HUD in Spanish.`,
     async (page) => {
-      await toMenu(page)
+      await startAt(page, 'menu')
       await play(page)
       await catchStar(page)
       await pause(page)
