@@ -6,7 +6,8 @@ for each blocking issue. Separate optional suggestions.
 Recheck fixes before approving.
 
 - Inspect public text and logs for sensitive data. Check identity, permissions and bypass paths on workflow changes.
-  A failed, cancelled or unexpectedly skipped required check must block the merge.
+  Check the fast PR gate and author checks on edits. Failures, cancellations and unexpected skips must block merging.
+  Verify main builds and plays all cases once, including Ruken. Local builds and tests are approved.
 - Use the private preview and compare each changed view with its approved mockup.
   Missing, added or reshaped elements and differences over 8 px need correction or approval. Minor spacing and a
   one-line change in wrapping with all text visible are nits. Measure contrast, spacing and overlap.

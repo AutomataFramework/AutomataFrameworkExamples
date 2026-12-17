@@ -12,21 +12,22 @@ Follow [owner rules](docs/superpowers/owner-rules.md) unless a later decision su
   Preserve other contributors' identities. Include a truthful `Checked:` trailer. Omit tool credits.
   End owner PR descriptions with `Requested by **McThayDT**` and verify after edits.
   Keep the preview workflow’s link unchanged.
-- Work on a branch. Never push to main, force-push, bypass a hook, use admin merge or weaken checks.
-  Resolve findings and require review and green CI before merging through the queue with a merge commit.
-  Report a mistaken refusal instead of working around it.
+- Work on a branch. Resolve review findings.
+  Merge green, reviewed PRs with a merge commit. Never push to main or bypass protection.
 - Get owner approval of new screens at real device sizes before building them. Check the result on a small
   phone, tablet and computer in supported orientations. Record any missing device checks.
 - Keep each example small and playable. Update its README, content notices, feature map and Site preview.
   Never run fork code on a GPU pod. Review the whole diff before copying changes from a fork.
 
-## Verification checklist
+## Verification
 
-Use Node 24 and pnpm 10. Run from the repository root.
+Local builds and tests are approved. Use Node 24, pnpm 10 and Bun from the repository root.
+Install with `pnpm install --frozen-lockfile`.
 
-- [ ] Install with `pnpm install --frozen-lockfile`.
-- [ ] Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `node scripts/check-content-license.ts` with Bun available.
-- [ ] Run `pnpm check:games` and relevant harness cases for examples. For Ruken run `pnpm check:ruken`
-      and `pnpm test:ruken` against the local stand-in.
-- [ ] For workflow edits run `actionlint` and verify gate outcomes for PRs, queue entries and main.
-- [ ] Run `git diff --check`, inspect staged changes and report what passed or could not run.
+- PRs run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `node scripts/check-content-license.ts`,
+  `pnpm build:games`, `pnpm build:splat` and `pnpm check:ruken`. Check author identity and PR text on edits too.
+- Main checks content licences and runs `pnpm check:games`, `pnpm build:games`, `pnpm build:splat`,
+  `pnpm check:ruken` and `pnpm harness` once. The harness includes Ruken against the local stand-in.
+  For focused local play after building, use `pnpm harness --case <id>`.
+- For workflows run `actionlint` and verify gate outcomes for PRs and main.
+  Run `git diff --check`, inspect staged changes and report failures and missing checks.

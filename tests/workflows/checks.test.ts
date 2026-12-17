@@ -17,51 +17,76 @@ const job = (name: string): string => {
 const pinned = (text: string) =>
   [...text.matchAll(/uses:\s*(\S+)/g)].map(([, ref]) => ref!).filter((ref) => !/@[0-9a-f]{40}$/.test(ref))
 
-describe('lint and the typecheck in CI', () => {
-  test('the static job runs lint and the typecheck after a locked install, unless the run is docs only', () => {
-    const run = job('static')
-    expect(run).toContain("if: needs.plan.outputs.docs != 'true'")
-    expect(run).toMatch(/needs: plan\n/)
-    expect(pinned(run)).toEqual([])
-    const install = run.indexOf('pnpm install --frozen-lockfile')
-    expect(install).toBeGreaterThan(-1)
-    expect(run.indexOf('pnpm lint')).toBeGreaterThan(install)
-    expect(run.indexOf('pnpm typecheck')).toBeGreaterThan(install)
+type Step = { run?: string; if?: string; env?: Record<string, string> }
+type Job = { if: string; steps: Step[]; 'timeout-minutes': number }
+const { on, jobs } = Bun.YAML.parse(ci) as {
+  on: Record<string, unknown>
+  jobs: { checks: Job; games: Job; 'commit-authors': Job; gate: Job & { needs: string[] } }
+}
+const commands = (job: Job) => job.steps.filter((step) => step.run).map((step) => {
+  expect(step.if).toBeUndefined()
+  return step.run
+})
+
+test('every PR head and text edit runs the same fast checks with trusted metadata checks', () => {
+  expect(on).toEqual({
+    pull_request: { types: ['opened', 'synchronize', 'reopened', 'edited'] },
+    push: { branches: ['main'] },
   })
+  expect(ci).not.toMatch(/gh api|matrix:|pull_request_target|secrets\./)
+  expect(pinned(ci)).toEqual([])
+  expect(jobs.checks.if).toBe("github.event_name == 'pull_request'")
+  expect(jobs['commit-authors'].if).toBe(jobs.checks.if)
+  expect(job('commit-authors')).toContain('ref: ${{ github.event.pull_request.base.sha }}')
+  expect(commands(jobs['commit-authors'])).toEqual(['node scripts/check-commit-authors.ts'])
+  expect(commands(jobs.checks)).toEqual([
+    'pnpm install --frozen-lockfile', 'pnpm lint', 'pnpm typecheck', 'pnpm test',
+    'node scripts/check-content-license.ts', 'pnpm build:games', 'pnpm build:splat', 'pnpm check:ruken',
+  ])
+})
+
+test('each push to main checks and builds all games before one unfiltered serial run', () => {
+  expect(jobs.games.if).toBe("github.event_name == 'push'")
+  expect(jobs.games['timeout-minutes']).toBeGreaterThanOrEqual(90)
+  expect(commands(jobs.games)).toEqual([
+    'pnpm install --frozen-lockfile', 'node scripts/check-content-license.ts', 'pnpm check:games',
+    'pnpm build:games', 'pnpm build:splat', 'pnpm check:ruken', 'pnpm harness',
+  ])
 })
 
 describe('the merge gate', () => {
-  const { jobs } = Bun.YAML.parse(ci) as {
-    jobs: { gate: { needs: string[]; steps: [{ run: string }] } }
-  }
   const gate = jobs.gate
-  const passes = (env: Record<string, string>) => spawnSync('bash', ['-e', '-c', gate.steps[0].run], { env }).status === 0
-  const code = {
-    PLAN: 'success', EVENT: 'pull_request', AUTHORS: 'success', DOCS: 'false',
-    CHECKS: 'success', STATIC: 'success', HAS_GAMES: 'true', GAMES: 'success', HAS_RUKEN: 'true', RUKEN: 'success',
-  }
+  const step = gate.steps[0]!
+  const passes = (env: Record<string, string>) => spawnSync('bash', ['-e', '-c', step.run!], { env }).status === 0
 
-  test('every job feeds the gate and an applicable job must succeed', () => {
+  test('every job feeds its result to the gate even after a failure', () => {
+    expect(gate.if).toBe('always()')
     expect(gate.needs.toSorted()).toEqual(Object.keys(jobs).filter((name) => name !== 'gate').sort())
-    expect(passes(code)).toBe(true)
-    for (const key of ['PLAN', 'CHECKS', 'STATIC', 'GAMES', 'RUKEN', 'AUTHORS']) {
-      expect(passes({ ...code, [key]: 'skipped' })).toBe(false)
-    }
+    expect(step.if).toBeUndefined()
+    expect(step.env).toEqual({
+      EVENT: '${{ github.event_name }}', CHECKS: '${{ needs.checks.result }}',
+      GAMES: '${{ needs.games.result }}', AUTHORS: '${{ needs.commit-authors.result }}',
+    })
   })
 
-  test('only planned skips pass', () => {
-    const docs = { ...code, DOCS: 'true', CHECKS: 'skipped', STATIC: 'skipped', GAMES: 'skipped', RUKEN: 'skipped' }
-    expect(passes(docs)).toBe(true)
-    expect(passes({ ...docs, AUTHORS: 'failure' })).toBe(false)
-    expect(passes({ ...docs, STATIC: 'success' })).toBe(false)
-    expect(passes({ ...code, EVENT: 'push', AUTHORS: 'skipped' })).toBe(true)
-    expect(passes({ ...code, HAS_GAMES: 'false', GAMES: 'skipped' })).toBe(true)
-    expect(passes({ ...code, HAS_RUKEN: 'false', RUKEN: 'skipped' })).toBe(true)
-  })
+  for (const expected of [
+    { EVENT: 'pull_request', CHECKS: 'success', GAMES: 'skipped', AUTHORS: 'success' },
+    { EVENT: 'push', CHECKS: 'skipped', GAMES: 'success', AUTHORS: 'skipped' },
+  ]) {
+    test(`only the intended jobs may skip on ${expected.EVENT}`, () => {
+      expect(passes(expected)).toBe(true)
+      expect(passes({ ...expected, EVENT: 'unknown' })).toBe(false)
+      for (const key of ['CHECKS', 'GAMES', 'AUTHORS'] as const) {
+        for (const result of ['failure', 'cancelled', 'skipped', 'success', '']) {
+          if (result !== expected[key]) expect(passes({ ...expected, [key]: result })).toBe(false)
+        }
+      }
+    })
+  }
 })
 
 describe('package installs in CI', () => {
-  // An install takes 2 to 5 seconds. On 2026-12-02 one stalled on a download for 14 minutes until the ruken job's
+  // An install takes 2 to 5 seconds. On 2026-12-02 one stalled on a download for 14 minutes until the former Ruken job's
   // limit cancelled it (docs/superpowers/flaky/2026-12-02-ruken-install-stall.md): a stall must fail fast and say so.
   // The preview link must never stall either, so preview.yml's install is held to the same limit.
   const preview = readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', 'preview.yml'), 'utf8')
@@ -70,7 +95,7 @@ describe('package installs in CI', () => {
   ]
 
   test.each([
-    ['ci.yml', ci, 4],
+    ['ci.yml', ci, 2],
     ['preview.yml', preview, 1],
   ] as const)(
     'every install in %s stops after at most 3 minutes, inside its job limit, and is named for what a stall means',
