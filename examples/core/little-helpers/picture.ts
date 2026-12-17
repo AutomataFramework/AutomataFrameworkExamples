@@ -120,8 +120,7 @@ function drawStar(at: Vector2D): void {
 /** The whole picture. Hurt, the square blinks pink eight times a second. */
 export function drawPicture(state: State<Helpers>, backdrop: () => void): void {
   const view = view2D()
-  // The short phone's action row occupies the bottom 56 pixels, including the spike's usual spot.
-  offset = (view.top + view.bottom - 360) / 2 - (view.right - view.left >= 1200 ? 35 : 0)
+  offset = (view.top + view.bottom - 360) / 2
   clear2D(colours.sky)
   drawRect2D(view.left, ground, view.right - view.left, Math.max(view.bottom - pictureY(ground), 0), colours.ground)
   backdrop()

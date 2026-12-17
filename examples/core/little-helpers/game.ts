@@ -59,7 +59,7 @@ export type Helpers = {
 }
 
 /** The part every screen shows whole (`size` in `automata.json`), and the top of the ground. */
-export const picture = { width: 640, height: 360 }
+const picture = { width: 640, height: 360 }
 export const ground = 280
 export const squareSize = 32
 /** Where the things stand, by their middles: the square starts left, the chest, the sign right by it, the spike. */
@@ -81,7 +81,7 @@ const [pace, dashPace, knockPace] = [3, 10, 2]
 export const reachDistance = 72
 const pickUpDistance = 26
 /** How far the star rises out of the chest, and where a thing's marker goes (above the things, all one height). */
-const [riseHeight, markerHeight] = [78, 174]
+const [riseHeight, markerHeight] = [78, 184]
 
 // The things in the world are entities: the square, the chest, the sign, the spike and the star.
 export const walker = trait('walker')
@@ -126,7 +126,7 @@ function withStack(state: Play, key: 'moving' | 'holding', change: (subject: Sub
  * takes Dash for both. Dashing, Opening and Hurt are pushed on top: what was under them waits, and carries on when
  * they pop.
  */
-export const moving = stateMachine<Subject>({
+const moving = stateMachine<Subject>({
   onFoot: {
     handle: (event, { state, stack }) => {
       if (event !== 'dash' || !timerDone(state, state.game.dashReady)) return false
@@ -188,7 +188,7 @@ export const moving = stateMachine<Subject>({
 })
 
 /** What the square holds: nothing, or the star, which rides on its head. A second machine with its own stack. */
-export const holding = stateMachine<Subject>({
+const holding = stateMachine<Subject>({
   empty: {
     update: (subject) => {
       const found = landedStar(subject.state)
@@ -227,7 +227,7 @@ function openTheChest(state: Play): void {
 }
 
 /** Where the star is on its flight: up out of the chest with a little overshoot (`outBack`), then over to the ground. */
-export function starPlace(state: Play, flight: Flight): Vector2D {
+function starPlace(state: Play, flight: Flight): Vector2D {
   if (!timerDone(state, flight.risesUntil))
     return { x: flight.fromX, y: tween(flight.fromY, flight.fromY - flight.rise, timerShare(state, flight.risesUntil, riseTicks), 'outBack') }
   const top = { x: flight.fromX, y: flight.fromY - flight.rise }

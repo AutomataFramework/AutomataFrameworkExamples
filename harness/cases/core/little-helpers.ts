@@ -269,6 +269,7 @@ async function layout(page: Page, board: Board): Promise<void> {
   assert(actions.length > 0)
   const chips = [hearts, dash, time, pause]
   for (const item of [...chips, ...markers, ...actions]) assert(whole(item, box), JSON.stringify(item))
+  for (const marker of markers) clear(marker, chips, 8)
   for (const action of actions) clear(action, chips)
   if (touch) {
     const [stick, button] = await Promise.all([part('.pad.stick'), part('.pad.button')])
@@ -290,10 +291,9 @@ async function layout(page: Page, board: Board): Promise<void> {
     const hold = await part('.hold-size.hop')
     assert(whole(hold, box))
     const view = await shell(page, (api) => api.view())
-    const lift = gameHeight === 183 ? 35 : 0
     const drawn = (x: number, y: number, width: number, height: number) => ({
       x: box.x + box.width / 2 + (x - 320) * view.scale,
-      y: box.y + box.height / 2 + (y - lift - 180) * view.scale,
+      y: box.y + box.height / 2 + (y - 180) * view.scale,
       width: width * view.scale, height: height * view.scale,
     })
     clear(hold, [...chips, ...markers, ...actions, drawn(216.5, 226, 53, 54), drawn(299, 230, 46, 50)])

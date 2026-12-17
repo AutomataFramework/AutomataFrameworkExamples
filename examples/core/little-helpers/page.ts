@@ -14,6 +14,12 @@ font:400 14px/1.5 var(--automata-letters,'Noto Sans'),system-ui,-apple-system,"S
 @media(max-width:380px){
   .helpers-page:lang(es) .hint-touch .act{padding-inline:10px}
 }
+/* In a short game box, keep the full touch ring and its target between the HUD and the chest lid. */
+@container (min-width:600px) and (max-height:200px){
+  .helpers-page .hud :is(.slot.top-left,.slot.top,.chip.pausebtn){top:8px}
+  .helpers-page .hint-touch :is(.marker,.marker-hit){margin-top:-2px}
+  .helpers-page .hint-touch .marker:not(.lit){box-shadow:none;outline:2px solid var(--words);outline-offset:-2px}
+}
 .helpers-page .marker svg{inset:-4px}
 .helpers-page .act circle[stroke-dashoffset]{stroke:#ffd23f}
 .helpers-page .now b{color:#e9edf2;font-weight:700}

@@ -119,7 +119,7 @@ describe('the Little helpers example', () => {
     let state = walkTo(start(), places.chest - 50)
     let seen = run(state, 1)
     state = seen.state
-    expect(seen.hints).toEqual([{ label: 'open', thing: 'chest', at: { x: places.chest, y: 174 }, box: { x: 216.5, y: 226, width: 53, height: 54 }, lit: true, hold: 0 }])
+    expect(seen.hints).toEqual([{ label: 'open', thing: 'chest', at: { x: places.chest, y: 184 }, box: { x: 216.5, y: 226, width: 53, height: 54 }, lit: true, hold: 0 }])
     seen = run(state, 20, { down: ['use'] })
     state = seen.state
     expect(state.game.moving).toEqual(['standing', 'opening'])
