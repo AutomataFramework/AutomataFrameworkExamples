@@ -1,6 +1,6 @@
 # Owner rules
 
-Historical decisions. Follow [AGENTS.md](../../AGENTS.md) and the [current queue](queue.md) for new work.
+Historical decisions. Follow [AGENTS.md](../AGENTS.md) and the [current queue](queue.md) for new work.
 
 - 2026-11-27 04:32 UTC: Sessions may merge any pull request in Framework, Examples, Editors and Site once its reviews pass and CI is green, and report after (full scope in `history.md`).
 - 2026-12-01 (handoff): Short, plain updates. Decision cards only when needed. Speed matters, but look and scale matter more.
@@ -71,3 +71,12 @@ Historical decisions. Follow [AGENTS.md](../../AGENTS.md) and the [current queue
 - 2026-12-16 19:28 UTC, two cards from the mockup check (Framework step 10c wrap-up): "Should pane examples get a taller game on an upright phone?": "Taller, like both mockups" (about 250 px on a 360 px phone, so the menu and cards show whole); and "Where should the 'Your edition' pane sit on an upright phone?": "Between the game and the strip", as step 10's approved board 1 draws it (game, pane, then the how-to-play strip).
 - 2026-12-17 00:05 UTC, two cards from the review of Examples #103: "Where should the spare room go on phones taller than the mockup?": "The game grows into it" (the pane and strip stack at the bottom as board 1 draws them; the game skips the shell's band where its menu cuts Settings); and "Should One more episode keep its how-to-play strip in full screen?": "Yes, like the other examples" (a Framework change: full screen takes the game and its strip together, then a pin bump).
 - 2026-12-17 01:15 UTC: "we move way too slow for this project", then "all, but 10a; we do that later" to the coordinator's four speed-ups. (1) Up to 6 pull requests open at once, branches 7 (Settings). (2) A small fix (a one-line or small bug fix, a doc, a pin bump) gets no critic and at most one review, its lane's. (3) Beside its approved mockup, a thing off by 8 px or less in place or size, or words that wrap onto one line more or fewer and stay whole, is a nit and never blocks; missing, added or other-shaped things, or more than 8 px off, still block (`visual-check`, `REVIEW.md`). A test pinned to a mockup compares within 8 px. 8 px is the coordinator's call (2026-12-17 01:27 UTC) for "a few pixels". This eases the 2026-12-16 18:22 UTC "Yes, always block" line. (4) The coordinator makes small calls itself (easy to undo, no new direction, tool, dependency or spend) and tells the owner afterward. Restarting step 10a waits for later.
+
+## 2026-12-17
+
+- Fable asks design questions before writing specs. Get owner approval for mockups at real device sizes before
+  building new screens.
+- Keep playable examples separate and focused. “1 example shows 1 thing”.
+- Always capture real browser screenshots on a small phone, tablet and computer in every supported orientation
+  and show them inline.
+- Adopted games kit v22 (`base: 22`, `games: 12`).
