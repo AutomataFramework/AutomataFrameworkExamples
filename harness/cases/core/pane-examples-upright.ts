@@ -13,7 +13,8 @@ type Look = { language: 'en' | 'es'; textSize: 0 | 2 }
 
 const examples = [
   { name: 'change-it-live', pane: '.live-pane', parts: ['.live-pane select', '.live-pane .text', '.live-pane .says'], strip: 'under the game' },
-  { name: 'one-more-episode', pane: '.edition-pane', parts: ['.edition-pane .pick button', '.edition-pane .break'], strip: 'under the pane' },
+  // One more episode's game also takes a taller page's spare height, so the pane's last button sits on the strip.
+  { name: 'one-more-episode', pane: '.edition-pane', parts: ['.edition-pane .pick button', '.edition-pane .break'], strip: 'under the pane', last: '.edition-pane .break' },
 ] as const
 // `roomy`: the page leaves the pane its room under a game of 25 / 36 of the width. The short ones are the Site's frame
 // on a 360 by 640 phone (310 by 512), a phone with its browser bars showing (360 by 560) and a short tablet window:
@@ -26,6 +27,8 @@ const sizes = [
   { width: 310, height: 512, roomy: false },
   { width: 360, height: 560, roomy: false },
   { width: 820, height: 860, roomy: false },
+  // One more episode's game would grow to about 269 px here, where the shell cuts Settings: it is held at 250.
+  { width: 360, height: 570, roomy: false },
 ]
 const looks: Look[] = [
   { language: 'en', textSize: 0 },
@@ -65,8 +68,11 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
     // 25 / 36 of the width (250 px on a 360 px phone, at most 255 px on a phone); a 16 by 9 strip is 0.56 of it.
     const tall = Math.round(view.width < 720 ? Math.min(view.width * 25 / 36, 255) : view.width * 25 / 36)
     const strip = Math.round(view.width * 9 / 16)
-    if (view.roomy && Math.abs(box.height - tall) > 1) throw new Error(`${where}: the game is ${box.height} px high, not ${tall}.`)
-    if (box.height > tall + 1 || box.height < strip - 1) throw new Error(`${where}: the game is ${box.height} px high, not between ${strip} and ${tall}.`)
+    const grows = 'last' in example
+    if (view.roomy && (grows ? box.height < tall - 1 : Math.abs(box.height - tall) > 1)) throw new Error(`${where}: the game is ${box.height} px high, not ${grows ? 'at least ' : ''}${tall}.`)
+    if ((!grows && box.height > tall + 1) || box.height < strip - 1) throw new Error(`${where}: the game is ${box.height} px high, not between ${strip} and ${tall}.`)
+    // Over 255 and under 280 px high the shell's menu on a phone cuts Settings (measured for #100 and #103).
+    if (view.width < 720 && box.height > 255.5 && box.height < 280) throw new Error(`${where}: the game is ${box.height} px high, where the shell's menu is cut.`)
     // oxlint-disable-next-line no-await-in-loop
     const buttons = await page.locator('.automata-shell button:visible').all()
     if (buttons.length < 2) throw new Error(`${where}: the menu shows ${buttons.length} buttons.`)
@@ -91,6 +97,17 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
     if (band.y < over.y + over.height - 0.5) throw new Error(`${where}: the controls strip starts at ${band.y} px, not ${example.strip} (bottom ${over.y + over.height} px).`)
     if (under && under.y < band.y + band.height - 0.5) throw new Error(`${where}: the pane starts at ${under.y} px, over the controls strip (bottom ${band.y + band.height} px).`)
     if (!under && Math.abs(band.y + band.height - view.height) > 1) throw new Error(`${where}: the controls strip ends at ${band.y + band.height} px, not at the page's bottom (${view.height} px).`)
+    if ('last' in example) {
+      // No empty block between the pane's last button and the strip (board 1): only the pane's own padding (10 px on
+      // a phone, 24 on a tablet), and up to 30 px more where the game is held out of the shell's 256 to 279 px band.
+      // oxlint-disable-next-line no-await-in-loop
+      const last = await boxOf(page.locator(example.last), example.last)
+      const gap = band.y - (last.y + last.height)
+      // oxlint-disable-next-line no-await-in-loop
+      const padding = await page.locator(example.pane).evaluate((pane) => Number.parseFloat(getComputedStyle(pane).paddingBottom))
+      const room = padding + 1 + (view.width < 720 && Math.abs(box.height - Math.min(view.width * 25 / 36, 255)) < 1 ? 30 : 0)
+      if (gap > room) throw new Error(`${where}: ${gap} px empty between ${example.last} and the controls strip, more than ${room}.`)
+    }
     for (const selector of example.parts)
       // oxlint-disable-next-line no-await-in-loop
       for (const part of await page.locator(selector).all()) {
@@ -143,7 +160,7 @@ async function squareClearOfStick(page: Page, example: (typeof examples)[number]
 export const cases: Case[] = examples.map((example) => ({
   id: `core/pane-examples-upright-${example.name}`,
   slice: 'core',
-  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860) the game gives way, never under 16 by 9; the pane is always whole under it, and the controls strip whole under the game (Change it live) or under the pane at the page's bottom (One more episode).`,
+  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone; One more episode's grows into a taller page's spare room, never 256 to 279 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860, 360 by 570) the game gives way, never under 16 by 9; the pane is always whole under it, and the controls strip whole under the game (Change it live) or under the pane at the page's bottom with no empty block over it (One more episode).`,
   kind: 'page',
   game: `examples/core-${example.name}`,
   profile: 'phone',
