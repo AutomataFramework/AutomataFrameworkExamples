@@ -117,6 +117,11 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
         // oxlint-disable-next-line no-await-in-loop
         const at = await boxOf(part, selector)
         if (!inside(at, page_) || (/button|select/.test(selector) && at.height < 40)) throw new Error(`${where}: ${selector} ${JSON.stringify(at)} is not whole on the page, or a button under 40 px high.`)
+        // A status that fits on one line here can wrap to two on Linux. Leave room for the extra line in the Site frame.
+        if (selector === '.live-pane .says' && view.width === 310 && view.height === 512 && at.height < 45) {
+          const room = view.height - (at.y + at.height)
+          if (room < 20) throw new Error(`${where}: only ${room} px below the single-line status. A second line needs 20 px.`)
+        }
       }
   }
 }

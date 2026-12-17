@@ -17,7 +17,7 @@ const styles = `
 html,body{margin:0;height:100%;background:#000}
 .live-page{position:fixed;inset:0;display:flex;flex-direction:column;background:#14151f;color:#fff;
 font:500 16px/1.35 var(--automata-letters,'Noto Sans'),system-ui,-apple-system,"Segoe UI",sans-serif}
-.live-page{--pane:180px}
+.live-page{--pane:190px}
 .live-page .game{position:relative;flex:none;overflow:hidden;
 height:calc(min(100vw * 25 / 36, 255px, max(100vw * 9 / 16, 100dvh - 148px - var(--pane))) + 148px)}
 @media (min-width:720px){.live-page{--pane:195px}
@@ -36,6 +36,12 @@ cursor:pointer;background:#23253a url("data:image/svg+xml,%3Csvg xmlns='http://w
 .live-pane select:focus-visible,.live-pane textarea:focus-visible{outline:3px solid #8fa8ff;outline-offset:1px}
 .live-pane .text{flex:1;min-height:66px;display:flex;background:#0b0c13;border:1px solid #2a2c38;border-radius:10px;
 overflow:hidden;font:400 16px/22px ui-monospace,Menlo,Consolas,"Noto Sans Mono",monospace}
+/* Let the editor shrink when the status wraps. In the short Site frame, start with two lines of text
+   (2 x 22 px plus 16 px padding) so a one-line status still has room below it for a second line. */
+@media (orientation:portrait) and (max-height:600px){.live-pane .text{min-height:50px}}
+@media (orientation:portrait) and (max-height:540px){
+.live-pane{padding:6px 8px;gap:6px}
+.live-pane .text{flex:0 1 60px;min-height:40px}}
 .live-pane .lines{flex:none;width:28px;padding:8px 6px 8px 0;text-align:right;color:#8187a0;overflow:hidden;
 font-size:13px;white-space:pre;user-select:none}
 .live-pane .lines b{color:#ffb4a8;font-weight:600}
