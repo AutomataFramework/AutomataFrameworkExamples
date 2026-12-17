@@ -1,9 +1,37 @@
-**faa17ba FAIL: 1 important**
+**b5c22d9 FAIL: 1 important**
 
 Task: the one review of Examples #103 (One more episode: "Your edition" pane between the game and the strip, upright).
-Last commit judged: faa17ba (PR head). Next: the builder gets the owner's word on I1 or closes the gap; I recheck.
-Open decisions: the owner's, on I1 and on N1 (one card can carry both). Written 2026-12-16 23:49 UTC (`date -u`).
+Last commit judged: b5c22d9 (fix for I1). Next: the builder fixes R1 below; I recheck that diff only.
+Open decisions: the owner's, on the small leftover gap (R2). Rechecked 2026-12-17 00:04 UTC (`date -u`).
 Reviewer: Opus 5.5, medium (owner, 2026-12-16 23:46 UTC: "using opus for now"). Changed nothing but this file.
+
+## Recheck at b5c22d9
+
+Old line: `faa17ba FAIL: 1 important`. Read only the fix diff faa17ba..b5c22d9 (one commit, author and committer
+McThayDT): `pane.ts`, `harness/cases/core/pane-examples-upright.ts`, two `features.md` rows. CI at b5c22d9, every job
+ended: gate, checks, games, ruken, static, plan, rules, commit-authors, preview: all success.
+
+- **I1 fixed where the game can grow.** The game is now `flex:1 0 auto` with the old height as its `min-height`; the
+  pane sizes to its content. Measured on the preview (`m2.cjs`), break button's bottom to strip's top: 10 px (the
+  pane's padding) at 360x640, 375x667, 390x844, 412x915, 360x600, 310x512; 24 px at 820x1180 and 820x860. The menu in
+  the taller box is whole and reads like board 1's tall game (`menu-390x844.png`). Landscape untouched (`min-height:0`).
+- **R1. Important.** UNIT: `pane.ts` `fit` / `.capped`, and the case. REQUIREMENT: this fix's own bound ("only the
+  pane's padding, and up to 30 px more"; the case's `room`) and I1. REASON: when capped, the game is held at
+  `min(25/36 of the width, 255)`, so on a phone narrower than 360 the hold is lower and the gap grows past 30 px; the
+  case has no width under 310 that lands in the band, so it does not see it. EVIDENCE: 320x568 (a small phone):
+  `capped:true`, box 222 px, 55 px empty between "Break my newest save" and the strip (`menu-320x568.png`); the case's
+  room there would be 41. EXPECTED: at most the padding plus 24 px. FIX: when capped, hold the box at 255 px (the
+  highest height the shell's menu takes whole), not at 25 / 36 of the width; add 320x568 to the case's sizes (must fail
+  at b5c22d9) and set `room` to padding + 1 + 24 when capped. Files: `pane.ts`, the case, its features row.
+- **R2. For the owner (a mockup difference, so it needs their word).** Even after R1, a page whose game would land at
+  256 to 279 px keeps up to 24 px of extra dark space over the strip (measured now: 19 px at 360x560, 29 at 360x570, 39
+  at 360x580, each 5 px less once held at 255 instead of 250). It comes from the shell cutting Settings in that box height, not
+  from this page. The rule says any difference blocks without an OK, so: one line in the body with the sizes and the
+  owner's word on the coordinator's card, or a Framework row to stop the shell's menu cutting Settings at 256 to 279 px.
+- **N1** (full screen drops the strip): coordinator chose to keep the strip in full screen via a later Framework change
+  and pin bump; not this PR. **N2**: the body is to name the measured sizes; check the body before ready.
+
+Everything below this section is round 1.
 
 ## What was read and run
 
