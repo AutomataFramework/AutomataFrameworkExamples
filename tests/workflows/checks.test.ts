@@ -38,6 +38,7 @@ test('every PR head and text edit runs the same fast checks with trusted metadat
   expect(jobs.checks.if).toBe("github.event_name == 'pull_request'")
   expect(jobs['commit-authors'].if).toBe(jobs.checks.if)
   expect(job('commit-authors')).toContain('ref: ${{ github.event.pull_request.base.sha }}')
+  expect(job('commit-authors')).toContain('sparse-checkout: scripts')
   expect(commands(jobs['commit-authors'])).toEqual(['node scripts/check-commit-authors.ts'])
   expect(commands(jobs.checks)).toEqual([
     'pnpm install --frozen-lockfile', 'pnpm lint', 'pnpm typecheck', 'pnpm test',
