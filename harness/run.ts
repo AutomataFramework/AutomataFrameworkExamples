@@ -97,7 +97,9 @@ async function main(args: string[]): Promise<number> {
   const pieceNumber = flag('--piece')
   const caseId = flag('--case')
   const wanted = caseId ? [caseId] : pieceNumber ? piece(Number(pieceNumber)) : all.map((c) => c.id)
-  const selected = all.filter((c) => wanted.includes(c.id))
+  // An example name runs its device cases together. A full slice/case id still selects exactly one case.
+  const selected = all.filter((c) => wanted.includes(c.id) ||
+    (caseId && !caseId.includes('/') && c.kind === 'page' && c.game === `examples/${c.slice}-${caseId}`))
   // An empty run proves nothing, so it fails.
   if (selected.length === 0) {
     console.log(`No case matches ${caseId ?? `piece ${pieceNumber}`}.`)

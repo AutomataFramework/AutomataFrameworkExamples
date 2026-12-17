@@ -1,0 +1,16 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Reglas del juego",
+  "howTo": "Prueba la puerta. Toca la campana antes y después de abrirla.",
+  "move": "Mover",
+  "use": "Usar",
+  "keys": "Llave",
+  "bell": "Campana",
+  "gate": "Puerta",
+  "take": "Tomar",
+  "ring": "Tocar",
+  "openGate": "Abrir",
+  "locked": "Cerrada con llave",
+  "lastRule": "Última regla",
+  "chimes": "Campanadas"
+}

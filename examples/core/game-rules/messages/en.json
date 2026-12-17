@@ -1,0 +1,16 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Game rules",
+  "howTo": "Try the gate. Ring the bell before and after opening it.",
+  "move": "Move",
+  "use": "Use",
+  "keys": "Key",
+  "bell": "Bell",
+  "gate": "Gate",
+  "take": "Take",
+  "ring": "Ring",
+  "openGate": "Open",
+  "locked": "Locked",
+  "lastRule": "Last rule",
+  "chimes": "Chimes"
+}

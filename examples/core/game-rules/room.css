@@ -1,0 +1,10 @@
+/* Keep the rule names in the room's typeface. The player's readable font takes precedence. */
+.automata-shell:not(.readable) .hud .chip,
+.automata-shell:not(.readable) .action-hints .act,
+.automata-shell:not(.readable) .touch .pad {
+  font-family: system-ui, sans-serif;
+}
+
+.automata-shell .hud .chip b {
+  font-weight: 700;
+}
