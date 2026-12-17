@@ -26,8 +26,7 @@ of your own.
 
 ## How it was made
 
-Everything the game does is in `main.ts`. The saving is the framework's; the game only says when a moment is worth
-keeping.
+The game runs in `main.ts`. The framework handles saving. The game only says when a moment is worth keeping.
 
 **Things are entities.** The square is one entity in the game's world (Koota) with `position2D` from
 `@automataframework/core`, `shape2D` from `@automataframework/2d`, and `walker` (how fast it walks), made here. The
@@ -42,9 +41,9 @@ show it.
 Autosave: the game's state, a 160 by 90 picture of the game, and the time played. `checkpoint()` never touches the
 state, so a replay is the same with or without it.
 
-**The star's place comes from the game's dice.** `random(state)` from core is seeded, and the seed lives in the state,
-so a save also keeps where the next star will appear. That is why there is no `content/` folder: nothing is read from
-a file.
+**The star's place comes from the game's dice.** In `stars.ts`, `somewhere` keeps each star at least three square
+widths from the square's center, so one catch counts once. It rolls with `random(state)` from core. A save keeps
+the seed, so collecting the same star from the same spot after a load puts the next star in the same place.
 
 **The screens are files.** `screens/pause.json` lists Save and Load; `screens/save.json` is `{ "type": "list", "from":
 "saves", "does": "save" }` and `screens/saves.json` the same list without `"does"`. Each list's `details` says what a
