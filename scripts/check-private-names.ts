@@ -7,9 +7,9 @@
 // `PRIVATE_NAMES` secret, a comma-separated list, and this script never prints one. A finding says where, and which
 // entry of the list (by its number) matched.
 //
-// It only reads. In CI the script comes from the base commit (`main`, or the merge queue's base), run against the
-// pull request's files as plain data, so a pull request never gets the secret into code it wrote. A fork's pull
-// request is checked only in the merge queue, which a maintainer starts (see `.github/workflows/private-names.yml`).
+// On pull requests the base commit's scanner reads the head as data only. Forks stay in draft and never
+// receive the secret. The scan runs on a new pull request after a maintainer reviews and copies the change
+// to this repository (see `.github/workflows/private-names.yml`).
 // `--self-test` plants the first name in a throwaway git repo (in a file, in a prompt file, in a commit message, in a
 // description and in a branch name) and fails unless every plant is found, so a run proves the secret is read and
 // matched without the name ever reaching a public page.

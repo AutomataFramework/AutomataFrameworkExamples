@@ -118,6 +118,18 @@ describe('bodyWithLink', () => {
 describe('the preview workflow', () => {
   const workflow = readFileSync(new URL('../../.github/workflows/preview.yml', import.meta.url), 'utf8')
 
+  test('builds same-repository pull request heads and main without rebuilding on review changes', () => {
+    const { on } = Bun.YAML.parse(workflow) as { on: unknown }
+    expect(on).toEqual({
+      pull_request: { types: ['opened', 'synchronize', 'reopened'] },
+      push: { branches: ['main'] },
+    })
+    expect(workflow).toContain(
+      "if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository",
+    )
+    expect(workflow).toContain('ref: ${{ github.event.pull_request.head.sha || github.sha }}')
+  })
+
   test('shows the link on the check and the pull request as a deployment', () => {
     expect(workflow).toMatch(/environment:\n\s+name: .*\n\s+url: \$\{\{ steps\.upload\.outputs\.link/)
     expect(workflow).toMatch(/- name: Upload this pull request's \w+\n\s+id: upload/)

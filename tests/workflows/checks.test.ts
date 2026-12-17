@@ -119,3 +119,41 @@ describe('package installs in CI', () => {
     },
   )
 })
+
+test('fork pull requests return to draft when marked ready and fail without checking out code', () => {
+  const guard = readFileSync(new URL('../../.github/workflows/fork-guard.yml', import.meta.url), 'utf8')
+  expect((Bun.YAML.parse(guard) as { on: unknown }).on).toEqual({
+    pull_request_target: { types: ['opened', 'reopened', 'synchronize', 'ready_for_review'] },
+  })
+  expect(guard).not.toMatch(/uses:|secrets\./)
+  expect(guard).toContain('FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}')
+  expect(guard).toContain('gh pr ready --undo')
+  expect(guard.trimEnd()).toEndWith('exit 1')
+})
+
+test('private names scan the head as data with the base scanner and skip forks', () => {
+  const scanner = readFileSync(new URL('../../.github/workflows/private-names.yml', import.meta.url), 'utf8')
+  type ScannerStep = Step & { with?: { ref: string; path: string } }
+  const workflow = Bun.YAML.parse(scanner) as {
+    on: unknown
+    jobs: { 'private-names': { env: { FORK: string }; steps: ScannerStep[] } }
+  }
+  expect(workflow.on).toEqual({
+    pull_request_target: { types: ['opened', 'synchronize', 'reopened', 'ready_for_review', 'edited'] },
+    push: { branches: ['main'] },
+  })
+  const { env, steps } = workflow.jobs['private-names']
+  expect(env.FORK).toBe(
+    "${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}",
+  )
+  expect(steps[0]?.if).toBe("env.FORK == 'true'")
+  expect(steps[0]?.env).toBeUndefined()
+  for (const step of steps.slice(1)) expect(step.if).toBe("env.FORK != 'true'")
+  expect(steps[1]?.with).toMatchObject({ path: 'trusted', ref: '${{ github.event.pull_request.base.sha || github.sha }}' })
+  expect(steps[2]?.with).toMatchObject({ path: 'pr', ref: '${{ github.event.pull_request.head.sha || github.sha }}' })
+  expect(steps.slice(1).flatMap((step) => step.run ?? [])).toEqual([
+    'node trusted/scripts/check-private-names.ts --self-test',
+    'node trusted/scripts/check-private-names.ts pr "$RANGE"',
+  ])
+  expect(scanner).not.toContain('merge_group')
+})
