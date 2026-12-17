@@ -50,7 +50,7 @@ jobs:
             exit 1
           fi
           marker='<!-- fork-guard -->'
-          if ! gh pr view "$PR" --repo "$REPO" --json comments --jq '.comments[].body' | grep -qF "$marker"; then
+          if ! gh pr view "$PR" --repo "$REPO" --json comments --jq '.comments[].body' | grep -F "$marker" >/dev/null; then
             gh pr comment "$PR" --repo "$REPO" --body "$marker
           This pull request is from a fork, so the GPU check never runs on it. A maintainer reads the whole diff first. If it touches \`.github/\`, \`scripts/gpu/\` or \`ci/gpu-image/\`, ask the Owner before copying. Then copy it to a branch here (\`gh pr checkout <n> && git push origin HEAD:fork-<n>\`) and open a pull request from that branch."
           fi
