@@ -46,9 +46,12 @@ async function stripUnderGame(page: Page, want: { slide: string; name: string })
   if (Math.round(under.height) !== height)
     throw new Error(`The strip is ${under.height} px high on a page ${viewport.width} px wide, not ${height} px.`)
   // The bottom of the part the game is put in: the page, or an example's own column for it (Change it live's pane sits
-  // under the game when the screen is upright).
+  // under the game when the screen is upright). An example that gives the strip a part of its own (One more episode,
+  // under its pane) has it end at that part's bottom, whole on the page.
   const bottom = await page.evaluate(() => {
     const root = document.querySelector('.automata-top-bar')?.parentElement
+    const own = document.querySelector('.automata-controls-banner')?.closest('.automata-controls-holder')?.parentElement
+    if (own && own !== root) return Math.min(own.getBoundingClientRect().bottom, window.innerHeight)
     return !root || root === document.body ? window.innerHeight : root.getBoundingClientRect().bottom
   })
   if (Math.round(under.y + under.height) !== Math.round(bottom))
