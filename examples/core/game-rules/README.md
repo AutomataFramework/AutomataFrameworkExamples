@@ -30,9 +30,9 @@ Open the gate, then **Pause → Save → Save 1**. Reload the page, start a new 
 The key is still yours. Try the gate again. Its checks still pass, but the original tick in
 `game.rules.fired["open-gate"]` keeps it from firing twice. The saved rule memory also holds the items and qualities.
 
-The [HUD](public/content/hud.json) reads those values from the store. The manifest loads the same file through
-`screens/hud.json`, the path required for HUDs. [picture.ts](picture.ts) draws the room, including the cooldown
-ring. The harness runs `node make-assets.ts` to synthesize the chime before checking or building the game.
+The [HUD](public/screens/hud.json) reads those values from the store. [picture.ts](picture.ts) draws the room,
+including the cooldown ring. The harness runs `node make-assets.ts` to synthesize the chime before checking or
+building the game.
 
 ## Patterns
 

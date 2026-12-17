@@ -1,7 +1,0 @@
-{ "format": 1, "id": "hud", "kind": "hud", "items": [
-  { "type": "count", "icon": "circle", "of": 1, "label": "keys",
-    "shows": "game.rules.items.key", "where": "top-left" },
-  { "type": "text", "label": "lastRule",
-    "shows": "game.lastRule", "where": "top-left" },
-  { "type": "text", "label": "chimes",
-    "shows": "game.rules.qualities.chimes", "where": "top-right" } ] }
