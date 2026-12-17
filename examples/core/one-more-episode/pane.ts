@@ -13,8 +13,8 @@ import { word } from './words.ts'
 // 19:28 UTC, "about 250 px on a 360 px phone"; up to 255 px on a phone), so the menu and the cards show whole, and
 // it takes every spare pixel of a taller page, so the pane's buttons sit right on the strip as board 1 draws them
 // (review of #103, I1). On a phone the shell's menu cuts Settings in a box over 255 px high and under 280 px (its
-// buttons grow there): a game that would land in between stays at its least (`capped`), and the pane takes the rest,
-// at most 30 px more.
+// buttons grow there): a game that would land in between is held at 255 px (`capped`), and the pane takes the rest,
+// at most 24 px more (review of #103, R1; a Framework row stops that cut).
 // On a short page (the Site's frame, a phone with
 // its browser bars) it gives way, down to 16 by 9, so the pane keeps its room (`--pane`, its whole height). A pane whose room inside
 // its padding is 260 px or less (a pane up to about 280 px; a small frame, as on the site) puts the edition buttons
@@ -28,7 +28,7 @@ font:500 16px/1.35 var(--automata-letters,'Noto Sans'),system-ui,-apple-system,"
 min-height:calc(min(100vw * 25 / 36, 255px, max(100vw * 9 / 16, 100dvh - 148px - var(--pane))) + 52px)}
 @media (min-width:720px){.episode-page{--pane:225px}
 .episode-page .game{min-height:calc(min(100vw * 25 / 36, max(100vw * 9 / 16, 100dvh - 116px - var(--pane))) + 52px)}}
-.episode-page.capped .game{flex-grow:0}
+.episode-page.capped .game{flex-grow:0;min-height:calc(255px + 52px)}
 .episode-page.capped .edition-pane{flex-grow:1}
 .episode-page .strip{flex:none;position:relative;min-width:0}
 .edition-pane{flex:0 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;
@@ -80,7 +80,7 @@ export function openPage(edition: EditionId, broke: BreakDone): { root: HTMLElem
   const root = part(page, 'div', 'game')
   const pane = part(page, 'section', 'edition-pane')
   const strip = part(page, 'div', 'strip')
-  /** Keeps an upright phone's game out of the shell's 256 to 279 px band (above): measured grown, then held. */
+  /** Keeps an upright phone's game out of the shell's 256 to 279 px band (above): measured grown, then held at 255. */
   const fit = (): void => {
     page.classList.remove('capped')
     const box = root.clientHeight - 52 // the top bar is 52 px

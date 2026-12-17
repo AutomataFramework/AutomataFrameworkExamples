@@ -27,8 +27,10 @@ const sizes = [
   { width: 310, height: 512, roomy: false },
   { width: 360, height: 560, roomy: false },
   { width: 820, height: 860, roomy: false },
-  // One more episode's game would grow to about 269 px here, where the shell cuts Settings: it is held at 250.
+  // One more episode's game would grow to about 269 px here, where the shell cuts Settings: it is held at 255.
   { width: 360, height: 570, roomy: false },
+  // A narrow phone whose game would land in that band too (about 277 px): held at 255, not 222 (review of #103, R1).
+  { width: 320, height: 568, roomy: false },
 ]
 const looks: Look[] = [
   { language: 'en', textSize: 0 },
@@ -99,13 +101,14 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
     if (!under && Math.abs(band.y + band.height - view.height) > 1) throw new Error(`${where}: the controls strip ends at ${band.y + band.height} px, not at the page's bottom (${view.height} px).`)
     if ('last' in example) {
       // No empty block between the pane's last button and the strip (board 1): only the pane's own padding (10 px on
-      // a phone, 24 on a tablet), and up to 30 px more where the game is held out of the shell's 256 to 279 px band.
+      // a phone, 24 on a tablet), and up to 24 px more where the game is held at 255 px, out of the shell's 256 to 279
+      // px band.
       // oxlint-disable-next-line no-await-in-loop
       const last = await boxOf(page.locator(example.last), example.last)
       const gap = band.y - (last.y + last.height)
       // oxlint-disable-next-line no-await-in-loop
       const padding = await page.locator(example.pane).evaluate((pane) => Number.parseFloat(getComputedStyle(pane).paddingBottom))
-      const room = padding + 1 + (view.width < 720 && Math.abs(box.height - Math.min(view.width * 25 / 36, 255)) < 1 ? 30 : 0)
+      const room = padding + 1 + (view.width < 720 && Math.abs(box.height - 255) < 1 ? 24 : 0)
       if (gap > room) throw new Error(`${where}: ${gap} px empty between ${example.last} and the controls strip, more than ${room}.`)
     }
     for (const selector of example.parts)
@@ -160,7 +163,7 @@ async function squareClearOfStick(page: Page, example: (typeof examples)[number]
 export const cases: Case[] = examples.map((example) => ({
   id: `core/pane-examples-upright-${example.name}`,
   slice: 'core',
-  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone; One more episode's grows into a taller page's spare room, never 256 to 279 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860, 360 by 570) the game gives way, never under 16 by 9; the pane is always whole under it, and the controls strip whole under the game (Change it live) or under the pane at the page's bottom with no empty block over it (One more episode).`,
+  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone; One more episode's grows into a taller page's spare room, never 256 to 279 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860, 360 by 570, 320 by 568) the game gives way, never under 16 by 9; the pane is always whole under it, and the controls strip whole under the game (Change it live) or under the pane at the page's bottom with no empty block over it (One more episode).`,
   kind: 'page',
   game: `examples/core-${example.name}`,
   profile: 'phone',
