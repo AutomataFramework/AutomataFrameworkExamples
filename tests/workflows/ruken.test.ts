@@ -19,13 +19,14 @@ const pinned = (text: string) =>
   [...text.matchAll(/uses:\s*(\S+)/g)].map(([, ref]) => ref!).filter((ref) => !/@[0-9a-f]{40}$/.test(ref))
 
 describe('the Ruken workflows', () => {
-  test("gate needs the ruken job, which runs the Ruken checks in a pinned image", () => {
-    expect(job(ci, 'gate')).toMatch(/needs: \[[^\]]*\bruken\b[^\]]*\]/)
-    const ruken = job(ci, 'ruken')
-    expect(ruken).toMatch(/image: mcr\.microsoft\.com\/playwright:v[\d.]+-noble@sha256:[0-9a-f]{64}/)
-    expect(pinned(ruken)).toEqual([])
-    expect(ruken).toContain('pnpm check:ruken')
-    expect(ruken).toContain('pnpm test:ruken')
+  test("main checks the Ruken build before playing it in the full harness", () => {
+    expect(job(ci, 'gate')).toMatch(/needs: \[[^\]]*\bgames\b[^\]]*\]/)
+    const games = job(ci, 'games')
+    expect(games).toMatch(/image: mcr\.microsoft\.com\/playwright:v[\d.]+-noble@sha256:[0-9a-f]{64}/)
+    expect(pinned(games)).toEqual([])
+    expect(games).toContain('pnpm check:ruken')
+    expect(games.indexOf('pnpm harness')).toBeGreaterThan(games.indexOf('pnpm check:ruken'))
+    expect(ci).not.toContain('pnpm test:ruken')
   })
 
   test('the deploy runs only by hand, from main, with read-only rights, one machine, and no token printed', () => {

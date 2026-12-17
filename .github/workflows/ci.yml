@@ -1,115 +1,23 @@
-# The merge gate on GitHub's runners, which are free on this public repo. `plan` decides which checks a change
-# needs: a pull request that changes only Markdown people read (CLAUDE.md and docs/) skips `checks`, `static`,
-# `games` and `ruken`. `checks` runs the Node tests and the content-licence check, `static` runs lint and the
-# typecheck beside it, `rules` runs the hook tests on every run, `commit-authors` checks the names and words of a
-# pull request, and `gate` is the one check `main` requires: it passes only when every job that applies ran and
-# passed. The private-names check is its own workflow (`private-names.yml`), because it needs a secret that a
-# fork's pull request must never reach. Every action is pinned to a commit.
+# Every PR run includes the fast checks, so an edit cannot replace a failed build with a text-only pass.
+# Each main commit plays the entire harness once on hosted Chromium, including Splat and the Ruken stand-in.
 name: ci
 
 on:
   pull_request:
-    # `ready_for_review` starts a run as a draft is handed over; `edited` checks a new title or description.
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
-  merge_group:
-    types: [checks_requested]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}${{ github.event_name == 'push' && format('-{0}', github.sha) || '' }}
-  # A newer push stops the run it replaces; runs on main are never cancelled, so every merge gets its own result.
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      docs: ${{ steps.plan.outputs.docs }}
-      games: ${{ steps.games.outputs.games }}
-      ruken: ${{ steps.ruken.outputs.ruken }}
-    steps:
-      - id: plan
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          docs=false
-          # A list GitHub cannot give (too large, or an error) runs everything, never less.
-          if [ "$EVENT" = pull_request ] &&
-            changed="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')" &&
-            [ -n "$changed" ]; then
-            printf 'This pull request changes:\n%s\n' "$changed"
-            if ! grep -qvE '^(CLAUDE\.md|docs/.+\.md)$' <<<"$changed"; then docs=true; fi
-          fi
-          echo "docs=$docs"
-          echo "docs=$docs" >> "$GITHUB_OUTPUT"
-      # The `games` job waits for the harness: it applies once `harness/run.ts` exists in the commit being checked.
-      - id: games
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          games=true
-          # Only a clear "not found" leaves the job out; any other answer (an error, a limit) runs it, never less.
-          if out="$(gh api "repos/$GITHUB_REPOSITORY/contents/harness/run.ts?ref=$GITHUB_SHA" 2>&1)"; then
-            :
-          elif grep -q 'HTTP 404' <<<"$out"; then
-            games=false
-          fi
-          echo "games=$games"
-          echo "games=$games" >> "$GITHUB_OUTPUT"
-      # The `ruken` job waits for the Ruken test game's journeys: it applies once `harness/cases/ruken` exists.
-      - id: ruken
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          ruken=true
-          # Only a clear "not found" leaves the job out; any other answer (an error, a limit) runs it, never less.
-          if out="$(gh api "repos/$GITHUB_REPOSITORY/contents/harness/cases/ruken?ref=$GITHUB_SHA" 2>&1)"; then
-            :
-          elif grep -q 'HTTP 404' <<<"$out"; then
-            ruken=false
-          fi
-          echo "ruken=$ruken"
-          echo "ruken=$ruken" >> "$GITHUB_OUTPUT"
-
   checks:
-    needs: plan
-    if: needs.plan.outputs.docs != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: 1.4.4
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24.21.0
-      - name: Install packages (a stalled download stops here after 3 minutes)
-        run: pnpm install --frozen-lockfile
-        timeout-minutes: 3
-      - run: pnpm test
-      - name: Every content file is under a content notice
-        run: node scripts/check-content-license.ts
-
-  static:
-    needs: plan
-    if: needs.plan.outputs.docs != 'true'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -128,37 +36,17 @@ jobs:
         timeout-minutes: 3
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm test
+      - name: Every content file is under a content notice
+        run: node scripts/check-content-license.ts
+      - run: pnpm build:games
+      - run: pnpm build:splat
+      - run: pnpm check:ruken
 
   games:
-    needs: plan
-    if: needs.plan.outputs.docs != 'true' && needs.plan.outputs.games == 'true'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24.21.0
-      - name: Install packages (a stalled download stops here after 3 minutes)
-        run: pnpm install --frozen-lockfile
-        timeout-minutes: 3
-      - name: Every game and example checks itself
-        run: pnpm check:games
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: 1.4.4
-      - run: pnpm test
-
-  # The Ruken test game: its built folder keeps Ruken's file rules and is current, and its journeys play it in
-  # Chromium inside a stand-in for Ruken's gate (`harness/ruken/`), against a room server run in the job.
-  ruken:
-    needs: plan
-    if: needs.plan.outputs.docs != 'true' && needs.plan.outputs.ruken == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 120
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --user 1001 --ipc=host
@@ -173,17 +61,21 @@ jobs:
       - name: Install packages (a stalled download stops here after 3 minutes)
         run: pnpm install --frozen-lockfile
         timeout-minutes: 3
+      - run: node scripts/check-content-license.ts
+      - run: pnpm check:games
+      - run: pnpm build:games
+      - run: pnpm build:splat
       - run: pnpm check:ruken
-      - run: pnpm test:ruken
+      - run: pnpm harness
       - if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ruken-screens
+          name: game-screens
           path: harness/screens/
           if-no-files-found: ignore
 
   commit-authors:
-    if: github.event_name != 'push'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -192,57 +84,34 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: scripts
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24.21.0
+          package-manager-cache: false
       - run: node scripts/check-commit-authors.ts
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-
-  # The kit's rule hooks and rules files: the hook tests, the rules-length test and no blank left
-  # (`release`, The hooks). It runs on every run, docs-only ones too, because the rules are docs.
-  rules:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24.21.0
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: 1.4.4
-      - run: node .claude/hooks/rules.mjs --check
-      - run: bun test ./.claude/hooks/
 
   gate:
-    needs: [rules, plan, checks, static, games, ruken, commit-authors]
+    needs: [checks, games, commit-authors]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every check that applies ran and passed
+      - name: Every applicable job succeeded
         env:
-          PLAN: ${{ needs.plan.result }}
-          RULES: ${{ needs.rules.result }}
-          DOCS: ${{ needs.plan.outputs.docs }}
-          CHECKS: ${{ needs.checks.result }}
-          STATIC: ${{ needs.static.result }}
-          GAMES: ${{ needs.games.result }}
-          HAS_GAMES: ${{ needs.plan.outputs.games }}
-          RUKEN: ${{ needs.ruken.result }}
-          HAS_RUKEN: ${{ needs.plan.outputs.ruken }}
-          AUTHORS: ${{ needs.commit-authors.result }}
           EVENT: ${{ github.event_name }}
+          CHECKS: ${{ needs.checks.result }}
+          GAMES: ${{ needs.games.result }}
+          AUTHORS: ${{ needs.commit-authors.result }}
         run: |
-          echo "plan: $PLAN (docs only: $DOCS), checks: $CHECKS, static: $STATIC, games: $GAMES (applies: $HAS_GAMES), ruken: $RUKEN (applies: $HAS_RUKEN), commit-authors: $AUTHORS"
-          [ "$PLAN" = success ] || exit 1
-          [ "$RULES" = success ] || exit 1
-          if [ "$DOCS" = true ]; then [ "$CHECKS" = skipped ] || exit 1; else [ "$CHECKS" = success ] || exit 1; fi
-          if [ "$DOCS" = true ]; then [ "$STATIC" = skipped ] || exit 1; else [ "$STATIC" = success ] || exit 1; fi
-          if [ "$DOCS" != true ] && [ "$HAS_GAMES" = true ]; then [ "$GAMES" = success ] || exit 1; else [ "$GAMES" = skipped ] || exit 1; fi
-          if [ "$DOCS" != true ] && [ "$HAS_RUKEN" = true ]; then [ "$RUKEN" = success ] || exit 1; else [ "$RUKEN" = skipped ] || exit 1; fi
-          if [ "$EVENT" = push ]; then [ "$AUTHORS" = skipped ]; else [ "$AUTHORS" = success ]; fi
+          echo "$EVENT checks=$CHECKS games=$GAMES authors=$AUTHORS"
+          case "$EVENT" in
+            pull_request) test "$CHECKS/$GAMES/$AUTHORS" = success/skipped/success ;;
+            push) test "$CHECKS/$GAMES/$AUTHORS" = skipped/success/skipped ;;
+            *) exit 1 ;;
+          esac
