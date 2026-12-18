@@ -54,7 +54,7 @@ The files in `public/`, set up in `config/`, shown in `screens/`:
 - `automata.json`: the name, the size (640 by 360), the six languages and the files.
 - `config/controls.json`: one action, `move` (a stick), and the floating stick.
 - `config/page.json`: the top bar's link, "Click to try" and the controls strip.
-- `config/theme.json`: the square's colour, and its colour under each colour-blind palette.
+- `config/theme.json`: the menu colours for each palette. `onSky` gives the square a brighter shade against the dark sky.
 - `screens/flow.json`: the menu, play, pause, the win card, Settings, Language, Accessibility and Colours.
 - `screens/menu.json` (New game and Settings), `screens/pause.json` (Resume, Settings, Main menu),
   `screens/win.json` (Watch the replay, Play again, Main menu), `screens/settings.json` (Language and

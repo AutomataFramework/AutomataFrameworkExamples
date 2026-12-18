@@ -2,10 +2,10 @@
   "format": 1,
   "id": "theme",
   "kind": "theme",
-  "colours": { "player": ["#ffec27"] },
+  "colours": { "player": ["#987000"] },
   "palettes": {
-    "red": { "player": ["#56b4e9"] },
-    "green": { "player": ["#56b4e9"] },
-    "blue": { "player": ["#ee7733"] }
+    "red": { "player": ["#0072b2"] },
+    "green": { "player": ["#0072b2"] },
+    "blue": { "player": ["#c2410c"] }
   }
 }

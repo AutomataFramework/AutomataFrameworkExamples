@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Play together",
+  "howTo": "Race to the star. Hold Boost to fly faster.",
+  "move": "Move",
+  "boost": "Boost",
+  "stars": "Stars",
+  "gotStar": "got the star!"
+}

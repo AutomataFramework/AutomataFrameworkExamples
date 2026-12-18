@@ -12,7 +12,7 @@ sets the game up for their own hands and eyes, and the game's own code never rea
 - **Up to three keys an action.** "Your keys" ("Your buttons" after a pad) shows each action's keys; "Add a key" gives
   it another. A line under them says what each change did. "Put Jump back" undoes one row.
 - **Colours.** Settings, Colours offers "Red is hard to see", "Green is hard to see" and "Blue is hard to see", for eyes
-  that mix colours up. The menus and the HUD change; the game's picture does not.
+  that mix colours up. The square uses a brighter shade of the menu colour so it stands out against the dark sky.
 - **Dyslexia-friendly letters.** One switch puts every word of the menus and the HUD in OpenDyslexic.
 - **On-screen buttons.** On a touch screen they fade to 30% two seconds after the last touch and come back at the next.
   A slider, "How much the buttons show", sets their strength. "Move the on-screen buttons" places them on a grid, with

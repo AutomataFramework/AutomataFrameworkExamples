@@ -3,6 +3,7 @@ import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
 import { type Game, type State, checkpoint, isDown, position2D, set, slowMotion, stick, trait, win } from '@automataframework/core'
 import { playerColours, startGame } from '@automataframework/shell'
 // A square steered through three gates to a flag. Nothing here records or replays: the win screen's button is enough.
+const onSky: Record<string, string> = { '#987000': '#ffec27', '#0072b2': '#56b4e9', '#c2410c': '#ee7733' }
 const walker = trait('walker', { speed: 3 })
 const gate = trait('gate', { passed: false as boolean })
 type Gates = { gates: number; gatesShown: string; finishing: number }
@@ -11,7 +12,6 @@ const gates = [136, 240, 120].map((y, at) => ({ x: 176 + at * 144, y: y - 48, wi
 const flag = { x: 588, y: 220, width: 28, height: 20 }, pole = { ...flag, width: 4, height: 64 } // both win, as drawn
 const meets = (one: typeof flag, two: typeof flag): boolean =>
   one.x < two.x + two.width && two.x < one.x + one.width && one.y < two.y + two.height && two.y < one.y + one.height
-
 /** At the start of a new game: the three gates, the flag, and the square on the left. */
 function spawn(state: State<Gates>): void {
   for (const { x, y, width, height } of gates)
@@ -28,7 +28,7 @@ function walk(state: State<Gates>): void {
     const pace = isDown('pointer') ? Math.min(own.speed, Math.hypot(x, y)) / (Math.hypot(x, y) || 1) : own.speed
     at.x = Math.min(Math.max(at.x + x * pace, 0), 640 - size)
     at.y = Math.min(Math.max(at.y + y * pace, 0), 360 - size)
-    look.color = playerColours.get()[0] ?? look.color // the palette that is on (config/theme.json) recolours only this
+    look.color = onSky[playerColours.get()[0]!] ?? playerColours.get()[0]! // brighter shades for the dark sky
   })
 }
 

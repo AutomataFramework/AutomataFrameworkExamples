@@ -417,8 +417,8 @@ export const cases: Case[] = [
         const [one, two] = await looksApart(page, look)
         if (two.at - one.at < 3000) throw new Error(`The looks were ${two.at - one.at} ms apart, under 3 seconds.`)
         for (const seen of [one, two]) {
-          if (seen.seen.player !== '#56b4e9' || seen.seen.player === before.player)
-            throw new Error(`The menu's player colour is "${seen.seen.player}" at ${seen.at} ms, not the palette's #56b4e9.`)
+          if (seen.seen.player !== '#0072b2' || seen.seen.player === before.player)
+            throw new Error(`The menu's player colour is "${seen.seen.player}" at ${seen.at} ms, not the palette's #0072b2.`)
           if (!/OpenDyslexic/.test(seen.seen.font))
             throw new Error(`The menu's buttons are in "${seen.seen.font}" at ${seen.at} ms, not OpenDyslexic.`)
           if (seen.shot.equals(plain)) throw new Error(`The menu at ${seen.at} ms looks just as it did before the change.`)
