@@ -1,6 +1,6 @@
 # Change it live
 
-A square catches stars, in six languages. Beside the game (under it, on a phone held upright) is the game's level
+A square catches stars, in six languages. Beside the game (under it in portrait mode) is the game's level
 file: pick another file, or change its text, and the game changes while you play. Walk with the arrow keys (or a
 gamepad's stick, the on-screen stick under your thumb, or a finger held on the picture).
 
@@ -63,7 +63,8 @@ The files in `public/`, set up in `config/`, shown in `screens/`, made of `conte
 - `content/level.json` (Calm night) and `content/kinds/level.json` (its shape).
 - `config/controls.json`: one action, `move` (a stick), and the floating stick.
 - `config/page.json`: the top bar's link, "Click to try" and the controls strip; no "Turn your phone sideways",
-  because upright the pane sits under the game.
+  because upright the pane sits under the game. The pane gets at least 256 px beside the game or, on upright
+  pages at least 594 px tall, below it so the full mistake fits.
 - `screens/flow.json`: the menu, play, pause, Settings and Language.
 - `screens/menu.json` (New game and Settings), `screens/pause.json` (Resume, Settings, Main menu),
   `screens/settings.json` (Language), `screens/language.json`, `screens/hud.json` (the stars).

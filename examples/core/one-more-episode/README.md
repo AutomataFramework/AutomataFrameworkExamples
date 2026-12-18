@@ -6,9 +6,10 @@ your thumb, or a finger held on the picture).
 
 - **Three episodes.** Morning is out for everyone. Night is only in the Deluxe edition. Winter is coming soon. The HUD
   shows your stars and the episode's name.
-- **Pick your edition beside the game** (under it, on a phone held upright). Standard plays Morning only: after it the
+- **Pick your edition beside the game** (under it in portrait mode). Standard plays Morning only: after it the
   game says "Not in your edition." Deluxe also plays Night. Picking the other edition starts
-  the game again as that edition, and your saves stay.
+  the game again as that edition, and your saves stay. The note about Night appears when the page is at least
+  498 px wide and over 500 px tall.
 - **Break my newest save.** The game saves itself at each star, and when you leave. This button starts the page again
   and cuts your newest save in half, as a page that closed while writing it would. Press Continue: the game says
   "Autosave is damaged" and offers "Load the earlier save", the one from your last star. With nothing saved it says so. With no earlier save to go back to yet, it

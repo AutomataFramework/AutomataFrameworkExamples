@@ -59,7 +59,7 @@ color:#fff;cursor:pointer;padding:2px 10px;display:flex;align-items:center;justi
 .edition-pane .opens,.edition-pane .says{margin:0;color:#c5c8d4;font-size:14px;line-height:1.3}
 .edition-pane .says{color:#ffe1dc}
 .edition-pane .says:empty{display:none}
-@media (max-width:719px),(max-height:500px){.edition-pane .opens{display:none}}
+@media (max-width:497px),(max-height:500px){.edition-pane .opens{display:none}}
 `
 
 /** Makes a page part with a class, and puts it in `into`. */

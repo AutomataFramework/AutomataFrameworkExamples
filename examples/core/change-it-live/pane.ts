@@ -7,28 +7,27 @@ import { readyMade, withMistake } from './files.ts'
 type ChangeContent = ReturnType<typeof startGame>['changeContent']
 type Message = (inputs?: Record<string, unknown>, options?: { locale?: string }) => string
 
-// The game's column is as wide as its picture can be beside the pane: the top bar (52 px) and the controls strip
-// (96 px under 720 px wide, else 64 px) are over and under the picture, which is 16 by 9. Held upright the game is
-// taller than that, 25 / 36 of the width (owner card 2026-12-16 19:28 UTC, "about 250 px on a 360 px phone"), so the
-// menu and the cards show whole; the game grows to fill it. On a phone it stops at 255 px: from 260 to 279 px high
-// the shell's menu buttons grow and its second row no longer fits. On a short page (the Site's frame, a phone with
-// its browser bars) it gives way, down to 16 by 9, so the pane keeps its room (`--pane`, its whole height).
+// Leave 256 px for the pane beside the game or, upright, below it. The top bar and controls use 148 px
+// together (116 on wider screens). Upright the game can shrink to 190 px to keep the mistake in view.
+// On narrow or short upright pages, cap the game before the shell's 256–279 px band cuts off Settings.
 const styles = `
 html,body{margin:0;height:100%;background:#000}
 .live-page{position:fixed;inset:0;display:flex;flex-direction:column;background:#14151f;color:#fff;
 font:500 16px/1.35 var(--automata-letters,'Noto Sans'),system-ui,-apple-system,"Segoe UI",sans-serif}
-.live-page{--pane:190px}
+.live-page{--pane:256px}
 .live-page .game{position:relative;flex:none;overflow:hidden;
-height:calc(min(100vw * 25 / 36, 255px, max(100vw * 9 / 16, 100dvh - 148px - var(--pane))) + 148px)}
-@media (min-width:720px){.live-page{--pane:195px}
-.live-page .game{height:calc(min(100vw * 25 / 36, max(100vw * 9 / 16, 100dvh - 116px - var(--pane))) + 116px)}}
+height:calc(min(100vw * 25 / 36, max(190px, 100dvh - 148px - var(--pane))) + 148px)}
+@media (min-width:720px){
+.live-page .game{height:calc(min(100vw * 25 / 36, max(190px, 100dvh - 116px - var(--pane))) + 116px)}}
+@media (orientation:portrait) and (max-width:497px),(orientation:portrait) and (max-height:683px){
+.live-page .game{height:calc(min(100vw * 25 / 36, 255px, max(190px, 100dvh - 148px - var(--pane))) + 148px)}}
 .live-pane{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px;
 border-top:1px solid #2a2c38;box-sizing:border-box}
 @media (orientation:landscape){
 .live-page{flex-direction:row}
-.live-page .game{height:auto;width:min(69vw,calc((100dvh - 116px) * 16 / 9))}
+.live-page .game{height:auto;width:min(69vw,calc((100dvh - 116px) * 16 / 9),calc(100vw - 256px))}
 .live-pane{border-top:0;border-left:1px solid #2a2c38}}
-@media (orientation:landscape) and (max-height:500px){.live-page .game{width:min(69vw,calc((100dvh - 148px) * 16 / 9))}}
+@media (orientation:landscape) and (max-height:500px){.live-page .game{width:min(69vw,calc((100dvh - 148px) * 16 / 9),calc(100vw - 256px))}}
 @media (min-width:720px) and (min-height:500px){.live-pane{padding:14px;gap:12px}}
 .live-pane select{appearance:none;-webkit-appearance:none;width:100%;height:48px;flex:none;border:1px solid #4a4e66;
 border-radius:10px;padding:0 44px 0 14px;font:600 16px var(--automata-letters,'Noto Sans'),system-ui,sans-serif;color:#fff;
@@ -36,12 +35,12 @@ cursor:pointer;background:#23253a url("data:image/svg+xml,%3Csvg xmlns='http://w
 .live-pane select:focus-visible,.live-pane textarea:focus-visible{outline:3px solid #8fa8ff;outline-offset:1px}
 .live-pane .text{flex:1;min-height:66px;display:flex;background:#0b0c13;border:1px solid #2a2c38;border-radius:10px;
 overflow:hidden;font:400 16px/22px ui-monospace,Menlo,Consolas,"Noto Sans Mono",monospace}
-/* Let the editor shrink when the status wraps. In the short Site frame, start with two lines of text
-   (2 x 22 px plus 16 px padding) so a one-line status still has room below it for a second line. */
+/* In short windows leave room for the status to wrap, even with the game at its 190 px floor. */
 @media (orientation:portrait) and (max-height:600px){.live-pane .text{min-height:50px}}
 @media (orientation:portrait) and (max-height:540px){
 .live-pane{padding:6px 8px;gap:6px}
-.live-pane .text{flex:0 1 60px;min-height:40px}}
+/* Reserve the select (48 px), two gaps (12 px) and a two-line status (56 px). */
+.live-pane .text{flex:0 1 min(60px, 100% - 116px);min-height:40px}}
 .live-pane .lines{flex:none;width:28px;padding:8px 6px 8px 0;text-align:right;color:#8187a0;overflow:hidden;
 font-size:13px;white-space:pre;user-select:none}
 .live-pane .lines b{color:#ffb4a8;font-weight:600}
