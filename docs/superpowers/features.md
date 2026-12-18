@@ -248,6 +248,14 @@ on screen at least three square widths away and that loading a save repeats the 
 | Save from pause, reload the page and load from pause. The gate stays open and its firing tick stays unchanged after Use. | `harness/cases/core/game-rules.ts` | `core/game-rules-load` |
 | On the computer the Rules tab shows all five winners in order, including the celebration when both bell rules are ready. | `harness/cases/core/game-rules.ts` | `core/game-rules-debug` |
 
+## Play together (`core`, step 10b-l, `examples/core/play-together`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| On the phone, tap to join and ready, hold to leave, then race with keys and two gamepads. Check the scorer and change players from pause. | `harness/cases/core/play-together.ts` | `core/play-together-phone` |
+| On the tablet, count down, move three figures independently, catch a star and swap players before resuming. | `harness/cases/core/play-together.ts` | `core/play-together-tablet` |
+| On the computer, check each player's movement, score and controls, then resume with Players 2, 3 and 4. | `harness/cases/core/play-together.ts` | `core/play-together-computer` |
+
 ## Core: fill the whole screen (`core`, step 10c: `examples/core/wide-world`)
 
 | Journey | Case file | Case |
@@ -313,6 +321,9 @@ on screen at least three square widths away and that loading a save repeats the 
 | Wide world, on the small phone: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-phone` |
 | Wide world, on the tablet: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Touch slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-tablet` |
 | Wide world, on the computer: before the first press the hint floats in a bar at the bottom of the game and the strip is blank; then the "Controls" strip sits under the game at its fixed height, on the Keyboard and mouse slide, seen 0.5 s and 3.5 s after it opens | `harness/cases/core/controls-banner.ts` | `core/controls-strip-wide-world-computer` |
+| Play together keeps the controls strip below the game on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-play-together-phone` |
+| Play together keeps the controls strip below the game on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-play-together-tablet` |
+| Play together keeps the controls strip below the game on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-play-together-computer` |
 
 ## The Ruken test game (`ruken`)
 

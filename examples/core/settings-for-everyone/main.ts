@@ -8,6 +8,7 @@ import { playerColours, startGame } from '@automataframework/shell'
 
 // A square that walks, runs and jumps. It reads three actions from `public/config/controls.json`; everything a player
 // sets for their hands and eyes (layouts, keys, colours, letters, on-screen buttons) is the shell's. No setting is read.
+const onSky: Record<string, string> = { '#987000': '#ffec27', '#0072b2': '#56b4e9', '#c2410c': '#ee7733' }
 const walker = trait('walker', { speed: 3 })
 const jumper = trait('jumper', { fallSpeed: 0, onGround: true as boolean })
 type Jumps = { jumps: number }
@@ -15,7 +16,6 @@ const size = 32
 const picture = { width: 640, height: 360 }
 const floor = 300
 const ground = floor - size
-
 /** At the start of a new game: the square, standing on the floor in the middle. */
 function spawn(state: State<Jumps>): void {
   const look = shape2D({ kind: 'rect', width: size, height: size, color: '#ffec27' })
@@ -27,7 +27,7 @@ function walk(state: State<Jumps>): void {
   const pace = stick('move')[0] * (isDown('run') ? 2 : 1)
   state.world.query(walker, position2D, shape2D).updateEach(([own, at, look]) => {
     at.x = Math.min(Math.max(at.x + pace * own.speed, 0), picture.width - size)
-    look.color = playerColours.get()[0] ?? look.color // the palette that is on (config/theme.json) recolours only this
+    look.color = onSky[playerColours.get()[0]!] ?? playerColours.get()[0]! // brighter shades for the dark sky
   })
 }
 

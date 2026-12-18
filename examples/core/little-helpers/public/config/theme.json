@@ -11,6 +11,11 @@
     "primary": "#7fd1ff",
     "primaryWords": "#14151f",
     "line": "#3a3f52",
-    "focus": "#ffd23f"
+    "focus": "#ffd23f",
+    "player": ["#7fd1ff"]
+  },
+  "palettes": {
+    "red": { "player": ["#56b4e9"] },
+    "green": { "player": ["#56b4e9"] }
   }
 }

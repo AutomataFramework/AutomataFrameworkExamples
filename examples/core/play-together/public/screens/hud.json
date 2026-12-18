@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "hud",
+  "kind": "hud",
+  "items": [
+    { "type": "icon", "player": 0, "label": "stars", "shows": "game.scores.0", "where": "top-left" },
+    { "type": "icon", "player": 1, "label": "stars", "shows": "game.scores.1", "where": "top-left" },
+    { "type": "icon", "player": 2, "label": "stars", "shows": "game.scores.2", "where": "top-left" },
+    { "type": "icon", "player": 3, "label": "stars", "shows": "game.scores.3", "where": "top-left" }
+  ]
+}

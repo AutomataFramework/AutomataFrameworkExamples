@@ -1,0 +1,6 @@
+diff --git a/skills/find-an-example/SKILL.md b/skills/find-an-example/SKILL.md
+--- a/skills/find-an-example/SKILL.md
++++ b/skills/find-an-example/SKILL.md
+@@ -26,1 +26,2 @@
+ | Drive game rules, flags, item counts and cooldowns from code or JSON | `core/game-rules` |
++| Join a local game, score as a player and change players from pause | `core/play-together` |
