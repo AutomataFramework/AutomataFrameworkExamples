@@ -1,8 +1,4 @@
-// The two examples with a pane, Change it live and One more episode, held upright (owner cards 2026-12-16 19:28 UTC,
-// "Taller, like both mockups", about 250 px on a 360 px phone): the game is that high, not a 16 by 9 strip, so the main
-// menu shows whole, every button inside the game's box, and the pane still fits whole under the game. The controls
-// strip sits as each one's mockup draws it: right under the game in Change it live (step 9), under the pane in One
-// more episode (step 10's board 1, owner card 2026-12-16 19:28 UTC "Between the game and the strip").
+// Check the menu, pane and controls together, including Site frames and short full-screen windows.
 import type { Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
 import { boxOf, whole, yellowUnder } from '../../layout.ts'
@@ -16,27 +12,41 @@ const examples = [
   // One more episode's game also takes a taller page's spare height, so the pane's last button sits on the strip.
   { name: 'one-more-episode', pane: '.edition-pane', parts: ['.edition-pane .pick button', '.edition-pane .break'], strip: 'under the pane', last: '.edition-pane .break' },
 ] as const
-// `roomy`: the page leaves the pane its room under a game of 25 / 36 of the width. The short ones are the Site's frame
-// on a 360 by 640 phone (310 by 512), a phone with its browser bars showing (360 by 560) and a short tablet window:
-// there the game gives way to the pane, never shorter than 16 by 9.
+// Expected game heights for Change it live. On roomy pages the menu fits without scrolling at Normal,
+// and One more episode can grow past its target height to put the pane right above the strip.
 const sizes = [
-  { width: 360, height: 640, roomy: true },
-  { width: 375, height: 667, roomy: true },
-  { width: 390, height: 844, roomy: true },
-  { width: 820, height: 1180, roomy: true },
-  { width: 310, height: 512, roomy: false },
-  { width: 360, height: 560, roomy: false },
-  { width: 820, height: 860, roomy: false },
+  { width: 360, height: 640, liveHeight: 236, roomy: true },
+  { width: 375, height: 667, liveHeight: 255, roomy: true },
+  { width: 390, height: 844, liveHeight: 255, roomy: true },
+  { width: 820, height: 1180, liveHeight: 569.44, roomy: true },
+  { width: 310, height: 512, liveHeight: 190, roomy: false },
+  { width: 360, height: 560, liveHeight: 190, roomy: false },
+  { width: 820, height: 860, liveHeight: 488, roomy: false },
   // One more episode's game would grow to about 269 px here, where the shell cuts Settings: it is held at 255.
-  { width: 360, height: 570, roomy: false },
+  { width: 360, height: 570, liveHeight: 190, roomy: false },
   // A narrow phone whose game would land in that band too (about 277 px): held at 255, not 222 (review of #103, R1).
-  { width: 320, height: 568, roomy: false },
+  { width: 320, height: 568, liveHeight: 190, roomy: false },
 ]
 const looks: Look[] = [
   { language: 'en', textSize: 0 },
   { language: 'es', textSize: 0 },
   { language: 'es', textSize: 2 },
 ]
+
+// Let resize observers run before collecting the shell's animations. Its menu sheet takes 460 ms to enter.
+// A resize can cancel an animation, in which case its finished promise rejects.
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
+    await document.fonts.ready
+  })
+}
+
+async function resize(page: Page, { width, height }: { width: number; height: number }): Promise<void> {
+  await page.setViewportSize({ width, height })
+  await settle(page)
+}
 
 /** Starts the example in `look`, past its cover, on the main menu. */
 async function toMenu(page: Page, name: string, look: Look): Promise<void> {
@@ -45,30 +55,29 @@ async function toMenu(page: Page, name: string, look: Look): Promise<void> {
   await page.reload()
   await pressToTry(page)
   await startAt(page, 'menu')
+  await settle(page)
 }
 
 /** At each upright size: the game's box is tall, the menu's buttons are inside it, and the pane is whole under it. */
 async function checkUpright(page: Page, example: (typeof examples)[number], look: Look): Promise<void> {
   for (const view of sizes) {
     // oxlint-disable-next-line no-await-in-loop -- one size at a time
-    await page.setViewportSize({ width: view.width, height: view.height })
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(400)
+    await resize(page, view)
     const where = `${example.name} at ${view.width} by ${view.height} (${look.language}, text ${look.textSize})`
     // oxlint-disable-next-line no-await-in-loop
     const box = await boxOf(page.locator('[data-automata="box"]').first(), "game's box")
-    // 25 / 36 of the width (250 px on a 360 px phone, at most 255 px on a phone); a 16 by 9 strip is 0.56 of it.
-    const tall = Math.round(view.width < 720 ? Math.min(view.width * 25 / 36, 255) : view.width * 25 / 36)
-    const strip = Math.round(view.width * 9 / 16)
-    const grows = 'last' in example
-    if (view.roomy && (grows ? box.height < tall - 1 : Math.abs(box.height - tall) > 1)) throw new Error(`${where}: the game is ${box.height} px high, not ${grows ? 'at least ' : ''}${tall}.`)
-    if ((!grows && box.height > tall + 1) || box.height < strip - 1) throw new Error(`${where}: the game is ${box.height} px high, not between ${strip} and ${tall}.`)
+    if (example.name === 'change-it-live') {
+      if (Math.abs(box.height - view.liveHeight) > 0.5) throw new Error(`${where}: expected a ${view.liveHeight} px game, got ${box.height}.`)
+    } else {
+      const tall = Math.round(view.width < 720 ? Math.min(view.width * 25 / 36, 255) : view.width * 25 / 36)
+      const minimum = view.roomy ? tall : Math.round(view.width * 9 / 16)
+      if (box.height < minimum - 1) throw new Error(`${where}: the game is ${box.height} px high, expected at least ${minimum}.`)
+    }
     // Over 255 and under 280 px high the shell's menu on a phone cuts Settings (measured for #100 and #103).
     if (view.width < 720 && box.height > 255.5 && box.height < 280) throw new Error(`${where}: the game is ${box.height} px high, where the shell's menu is cut.`)
     // oxlint-disable-next-line no-await-in-loop
     const buttons = await page.locator('.automata-shell button:visible').all()
     if (buttons.length < 2) throw new Error(`${where}: the menu shows ${buttons.length} buttons.`)
-    // On a short page the game gives way to the pane, and the menu is as it is on main (row 9-e (h)).
     for (const button of view.roomy ? buttons : []) {
       // At Bigger text 2 the menu's card scrolls (as in every example's box), so a button is first scrolled to.
       // oxlint-disable-next-line no-await-in-loop
@@ -116,12 +125,78 @@ async function checkUpright(page: Page, example: (typeof examples)[number], look
   }
 }
 
+// The third number is the game height in portrait or the column width in landscape.
+// Include both sides of the portrait cap and of the Deluxe note's two breakpoints.
+const frames = [
+  [310, 594, 190], [340, 675, 236.11], [360, 640, 236], [390, 600, 196], [390, 844, 255],
+  [497, 760, 255], [498, 760, 345.83], [522, 714, 310], [600, 960, 416.67],
+  [662, 662, 255], [662, 663, 255], [662, 683, 255], [662, 684, 280],
+  [662, 700, 296], [662, 720, 316], [662, 792, 388], [690, 829, 425],
+  [590, 360, 334], [640, 360, 376.89], [700, 450, 444], [700, 500, 444],
+  [700, 501, 444], [740, 360, 376.89], [800, 600, 544],
+] as const
+
+async function checkMistake(page: Page, where: string): Promise<void> {
+  const select = page.locator('.live-pane select')
+  const { label, needed, available } = await select.evaluate((element: HTMLSelectElement) => {
+    const style = getComputedStyle(element)
+    const label = element.selectedOptions[0]?.label ?? ''
+    const context = document.createElement('canvas').getContext('2d')!
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    const available = element.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight)
+    return { label, needed: context.measureText(label).width, available }
+  })
+  if (label !== 'One with a mistake' || needed > available)
+    throw new Error(`${where}: "${label}" needs ${needed} px in the select, with ${available} px available.`)
+  const status = page.locator('.live-pane .says.mistake')
+  const fits = await status.evaluate((element) => {
+    const bounds = element.getBoundingClientRect()
+    return element.checkVisibility() && bounds.bottom <= innerHeight && bounds.right <= innerWidth && bounds.left >= 0 && bounds.top >= 0 &&
+      element.scrollHeight <= element.clientHeight && element.scrollWidth <= element.clientWidth
+  })
+  if (!fits) throw new Error(`${where}: the mistake runs past the frame or is cut off.`)
+}
+
+async function checkFrames(page: Page, example: (typeof examples)[number]): Promise<void> {
+  if (example.name === 'change-it-live') {
+    await page.locator('.live-pane select').selectOption({ label: 'One with a mistake' })
+    await page.locator('.live-pane .mistake').getByText('The game keeps the last good file.', { exact: true }).waitFor()
+  }
+  for (const [width, height, expected] of frames) {
+    const where = `${example.name} at ${width} by ${height}`
+    await resize(page, { width, height })
+    const pane = await boxOf(page.locator(example.pane), 'pane')
+    const game = await boxOf(page.locator('[data-automata="box"]'), 'game')
+    const upright = height >= width
+    if (!whole(pane, { x: 0, y: 0, width, height }) || (upright ? pane.y < game.y + game.height : pane.x < game.x + game.width))
+      throw new Error(`${where}: pane ${JSON.stringify(pane)} overlaps the game or leaves the frame.`)
+    if (example.name === 'change-it-live') {
+      if (!upright) {
+        const column = await boxOf(page.locator('.live-page .game'), 'game column')
+        if (column.height !== height) throw new Error(`${where}: the sideways game column is ${column.height} px tall, expected ${height}.`)
+      }
+      const size = upright ? game.height : game.width
+      const room = upright ? pane.height : pane.width
+      const expectedRoom = (upright ? height - 148 : width) - expected
+      if (Math.abs(size - expected) > 0.5 || Math.abs(room - expectedRoom) > 0.5)
+        throw new Error(`${where}: expected game ${expected} and pane ${expectedRoom}, got ${size} and ${room}.`)
+      await checkMistake(page, where)
+    } else {
+      const note = page.locator('.edition-pane .opens')
+      const visible = width >= 498 && height > 500
+      if (await note.isVisible() !== visible) throw new Error(`${where}: the Deluxe note should be ${visible ? 'visible' : 'hidden'}.`)
+      if (visible && (await note.innerText() !== 'Deluxe also opens the second episode, Night.' || !whole(await boxOf(note, 'Deluxe note'), pane)))
+        throw new Error(`${where}: the full Deluxe note must fit inside the pane.`)
+    }
+  }
+}
+
 /** In play on the upright small phone, the square starts clear of the touch stick (the step 10 mockup's board 1). */
 async function squareClearOfStick(page: Page, example: (typeof examples)[number]): Promise<void> {
-  await page.setViewportSize({ width: 360, height: 640 })
+  await resize(page, { width: 360, height: 640 })
   await page.getByRole('button', { name: /^(New game|Juego nuevo)$/ }).first().tap()
   await reaches(page, 'play')
-  await page.waitForTimeout(500)
+  await settle(page)
   const pads = await page.locator('.automata-shell .touch .pad').all()
   if (pads.length === 0) throw new Error(`${example.name}: in play on the small phone no touch control shows.`)
   for (const pad of pads) {
@@ -139,16 +214,14 @@ async function squareClearOfStick(page: Page, example: (typeof examples)[number]
 async function fullScreenKeepsStrip(page: Page, example: (typeof examples)[number]): Promise<void> {
   for (const view of [{ width: 360, height: 640 }, { width: 640, height: 360 }]) {
     // oxlint-disable-next-line no-await-in-loop -- one size at a time
-    await page.setViewportSize(view)
-    // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(400)
+    await resize(page, view)
     const where = `${example.name} at ${view.width} by ${view.height} in full screen`
     // oxlint-disable-next-line no-await-in-loop
     await page.locator('.automata-top-bar button').first().click()
     // oxlint-disable-next-line no-await-in-loop
     await page.waitForFunction(() => document.fullscreenElement !== null, undefined, { timeout: 5000 })
     // oxlint-disable-next-line no-await-in-loop
-    await page.waitForTimeout(400)
+    await settle(page)
     const band = page.locator('.automata-controls-banner')
     if (!(await band.evaluate((strip) => document.fullscreenElement?.contains(strip) && strip.checkVisibility())))
       throw new Error(`${where}: the controls strip is hidden or outside the full-screen element.`)
@@ -160,13 +233,16 @@ async function fullScreenKeepsStrip(page: Page, example: (typeof examples)[numbe
     await page.locator('.automata-top-bar button').first().click()
     // oxlint-disable-next-line no-await-in-loop
     await page.waitForFunction(() => document.fullscreenElement === null, undefined, { timeout: 5000 })
+    await settle(page)
   }
 }
 
 export const cases: Case[] = examples.map((example) => ({
   id: `core/pane-examples-upright-${example.name}`,
   slice: 'core',
-  check: `${example.name} held upright (360 by 640, 375 by 667, 390 by 844, the tablet), in English and Spanish at Normal and Spanish at Bigger text 2: the game is 25 / 36 of the width high (at most 255 px on a phone; One more episode's grows into a taller page's spare room, never 256 to 279 px on a phone), not a 16 by 9 strip, and every menu button is whole inside it (scrolled to, at Bigger text 2); on a short page (310 by 512, 360 by 560, 820 by 860, 360 by 570, 320 by 568) the game gives way, never under 16 by 9; the pane is always whole under it, and the controls strip whole under the game (Change it live) or under the pane at the page's bottom with no empty block over it (One more episode); in full screen, upright and sideways, the strip stays whole on the screen.`,
+  check: example.name === 'change-it-live'
+    ? 'The game leaves 256 px for the editor in portrait and landscape frames. The mistake label and status fit, the menu works in English and Spanish, and the strip stays below the game even in full screen.'
+    : 'The Deluxe note shows from 498 px wide above 500 px tall. The menu works in English and Spanish, the upright pane sits on the controls strip and the strip stays visible in full screen.',
   kind: 'page',
   game: `examples/core-${example.name}`,
   profile: 'phone',
@@ -176,6 +252,7 @@ export const cases: Case[] = examples.map((example) => ({
       await toMenu(page, example.name, look)
       // oxlint-disable-next-line no-await-in-loop
       await checkUpright(page, example, look)
+      if (look.language === 'en') await checkFrames(page, example)
     }
     await fullScreenKeepsStrip(page, example)
     await squareClearOfStick(page, example)
