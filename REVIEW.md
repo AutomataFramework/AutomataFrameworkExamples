@@ -37,6 +37,7 @@ of the implementation summary.
 - Play the example in its Site frame and on an upright small phone. At 640 × 360 check the 212 px game box.
   Try Normal and Bigger text 2 with dyslexia-friendly letters in English and Spanish. Check for clipping under
   HUD chips and fades, including the last action on the finished screen.
+- Require harness and Playwright layout checks on shell sheets or transitions to await `document.getAnimations()` and `document.fonts.ready` rather than fixed millisecond sleeps.
 - Check touch, gamepad, keyboard with visible focus, mouse and trackpad. For input or menu changes, complete
   separate keyboard-only and gamepad-only walks.
 - Target 60 fps and keep at least 30 fps for playable content. Measure on real target hardware.
