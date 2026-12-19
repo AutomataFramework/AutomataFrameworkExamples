@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "gameName": "Puntos de control y puertas",
+  "stickKeys": "Izquierda {left}, derecha {right}",
   "move": "Caminar",
   "use": "Usar",
   "lostLives": "Muertes",

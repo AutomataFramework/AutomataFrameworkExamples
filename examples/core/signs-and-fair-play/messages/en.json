@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "gameName": "Signs and fair play",
+  "stickKeys": "Left {left}, right {right}",
   "move": "Walk",
   "use": "Use",
   "gems": "Gems",

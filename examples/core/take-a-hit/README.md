@@ -6,8 +6,11 @@ Stand still for three seconds to begin healing. A lethal hit puts the trainee do
 
 | Action | Touch | Keyboard | Mouse | Gamepad |
 | --- | --- | --- | --- | --- |
-| Small hit | Small hit (S) | J | Left click | A |
-| Big hit | Big hit (B) | K | Right click | B |
+| Small hit | Small hit | J | Left click | A |
+| Big hit | Big hit | K | Right click | B |
+
+When a button shows a letter, match it to the action in the touch legend below the game.
+In Spanish, **T** means **Toque leve** and **G** means **Golpe fuerte**.
 
 Open **Pause → Settings → Accessibility → Playing** to change screen shake, hit flash or motion.
 Settings also offers vibration and rumble strength on supported hardware.

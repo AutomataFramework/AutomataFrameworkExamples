@@ -43,7 +43,8 @@ export const game: Game<Town> = {
     const target = available.find(goal => Math.abs(places[goal.id as keyof typeof places] - x) <= goalReach)
     if (target || near) {
       const place = target ? places[target.id as keyof typeof places] : places.baker
-      hint({ thing: target?.words ?? 'talk', label: 'use', at: { x: place, y: place === places.baker ? 122 : 180 } })
+      const bakery = place === places.baker
+      hint({ thing: target?.words ?? 'talk', label: bakery ? 'talk' : 'use', at: { x: place, y: bakery ? 122 : 180 } })
     }
     if (near && wasPressed('take') && !flagOf(memory, 'unpaid')) {
       setFlag(memory, 'unpaid', true)

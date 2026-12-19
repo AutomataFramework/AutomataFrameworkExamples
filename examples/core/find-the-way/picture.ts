@@ -10,6 +10,8 @@ import english from './messages/en.json' with { type: 'json' }
 import spanish from './messages/es.json' with { type: 'json' }
 
 const showMap = caption('map')
+const coarsePointer = globalThis.matchMedia?.('(pointer: coarse)')
+let canvasStyle: CSSStyleDeclaration | undefined
 
 function grid(words: typeof english, { across, down }: Layout, route: () => void) {
   const { rows } = content<PathsFile>('grid').grid!
@@ -64,7 +66,10 @@ export function draw({ game: delivery }: State<Delivery>) {
   const { map, walk, blockers, position2D, x } = delivery
   const onGrid = map === 'grid'
   const gate = gateX[map]
-  const frame = layout(map, view2D(), window.innerWidth, navigator.maxTouchPoints > 0)
+  // The canvas inherits the live safe-area inset, zero when the controls strip covers the bottom.
+  canvasStyle ??= getComputedStyle(document.querySelector('canvas')!)
+  const safeBottom = parseFloat(canvasStyle.getPropertyValue('--safe-bottom')) || 0
+  const frame = layout(map, view2D(), window.innerWidth, coarsePointer?.matches ?? false, safeBottom)
   // Place dots above the roads but behind the initials and travel costs.
   const route = () => {
     const points = mapFor(map).positions2D

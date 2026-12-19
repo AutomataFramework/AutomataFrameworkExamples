@@ -17,6 +17,11 @@ a weighted edge. [The courier](public/content/courier.json) runs the same sequen
 on both. [The simulation](game.ts) counts calls to the map's route method. The route, destination,
 gate version and in-progress step are saved. The search data can be rebuilt from the map.
 
+[The layout](layout.ts) leaves room for the default touch controls and the bottom safe area.
+It uses the primary pointer type because the shell does not expose touch visibility or button bounds.
+On hybrid devices, switching input can leave the map sized for the previous controls. Larger controls
+under **Help with buttons** and moved controls can overlap the map until the framework exposes their bounds.
+
 ## Patterns
 
 A common map interface lets the brain use either representation. A versioned blocker invalidates

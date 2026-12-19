@@ -43,10 +43,12 @@ registerWalkAction(courier, delivery => {
 
 export const gateY = { grid: 195, graph: 152 }
 export const gateX = { grid: 305, graph: 165 }
+// Stay within reach, leaving the graph's home node to the courier.
+export const keeperStart = { grid: gateX.grid - 60, graph: gateX.graph - 24 }
 function start(map: MapName): Delivery {
   const paths = mapFor(map)
   return {
-    map, x: gateX[map] - 60,
+    map, x: keeperStart[map],
     position2D: { ...paths.positions2D[paths.places.get('home')!]! },
     blockers: createBlockers(content<PathsFile>(map)), walk: createWalk(), memory: createRuleMemory(),
     brain: { stack: [], path: [], waitUntil: 0 }, searches: 0, steps: 0,

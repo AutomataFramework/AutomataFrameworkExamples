@@ -103,7 +103,9 @@ async function play(page: Page, name: Example, method: Method) {
   if (method === 'pad') await connectPad(page)
   await startAt(page, 'play')
   const target = destinations[name]
-  if (target) await walk(page, target, method)
+  // Release the stick on entering the bakery's 46-unit reach. Touch-up can arrive several ticks later.
+  const approachingBaker = name === 'a-day-in-town' && (method === 'phone' || method === 'tablet')
+  if (target) await walk(page, target, method, approachingBaker ? 46 : undefined)
   if (method === 'computer') {
     if (name === 'take-a-hit') await page.keyboard.press('j')
     else await page.keyboard.press('e')
@@ -166,6 +168,9 @@ async function play(page: Page, name: Example, method: Method) {
     await page.locator('.resume-count').waitFor({ state: 'hidden' })
   } else if (name === 'a-day-in-town') {
     await page.locator('.hud .goal b').filter({ hasText: /^Help the baker$/ }).waitFor()
+    // E and right-click both mean Use. Its rising edge needs one released tick between presses.
+    const firstUse = (await read(page)).tick
+    await page.waitForFunction(tick => (window as unknown as Host).__automata.state().tick > tick, firstUse)
     await action('use')
     await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.goal === 'festival')
   } else {

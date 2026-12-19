@@ -1,0 +1,9 @@
+/* Above the path, leave the Gems counter on the left and the action hint below. */
+@container (min-width: 600px) and (max-height: 260px) {
+  .automata-shell .signpost {
+    top: 12px;
+    bottom: auto;
+    max-width: min(22em, 100% - 300px);
+    translate: 48px 0;
+  }
+}

@@ -220,6 +220,7 @@ test('the miller branch reaches the festival without feeding the cat and the bak
     const run = (frames: Inputs[]) => { for (const frame of frames) state = step(town, state, frame) }
     run([...walk(41, 1), press('use')])
     assert.equal(state.game.activity, 'chat')
+    assert.equal(takeHints().at(-1)?.label, 'talk')
     run([...walk(66, -1), press('use')])
     assert(state.game.memory.qualities['goal.baker.closed'])
     run([...walk(115, 1), press('use')])

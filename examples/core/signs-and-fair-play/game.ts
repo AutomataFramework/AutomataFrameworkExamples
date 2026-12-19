@@ -37,7 +37,7 @@ export const game: Game<Path> = {
     }
     const offered = things.find(thing => thing.id === path.target.id)
     if (offered) {
-      hint({ thing: offered.name, label: 'use', at: { x: offered.position2D.x, y: 170 } })
+      hint({ thing: offered.name, label: 'use', at: { x: offered.position2D.x, y: 132 } })
       if (wasPressed('use')) {
         path.opened = offered.id
         popup(offered.id === 1 ? 'foundCrate' : 'foundBarrel')

@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "gameName": "Checkpoints and doors",
+  "stickKeys": "Left {left}, right {right}",
   "move": "Walk",
   "use": "Use",
   "lostLives": "Deaths",
