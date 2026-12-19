@@ -145,6 +145,7 @@ async function play(page: Page, name: Example, method: Method) {
   } else if (name === 'find-the-way') {
     await action('map')
     await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.map === 'graph')
+    await page.locator('.hud .map b').filter({ hasText: /^Graph$/ }).waitFor()
     await action('use')
     await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.blockers.closed.gate)
     if (method === 'computer') {
@@ -164,6 +165,7 @@ async function play(page: Page, name: Example, method: Method) {
     assert.equal((await read(page)).tick, frozen)
     await page.locator('.resume-count').waitFor({ state: 'hidden' })
   } else if (name === 'a-day-in-town') {
+    await page.locator('.hud .goal b').filter({ hasText: /^Help the baker$/ }).waitFor()
     await action('use')
     await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.goal === 'festival')
   } else {

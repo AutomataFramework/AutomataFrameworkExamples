@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "gameName": "Take a hit",
-  "small": "A · Small hit",
-  "big": "B · Big hit",
+  "small": "Small hit",
+  "big": "Big hit",
   "health": "Health"
 }

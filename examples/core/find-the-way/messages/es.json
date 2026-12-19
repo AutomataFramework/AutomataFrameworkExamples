@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "gameName": "Encuentra el camino",
+  "stickKeys": "Izquierda {left}, derecha {right}",
   "move": "Caminar",
   "use": "Usar",
   "steps": "Pasos",

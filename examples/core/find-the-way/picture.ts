@@ -2,54 +2,59 @@ import type { State } from '@automataframework/core'
 import type { Delivery } from './game.ts'
 import { clear2D, drawCircle2D, drawRect2D, view2D } from '@automataframework/2d'
 import { type PathsFile, type Vector2D, content } from '@automataframework/core'
-import { caption, figure, label } from '../shared/picture.ts'
+import { caption } from '../shared/caption.ts'
+import { figure, label } from '../shared/picture.ts'
 import { gateX, gateY, mapFor } from './game.ts'
+import { type Layout, layout } from './layout.ts'
 import english from './messages/en.json' with { type: 'json' }
 import spanish from './messages/es.json' with { type: 'json' }
 
-const top = 90
-type Across = (x: number) => number
+const showMap = caption('map')
 
-function grid(across: Across) {
+function grid(words: typeof english, { across, down }: Layout, route: () => void) {
   const { rows } = content<PathsFile>('grid').grid!
   const width = across(30) - across(0)
+  const height = down(30) - down(0)
   rows.forEach((line, row) => [...line].forEach((cell, column) => {
-    drawRect2D(across(column * 30), top + row * 30, width - 1, 29, cell === '#' ? '#56606b' : '#3a4651')
+    drawRect2D(across(column * 30), down(row * 30), width - 1, height - 1, cell === '#' ? '#56606b' : '#3a4651')
   }))
-  for (const [x, colour, name] of [[across(75), '#3e5a46', 'H'], [across(495), '#8a6a3a', 'M']] as const) {
-    drawRect2D(x - 13, top + 62, 26, 26, colour)
-    label(name, x, top + 60, 23)
+  route()
+  for (const [x, colour, name] of [[across(75), '#3e5a46', words.home], [across(495), '#8a6a3a', words.market]] as const) {
+    drawRect2D(x - width / 2 + 1, down(60) + 1, width - 2, height - 2, colour)
+    label(name.charAt(0), x, down(75) - 15, 23)
   }
 }
 
-function graph(words: typeof english, across: Across) {
+function graph(words: typeof english, { across, down }: Layout, route: () => void) {
   const { edges, places } = content<PathsFile>('graph').graph!
   const position = (name: string) => {
     const { x, y } = places.find(place => place.id === name)!.position2D
-    return { x: across(x), y }
+    return { x: across(x), y: down(y) }
   }
-  for (const edge of edges) {
-    const from = position(edge.from)
-    const to = position(edge.to)
-    drawRect2D(Math.min(from.x, to.x) - 2, top - 2 + Math.min(from.y, to.y),
+  const links = edges.map(edge => ({ from: position(edge.from), to: position(edge.to), cost: edge.cost }))
+  for (const { from, to } of links) {
+    drawRect2D(Math.min(from.x, to.x) - 2, Math.min(from.y, to.y) - 2,
       Math.abs(to.x - from.x) + 4, Math.abs(to.y - from.y) + 4, '#c9d1d9')
+  }
+  route()
+  for (const { from, to, cost } of links) {
     const x = from.x * 0.38 + to.x * 0.62
-    const y = top + from.y * 0.38 + to.y * 0.62
+    const y = from.y * 0.38 + to.y * 0.62
     drawCircle2D(x, y, 13, '#14141c')
-    label(String(edge.cost), x, y - 14, 22)
+    label(String(cost), x, y - 14, 22)
   }
   for (const { id, position2D: { x, y } } of places) {
-    drawCircle2D(across(x), y + top, 16, '#fff')
-    drawCircle2D(across(x), y + top, 13, '#3e5a46')
-    label(words[id as keyof typeof words], across(x), y + top + (y < 100 ? -48 : 18), 23)
+    drawCircle2D(across(x), down(y), 16, '#fff')
+    drawCircle2D(across(x), down(y), 13, '#3e5a46')
+    label(words[id as keyof typeof words], across(x), down(y) + (y < 100 ? -48 : 18), 23)
   }
 }
 
-function dots(from: Vector2D, to: Vector2D, spacing: number, across: Across) {
+function dots(from: Vector2D, to: Vector2D, spacing: number, { across, down }: Layout) {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
   for (let distance = spacing; distance <= length; distance += spacing) {
     const share = distance / length
-    drawCircle2D(across(from.x + share * (to.x - from.x)), top + from.y + share * (to.y - from.y), 4, '#ffd23f')
+    drawCircle2D(across(from.x + share * (to.x - from.x)), down(from.y + share * (to.y - from.y)), 4, '#ffd23f')
   }
 }
 
@@ -59,19 +64,22 @@ export function draw({ game: delivery }: State<Delivery>) {
   const { map, walk, blockers, position2D, x } = delivery
   const onGrid = map === 'grid'
   const gate = gateX[map]
-  // On sideways phones keep the route clear of Use and the gate under its marker.
-  const scale = view2D().left < -160 && navigator.maxTouchPoints ? 2 / 3 : 1
-  const across = (column: number) => gate + (column + 20 - gate) * scale
-  if (onGrid) grid(across)
-  else graph(words, across)
-  caption(words.map, words[map], 420, 24)
+  const frame = layout(map, view2D(), window.innerWidth, navigator.maxTouchPoints > 0)
+  // Place dots above the roads but behind the initials and travel costs.
+  const route = () => {
+    const points = mapFor(map).positions2D
+    for (let index = walk.index + 1; index < walk.places.length; index++)
+      dots(points[walk.places[index - 1]!]!, points[walk.places[index]!]!, onGrid ? 30 : 24, frame)
+  }
+  if (onGrid) grid(words, frame, route)
+  else graph(words, frame, route)
+  showMap(words.map, words[map])
   const y = gateY[map]
   drawRect2D(gate - 10, y - 14, 20, 28, blockers.closed['gate'] ? '#d1242f' : '#298650')
   if (blockers.closed['gate']) drawRect2D(gate - 2, y - 14, 4, 28, '#fff')
   else drawRect2D(gate - 10, y - 2, 20, 4, '#fff')
-  const points = mapFor(map).positions2D
-  for (let index = walk.index + 1; index < walk.places.length; index++)
-    dots(points[walk.places[index - 1]!]!, points[walk.places[index]!]!, onGrid ? 30 : 24, across)
-  figure(across(x - 20), y - 8, 28)
-  figure(across(position2D.x), position2D.y + top - 8, 28, '#c2410c')
+  // The pointer and gatekeeper already share the gate's world coordinates. Only
+  // the courier and its route use map coordinates, which may be compressed.
+  figure(x, y - 8, 28)
+  figure(frame.across(position2D.x), frame.down(position2D.y) - 8, 28, '#c2410c')
 }

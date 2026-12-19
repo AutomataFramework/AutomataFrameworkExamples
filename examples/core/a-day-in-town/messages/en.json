@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "gameName": "A day in town",
+  "stickKeys": "Left {left}, right {right}",
   "move": "Walk",
   "use": "Use",
   "day": "Day",

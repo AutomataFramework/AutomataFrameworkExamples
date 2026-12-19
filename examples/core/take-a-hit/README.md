@@ -6,8 +6,8 @@ Stand still for three seconds to begin healing. A lethal hit puts the trainee do
 
 | Action | Touch | Keyboard | Mouse | Gamepad |
 | --- | --- | --- | --- | --- |
-| Small hit | A | J | Left click | A |
-| Big hit | B | K | Right click | B |
+| Small hit | Small hit (S) | J | Left click | A |
+| Big hit | Big hit (B) | K | Right click | B |
 
 Open **Pause → Settings → Accessibility → Playing** to change screen shake, hit flash or motion.
 Settings also offers vibration and rumble strength on supported hardware.

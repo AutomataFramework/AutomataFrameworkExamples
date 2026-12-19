@@ -52,8 +52,7 @@
     "win": {
       "screen": "win",
       "on": {
-        "new-game": "play",
-        "back": "win"
+        "new-game": "play"
       }
     },
     "access": {

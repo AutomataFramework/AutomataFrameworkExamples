@@ -13,6 +13,7 @@ const shell = import.meta.resolve('@automataframework/shell')
 const helperPage = import.meta.resolve('../../examples/core/little-helpers/page.ts')
 registerHooks({
   load(url, context, next) {
+    if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true }
     if (url === helperPage) return { format: 'module', source: 'export function openPage() { return {} }', shortCircuit: true }
     if (url !== shell) return next(url, context)
     return { format: 'module', source: 'export function startGame() {}', shortCircuit: true }
@@ -108,6 +109,8 @@ journey('find-the-way', way, [...walk(7), press('use'), ...walk(2)],
     assert.equal(end.game.walk.version, 2)
   })
 
+// Exported from bec1cf4 with preview 279 after 12 ticks, with both sign actions set.
+const legacy = await readFile(join(import.meta.dirname, 'little-helpers-v1.json'), 'utf8')
 test('Little helpers restores the door, sign and round from an unversioned save', () => play('little-helpers', () => {
   let state = newState(helpers, start)
   for (const frame of walk(12, 1)) state = step(helpers, state, frame)
@@ -116,11 +119,6 @@ test('Little helpers restores the door, sign and round from an unversioned save'
     board.turned = true
   })
   const expected = structuredClone(serialize(state))
-  const old = memorySlots('little-helpers')
-  assert(old.write('1', state).ok)
-  const legacy = old.exportSlot('1').replace('"helper-door"', '"door"').replace('"helper-sign"', '"sign"')
-  assert(legacy.includes('"door":true') && legacy.includes('"sign":'))
-  assert(!legacy.includes('"version"'))
   assert.equal(helpers.version, 2)
   const slots = memorySlots('little-helpers', helpers.version)
   assert(slots.importInto('2', legacy).ok)

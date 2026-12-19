@@ -1,0 +1,55 @@
+.automata-shell .hud .caption {
+  background: var(--page);
+  border-radius: .45em;
+}
+
+.automata-shell.contrast-2 .hud .caption {
+  outline: 2px solid var(--words);
+}
+
+.automata-shell .hud .goal::before {
+  content: '⚑';
+}
+
+/* Keep both counters on one line so the caption clears the town or the top wall. */
+@container (min-height: 261px) {
+  .automata-shell .hud .slot.top-left:has(.goal, .map) {
+    display: grid;
+    grid-template-columns: min-content auto;
+    justify-items: start;
+  }
+
+  .automata-shell .hud .slot.top-left .caption {
+    grid-column: 1 / -1;
+  }
+}
+
+.automata-shell .hud .chip.speaker {
+  position: absolute;
+  top: 22%;
+  left: 56%;
+  transform: translateX(-50%);
+  font-size: 14px;
+}
+
+@container (max-width: 500px) {
+  .automata-shell .hud .chip.speaker {
+    top: 21%;
+    left: 50%;
+  }
+}
+
+@container (max-height: 260px) {
+  .automata-shell .hud .chip.speaker {
+    top: auto;
+    bottom: 5px;
+    left: 35%;
+  }
+}
+
+@container (min-width: 750px) {
+  .automata-shell .hud .slot.top-left:has(.map) {
+    display: flex;
+    flex-direction: row;
+  }
+}

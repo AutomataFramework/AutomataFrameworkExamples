@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "gameName": "Recibe un golpe",
-  "small": "A · Golpe leve",
-  "big": "B · Golpe fuerte",
+  "small": "Toque leve",
+  "big": "Golpe fuerte",
   "health": "Salud"
 }
