@@ -144,7 +144,7 @@ test('loss during connect closes the returned transport and leaves no active por
 
 async function withWindow(windowId: string, run: (frame: {
   page: EventTarget
-  receive(data: object): void
+  receive(data: unknown): void
   sent: unknown[]
   opened: string[]
   closed: string[]
@@ -177,7 +177,10 @@ async function withWindow(windowId: string, run: (frame: {
   const originals = Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const)
   Object.assign(globalThis, globals)
   try {
-    const receive = (data: object) => { channels[0]!.dispatchEvent(new MessageEvent('message', { data })) }
+    const receive = (data: unknown) => {
+      // MessageEvent defaults undefined data to null.
+      channels[0]!.dispatchEvent(Object.assign(new Event('message'), { data }))
+    }
     await run({ page, receive, sent, opened, closed, nudges })
   } finally {
     for (const [key, descriptor] of originals) {
@@ -221,6 +224,7 @@ test('window 1 syncs the delay without cutting its line and closes the channel o
 
 test('the outside controls sync, target the guest and close on pagehide', () =>
   withWindow('', ({ page, receive, sent, opened, closed }) => {
+    Reflect.deleteProperty(globalThis, '__automataRooms')
     const controls = openControls('test')
     expect(opened).toEqual(['test:control'])
     expect(sent.splice(0)).toEqual([{ ask: true }])
@@ -231,6 +235,8 @@ test('the outside controls sync, target the guest and close on pagehide', () =>
     expect(controls.link).toEqual({ delayMs: 250, cut: true })
     receive({ target: '1', cut: false })
     receive({ delayMs: -1, cut: 'false' })
+    receive(null)
+    receive(undefined)
     expect(controls.link).toEqual({ delayMs: 250, cut: true })
     controls.setDelay(100)
     controls.toggleCut()

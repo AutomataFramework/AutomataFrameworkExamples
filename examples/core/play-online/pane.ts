@@ -83,6 +83,7 @@ body{background:#112f2c}
 .online-tools button{background:#1f3a33}
 .online-tools button[aria-pressed=true]{background:#e2b540;color:#112f2c}
 .online-tools button:focus-visible{outline-color:#fbe6a0}
+@media(max-width:559px){.online-tools button[aria-pressed=true]:focus-visible{outline-color:#112f2c}}
 `
   document.head.append(style)
   document.body.append(makeTools(controls))
