@@ -4,7 +4,8 @@ import { expect, test } from 'bun:test'
 const text = (path: string) => readFileSync(path, 'utf8')
 
 function deploysRooms(command: string, script = '', folder = ''): boolean {
-  if (/^deploy:rooms\b/i.test(script) || (folder === 'servers/rooms' && /^deploy\b/i.test(script))) return true
+  if (/^deploy:rooms\b/i.test(script)) return true
+  if (folder === 'servers/rooms' && /\b(?:deploy|launch)\b/i.test(`${script} ${command}`)) return true
   return /\bdeploy:rooms\b/i.test(command) ||
     (/\bdeploy\b/i.test(command) && /servers[\\/]rooms\b|automata-online-rooms\b|\brooms-server\b/i.test(command))
 }
@@ -15,6 +16,8 @@ test('the deployment guard distinguishes the two room servers', () => {
     expect(deploysRooms(command)).toBe(true)
   expect(deploysRooms('node publish.js', 'deploy:rooms')).toBe(true)
   expect(deploysRooms('node publish.js', 'deploy', 'servers/rooms')).toBe(true)
+  expect(deploysRooms('flyctl deploy', 'ship', 'servers/rooms')).toBe(true)
+  expect(deploysRooms('fly launch', 'ship', 'servers/rooms')).toBe(true)
   expect(deploysRooms('wrangler deploy')).toBe(false)
   expect(deploysRooms('flyctl deploy --config servers/test-room/fly.toml')).toBe(false)
 })

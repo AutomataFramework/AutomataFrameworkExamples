@@ -67,6 +67,7 @@ export function openPage({ link, change, changes, embed }: Awaited<ReturnType<ty
   tools.append(label, group)
   function button(parent: HTMLElement, click: () => void) {
     const element = document.createElement('button')
+    element.type = 'button'
     element.onclick = (event) => {
       click()
       if (event.detail) element.blur()

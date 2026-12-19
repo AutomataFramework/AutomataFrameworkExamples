@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { mock } from 'bun:test'
 import {
-  type Game, type PlayerInput, createContext, createRollbackSession, hashState, inputDelayTicks,
+  type Controls, type Game, type PlayerInput, createContext, createRollbackSession, hashState, inputDelayTicks,
   loadEpisode, loadGame, newState, provide, step,
 } from '@automataframework/core'
 import { shellKinds } from '@automataframework/shell/kinds'
@@ -40,9 +40,12 @@ const context = await loaded()
 let seed = 1789
 const roll = (limit: number) => (seed = seed * 16807 % 2147483647) % limit
 const start = { players, seed, ...(episode ? { episode } : {}) }
+const controls = Bun.file(join(source, 'public/config/controls.json'))
+const actions: Controls['actions'] = await controls.exists() ? (await controls.json()).actions : []
+const buttons = actions.filter((action) => action.kind === 'button').map((action) => action.id)
 const frames = Array.from({ length: 180 }, (_, tick) => Array.from({ length: players }, (): PlayerInput =>
   tick < inputDelayTicks ? { down: [], sticks: {} } : {
-    down: roll(4) ? [] : ['jump', 'boost'], sticks: { move: [roll(3) - 1, roll(3) - 1] },
+    down: buttons.filter(() => roll(4) === 0), sticks: { move: [roll(3) - 1, roll(3) - 1] },
   }))
 
 // The reference never restores. Supply identical confirmed actions to every seat in the session.

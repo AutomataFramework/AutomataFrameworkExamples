@@ -9,9 +9,11 @@ function queue(delay: () => number) {
   const pending: { due: number; deliver: () => void }[] = []
   let timer: ReturnType<typeof setTimeout> | undefined
   function flush() {
+    timer = undefined
     while (pending.length) {
       const wait = pending[0]!.due - performance.now()
       if (wait > 0) {
+        clearTimeout(timer)
         timer = setTimeout(flush, Math.ceil(wait))
         return
       }
@@ -33,28 +35,49 @@ function queue(delay: () => number) {
 export function line(connect: Rooms['sameBrowser'], channel: string) {
   let delayMs: Delay = 0
   let cut = false
-  let disconnect: (() => void) | undefined
+  const disconnects = new Set<() => void>()
   function sameBrowser(listener: RoomListener): RoomPort {
     if (cut) throw new Error('Line is cut')
     const incoming = queue(() => delayMs)
     const outgoing = queue(() => delayMs)
-    const port = connect({
-      receive: (message) => incoming.push(() => listener.receive(message)),
-      closed: lost,
-    }, channel)
+    let closed = false
+    let port: RoomPort | undefined
     function close() {
-      if (disconnect !== lost) return
-      disconnect = undefined
+      if (closed) return
+      closed = true
+      disconnects.delete(lost)
       incoming.clear()
       outgoing.clear()
-      port.close()
+      port?.close()
     }
     function lost() {
+      if (closed) return
       close()
       listener.closed()
     }
-    disconnect = lost
-    return { send: (message) => outgoing.push(() => port.send(message)), close }
+    port = connect({
+      receive(message) {
+        if (closed) return
+        incoming.push(() => {
+          if (closed) return
+          listener.receive(message)
+        })
+      },
+      closed: lost,
+    }, channel)
+    // The transport can report loss before connect returns its port.
+    if (closed) port.close()
+    else disconnects.add(lost)
+    return {
+      send(message) {
+        if (closed) return
+        outgoing.push(() => {
+          if (closed) return
+          port.send(message)
+        })
+      },
+      close,
+    }
   }
   return {
     sameBrowser,
@@ -63,7 +86,10 @@ export function line(connect: Rooms['sameBrowser'], channel: string) {
     change(next: Control) {
       if (next.delayMs === 0 || next.delayMs === 100 || next.delayMs === 250) delayMs = next.delayMs
       if (typeof next.cut === 'boolean') cut = next.cut
-      if (cut) disconnect?.()
+      if (cut) {
+        const active = [...disconnects]
+        for (const disconnect of active) disconnect()
+      }
     },
   }
 }

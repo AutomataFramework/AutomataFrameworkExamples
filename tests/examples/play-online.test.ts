@@ -47,7 +47,7 @@ function setup() {
   const receive = (ended = false) => peer.receive(ended
     ? { type: 'ended', why: 'onlineTooFew' }
     : { type: 'refused', why: 'onlineNoRoom' })
-  return { seen, link, port, receive, open }
+  return { seen, link, port, receive, open, lose: () => peer.closed() }
 }
 
 test('reducing the delay never overtakes a queued packet in either direction', async () => {
@@ -79,4 +79,65 @@ test('a cut closes immediately, cancels pending packets and blocks retries until
   await Bun.sleep(150)
   expect(seen).toEqual(['close', 'closed', 'join'])
   replacement.close()
+})
+
+for (const delayMs of [0, 100] as const) {
+  test(`caller close is final in both directions at ${delayMs} ms`, async () => {
+    const { link, port, receive, seen, lose } = setup()
+    link.change({ delayMs })
+    port.close()
+    port.close()
+    port.send({ type: 'ready' })
+    receive()
+    if (delayMs) await Bun.sleep(80)
+    expect(seen).toEqual(['close'])
+    lose()
+    expect(seen).toEqual(['close'])
+  })
+}
+
+test('overlapping ports cancel only their own pending packets on close', async () => {
+  const { link, port, receive, seen, open } = setup()
+  link.change({ delayMs: 100 })
+  port.send({ type: 'ready' })
+  receive()
+  const second = open()
+  second.send({ type: 'leave' })
+  port.close()
+  port.close()
+  await Bun.sleep(80)
+  expect(seen).toEqual(['close', 'leave'])
+  second.close()
+  expect(seen).toEqual(['close', 'leave', 'close'])
+})
+
+test('a cut disconnects all active ports once even if the transport reports loss again', () => {
+  const { link, open, seen, lose } = setup()
+  open()
+  link.change({ cut: true })
+  expect(seen).toEqual(['close', 'closed', 'close', 'closed'])
+  lose()
+  link.change({ cut: true })
+  expect(seen).toEqual(['close', 'closed', 'close', 'closed'])
+})
+
+test('transport loss is reported once and never after a caller close', () => {
+  const { open, seen, lose } = setup()
+  lose()
+  lose()
+  open().close()
+  lose()
+  expect(seen).toEqual(['close', 'closed', 'close'])
+})
+
+test('loss during connect closes the returned transport and leaves no active port', () => {
+  const seen: string[] = []
+  const link = line((listener) => {
+    listener.closed()
+    return { send: () => seen.push('send'), close: () => seen.push('close') }
+  }, 'example')
+  const port = link.sameBrowser({ receive() {}, closed: () => seen.push('closed') })
+  port.send({ type: 'ready' })
+  link.change({ cut: true })
+  expect(seen).toEqual(['closed', 'close'])
 })
