@@ -1,11 +1,11 @@
 import { type Game, type Vector2D, position2D, pullPickup2D, set, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
-import { game as path, type Path } from './game.ts'
-import { draw } from './picture.ts'
+import { makePath, type Path } from './game.ts'
+import { draw, markerY } from './picture.ts'
 
 const gem = trait('gem')
 export const game: Game<Path> = {
-  ...path,
+  ...makePath(markerY),
   systems: {
     start: [set('scatter', [state => {
       for (const x of [271, 354, 429]) state.world.spawn(gem, position2D({ x, y: 24 }))

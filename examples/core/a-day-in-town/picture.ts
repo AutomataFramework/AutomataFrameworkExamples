@@ -3,7 +3,7 @@ import type { Town } from './game.ts'
 import { drawCircle2D, drawRect2D, view2D } from '@automataframework/2d'
 import { flagOf } from '@automataframework/core'
 import { caption } from '../shared/caption.ts'
-import { figure, label, landscape, triangle } from '../shared/picture.ts'
+import { coarsePointer, figure, label, landscape, triangle } from '../shared/picture.ts'
 import { goalReach, places } from './game.ts'
 import english from './messages/en.json' with { type: 'json' }
 import spanish from './messages/es.json' with { type: 'json' }
@@ -24,7 +24,7 @@ export function draw({ game: town }: State<Town>) {
   // On short touch screens keep feet above the 48px hint and its 8px bottom inset.
   const view = view2D()
   const pixels = window.innerWidth / (view.right - view.left)
-  const feet = navigator.maxTouchPoints && view.left < -160 ? view.bottom - (48 + 8 + 10) / pixels : 300
+  const feet = coarsePointer() && view.left < -160 ? view.bottom - (48 + 8 + 10) / pixels : 300
   const short = feet < 300
   landscape(sleeping ? '#31384a' : '#364b33', '#443629', Math.min(244, feet - 6))
   house(places.miller, 100, 78, '#c9b79c', '#8a3b2e')

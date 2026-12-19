@@ -174,7 +174,9 @@ test('the lamp saves, each death takes 150 ticks and Retry carries the total bac
 test('the courier keeps its step, then searches once for the shorter way', () => play('find-the-way', () => {
   let state = newState(way, start)
   for (const frame of walk(5)) state = step(way, state, frame)
-  assert.deepEqual(takeHints().map(hint => hint.thing), ['gate'])
+  const offered = takeHints()
+  assert.deepEqual(offered.map(hint => hint.thing), ['gate'])
+  assert.deepEqual(offered[0]?.at, { x: 305, y: 195 - 14 - 18 })
   const { steps, position2D: { x, y } } = state.game
   state = step(way, state, press('use'))
   assert.equal(state.game.searches, 1)
@@ -206,8 +208,12 @@ test('the west sign speaks once, the east sign on each visit, and a turn holds t
     }
     for (const frame of walk(15)) state = step(signs, state, frame)
     assert.equal(state.game.target.id, 2)
+    // At one pixel per unit the marker centre sits 18px above the edge of the dotted ring.
+    const aboveRing = 232 - 33 - 18
+    assert.deepEqual(takeHints()[0]?.at, { x: 595, y: aboveRing })
     visit(558)
     assert.equal(state.game.target.id, 1)
+    assert.deepEqual(takeHints()[0]?.at, { x: 533, y: aboveRing })
     visit(562)
     assert.equal(state.game.target.id, 1)
     for (const frame of walk(12)) state = step(signs, state, frame)

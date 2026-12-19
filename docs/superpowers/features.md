@@ -387,6 +387,7 @@ shares delay across both windows and sends cuts and mismatches to Window 2.
 | Collect three gems, open a target and check the resume countdown by touch on a tablet. | `harness/cases/core/game-pieces.ts` | `core/signs-and-fair-play-tablet` |
 | Collect three gems, open a target and check the resume countdown with keys and a mouse. | `harness/cases/core/game-pieces.ts` | `core/signs-and-fair-play-computer` |
 | Collect three gems, open a target and check the resume countdown with a gamepad. | `harness/cases/core/game-pieces.ts` | `core/signs-and-fair-play-pad` |
+| Keep the sign clear of Gems and Pause at the largest text size in landscape in English and Spanish. | `harness/cases/core/game-pieces-layout.ts` | `core/signs-and-fair-play-bigger-text` |
 | Check the cover hint and controls strip for signs-and-fair-play on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-signs-and-fair-play-phone` |
 | Check the cover hint and controls strip for signs-and-fair-play on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-signs-and-fair-play-tablet` |
 | Check the cover hint and controls strip for signs-and-fair-play on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-signs-and-fair-play-computer` |
@@ -394,6 +395,7 @@ shares delay across both windows and sends cuts and mismatches to Window 2.
 | Buy bread and help the baker to unlock the festival by touch on a tablet. | `harness/cases/core/game-pieces.ts` | `core/a-day-in-town-tablet` |
 | Buy bread and help the baker to unlock the festival with keys and a mouse. | `harness/cases/core/game-pieces.ts` | `core/a-day-in-town-computer` |
 | Buy bread and help the baker to unlock the festival with a gamepad. | `harness/cases/core/game-pieces.ts` | `core/a-day-in-town-pad` |
+| Keep the goal below Pause and the baker’s line below the goal at the largest text size in English and Spanish. | `harness/cases/core/game-pieces-layout.ts` | `core/a-day-in-town-bigger-text` |
 | Check the cover hint and controls strip for a-day-in-town on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-a-day-in-town-phone` |
 | Check the cover hint and controls strip for a-day-in-town on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-a-day-in-town-tablet` |
 | Check the cover hint and controls strip for a-day-in-town on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-a-day-in-town-computer` |
@@ -401,6 +403,7 @@ shares delay across both windows and sends cuts and mismatches to Window 2.
 | Open the gate, switch maps and close it again by touch on a tablet. | `harness/cases/core/game-pieces.ts` | `core/find-the-way-tablet` |
 | Open the gate, switch maps and close it again with keys and a mouse. | `harness/cases/core/game-pieces.ts` | `core/find-the-way-computer` |
 | Open the gate, switch maps and close it again with a gamepad. | `harness/cases/core/game-pieces.ts` | `core/find-the-way-pad` |
+| Wrap map counters clear of Pause at the largest text size on a narrow phone in English and Spanish. | `harness/cases/core/game-pieces-layout.ts` | `core/find-the-way-bigger-text` |
 | Check the cover hint and controls strip for find-the-way on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-find-the-way-phone` |
 | Check the cover hint and controls strip for find-the-way on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-find-the-way-tablet` |
 | Check the cover hint and controls strip for find-the-way on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-find-the-way-computer` |

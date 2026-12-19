@@ -1,5 +1,8 @@
 import { clear2D, drawCircle2D, drawRect2D, drawText2D, view2D } from '@automataframework/2d'
 
+const pointer = globalThis.matchMedia?.('(pointer: coarse)')
+export const coarsePointer = () => pointer?.matches ?? false
+
 // Keep the action in the same 640 by 360 coordinates as pointer input.
 // Continue the scenery into the extra space above, below and beside it.
 export function landscape(sky: string, ground: string, horizon: number) {

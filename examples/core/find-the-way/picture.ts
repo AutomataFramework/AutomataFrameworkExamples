@@ -3,15 +3,19 @@ import type { Delivery } from './game.ts'
 import { clear2D, drawCircle2D, drawRect2D, view2D } from '@automataframework/2d'
 import { type PathsFile, type Vector2D, content } from '@automataframework/core'
 import { caption } from '../shared/caption.ts'
-import { figure, label } from '../shared/picture.ts'
+import { coarsePointer, figure, label } from '../shared/picture.ts'
 import { gateX, gateY, mapFor } from './game.ts'
 import { type Layout, layout } from './layout.ts'
 import english from './messages/en.json' with { type: 'json' }
 import spanish from './messages/es.json' with { type: 'json' }
 
 const showMap = caption('map')
-const coarsePointer = globalThis.matchMedia?.('(pointer: coarse)')
-let canvasStyle: CSSStyleDeclaration | undefined
+
+const gateHalfHeight = 14
+let pixels = 1
+// Keep the marker 4px outside the gate, below it on the graph to leave the names clear.
+export const markerY = (map: Delivery['map']) =>
+  gateY[map] + (map === 'grid' ? -1 : 1) * (gateHalfHeight + 18 / pixels)
 
 function grid(words: typeof english, { across, down }: Layout, route: () => void) {
   const { rows } = content<PathsFile>('grid').grid!
@@ -40,8 +44,10 @@ function graph(words: typeof english, { across, down }: Layout, route: () => voi
   }
   route()
   for (const { from, to, cost } of links) {
-    const x = from.x * 0.38 + to.x * 0.62
-    const y = from.y * 0.38 + to.y * 0.62
+    // Put costs beside each road so the courier never walks over the number.
+    const vertical = from.x === to.x
+    const x = from.x * 0.38 + to.x * 0.62 + (vertical ? -29 : 0)
+    const y = from.y * 0.38 + to.y * 0.62 + (vertical ? 0 : 29)
     drawCircle2D(x, y, 13, '#14141c')
     label(String(cost), x, y - 14, 22)
   }
@@ -67,9 +73,11 @@ export function draw({ game: delivery }: State<Delivery>) {
   const onGrid = map === 'grid'
   const gate = gateX[map]
   // The canvas inherits the live safe-area inset, zero when the controls strip covers the bottom.
-  canvasStyle ??= getComputedStyle(document.querySelector('canvas')!)
+  const canvasStyle = getComputedStyle(document.querySelector('canvas')!)
   const safeBottom = parseFloat(canvasStyle.getPropertyValue('--safe-bottom')) || 0
-  const frame = layout(map, view2D(), window.innerWidth, coarsePointer?.matches ?? false, safeBottom)
+  const view = view2D()
+  pixels = window.innerWidth / (view.right - view.left)
+  const frame = layout(map, view, window.innerWidth, coarsePointer(), safeBottom)
   // Place dots above the roads but behind the initials and travel costs.
   const route = () => {
     const points = mapFor(map).positions2D
@@ -80,8 +88,8 @@ export function draw({ game: delivery }: State<Delivery>) {
   else graph(words, frame, route)
   showMap(words.map, words[map])
   const y = gateY[map]
-  drawRect2D(gate - 10, y - 14, 20, 28, blockers.closed['gate'] ? '#d1242f' : '#298650')
-  if (blockers.closed['gate']) drawRect2D(gate - 2, y - 14, 4, 28, '#fff')
+  drawRect2D(gate - 10, y - gateHalfHeight, 20, gateHalfHeight * 2, blockers.closed['gate'] ? '#d1242f' : '#298650')
+  if (blockers.closed['gate']) drawRect2D(gate - 2, y - gateHalfHeight, 4, gateHalfHeight * 2, '#fff')
   else drawRect2D(gate - 10, y - 2, 20, 4, '#fff')
   // The pointer and gatekeeper already share the gate's world coordinates. Only
   // the courier and its route use map coordinates, which may be compressed.

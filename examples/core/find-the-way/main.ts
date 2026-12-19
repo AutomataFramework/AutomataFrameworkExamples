@@ -1,12 +1,12 @@
 import { type Game, position2D, set, trait, wasPressed } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
-import { game as route, type Delivery, gateY, keeperStart } from './game.ts'
-import { draw } from './picture.ts'
+import { type Delivery, gateY, keeperStart, makeDelivery } from './game.ts'
+import { draw, markerY } from './picture.ts'
 import { walk } from '../shared/walk.ts'
 
 const keeper = trait('keeper')
 export const game: Game<Delivery> = {
-  ...route,
+  ...makeDelivery(markerY),
   systems: {
     start: [set('place', [state => {
       state.world.spawn(keeper, position2D({ x: state.game.x, y: gateY.grid }))

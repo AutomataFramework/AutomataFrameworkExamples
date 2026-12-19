@@ -12,12 +12,12 @@ test('the five game pieces run, replay and load under Node', () => {
 test('the maze and graph labels clear touch controls without moving the gate', () => {
   const screens = [
     [360, 492], [810, 964], [1080, 694], [640, 212], [667, 227],
-    [1080, 810, 20], [1080, 810, 34],
+    [1080, 810, 20], [1080, 810, 34], [1080, 810, 20, 20],
   ] as const
-  for (const [width, height, safeBottom = 0] of screens) {
-    const pixels = Math.min(width / 640, height / 360)
+  for (const [width, height, safeBottom = 0, otherSides = 0] of screens) {
+    const pixels = Math.min((width - 2 * otherSides) / 640, (height - otherSides - safeBottom) / 360)
     const left = 320 - width / pixels / 2
-    const bottom = 180 + (height + safeBottom) / pixels / 2
+    const bottom = 180 + (height + safeBottom - otherSides) / pixels / 2
     const view = { left, right: 640 - left, bottom }
     const grid = layout('grid', view, width, true, safeBottom)
     const graph = layout('graph', view, width, true, safeBottom)

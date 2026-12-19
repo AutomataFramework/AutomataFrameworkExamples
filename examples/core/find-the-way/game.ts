@@ -55,7 +55,7 @@ function start(map: MapName): Delivery {
   }
 }
 
-export const game: Game<Delivery> = {
+export const makeDelivery = (markerY: (map: MapName) => number): Game<Delivery> => ({
   init: () => start('grid'),
   update(state) {
     let delivery = { ...state.game }
@@ -68,8 +68,7 @@ export const game: Game<Delivery> = {
     delivery.x = state.game.x
     const gate = gateX[delivery.map]
     if (Math.abs(delivery.x - gate) <= 85) {
-      const y = delivery.map === 'grid' ? gateY.grid - 50 : gateY.graph + 50
-      hint({ thing: 'gate', label: 'use', at: { x: gate, y } })
+      hint({ thing: 'gate', label: 'use', at: { x: gate, y: markerY(delivery.map) } })
       if (wasPressed('use')) setBlocker(delivery.blockers, 'gate', !delivery.blockers.closed['gate'])
     }
     courier.update(state, delivery.brain, content<BrainFile>('courier'), delivery.memory, delivery, true)
@@ -77,4 +76,4 @@ export const game: Game<Delivery> = {
     state.game = delivery
     return state
   },
-}
+})

@@ -17,7 +17,7 @@ export type Path = {
   opened: number
 }
 
-export const game: Game<Path> = {
+export const makePath = (markerY: () => number): Game<Path> => ({
   init: () => ({
     x: 198, facing: 1, signs: createSigns(),
     gems: '0/3', target: { id: null, until: 0 }, opened: 0,
@@ -37,7 +37,7 @@ export const game: Game<Path> = {
     }
     const offered = things.find(thing => thing.id === path.target.id)
     if (offered) {
-      hint({ thing: offered.name, label: 'use', at: { x: offered.position2D.x, y: 132 } })
+      hint({ thing: offered.name, label: 'use', at: { x: offered.position2D.x, y: markerY() } })
       if (wasPressed('use')) {
         path.opened = offered.id
         popup(offered.id === 1 ? 'foundCrate' : 'foundBarrel')
@@ -46,4 +46,4 @@ export const game: Game<Path> = {
     state.game = path
     return state
   },
-}
+})

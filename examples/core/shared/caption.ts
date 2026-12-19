@@ -16,10 +16,7 @@ export function caption(place: 'goal' | 'map' | 'speaker') {
   return (title: string, words: string) => {
     parts ??= makeChip(place)
     const { chip, label, value } = parts
-    if (!chip.isConnected) {
-      const slot = place === 'speaker' ? '.hud' : '.hud .slot.top-left'
-      document.querySelector(slot)?.append(chip)
-    }
+    if (!chip.isConnected) document.querySelector('.hud .slot.top-left')?.append(chip)
     if (label.textContent !== title) label.textContent = title
     if (value.textContent !== words) value.textContent = words
   }
