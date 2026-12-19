@@ -250,6 +250,9 @@ on screen at least three square widths away and that loading a save repeats the 
 
 ## Play online (`core`, step 10b-o, `examples/core/play-online`)
 
+The [controls tests](../../tests/examples/play-online.test.ts) check that a separate controls frame
+shares delay across both windows and sends cuts and mismatches to Window 2.
+
 | Journey | Case file | Case |
 | --- | --- | --- |
 | Every core example restores 50 seeded snapshots and matches uninterrupted play after replay. | `harness/cases/core/rollback-parity.ts` | `core/rollback-parity` |

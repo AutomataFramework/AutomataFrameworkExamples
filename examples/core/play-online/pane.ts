@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
 import '@fontsource/opendyslexic/400.css'
 import '@fontsource/opendyslexic/700.css'
-import type { installDemo } from './demo.ts'
+import type { installDemo, openControls } from './demo.ts'
 
-const styles = `
+const styles = (compactWidth: number) => `
 body{margin:0;background:#14151f}
 .online-page{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;
   color:#fff;font:500 16px/1.25 var(--automata-letters,'Noto Sans'),system-ui,sans-serif}
@@ -18,7 +18,7 @@ body{margin:0;background:#14151f}
 .online-tools div button:last-child{border-radius:4px 10px 10px 4px}
 .online-tools button[aria-pressed=true]{background:#fff;color:#151728}
 .online-tools button:focus-visible{outline:3px solid #90baff;outline-offset:2px;z-index:1}
-@media(max-width:800px){
+@media(max-width:${compactWidth}px){
   .online-tools{display:grid;grid-template-columns:repeat(6,1fr);padding:2px 6px;gap:4px;
     align-content:center;text-align:center;font-size:14px;border:none}
   .online-tools span{grid-column:span 2}
@@ -30,7 +30,7 @@ body{margin:0;background:#14151f}
 @media(orientation:landscape) and (max-width:719px){
   .online-page:has(.online-tools){grid-template-columns:minmax(0,1fr) min(55vw,360px);grid-template-rows:minmax(0,1fr) auto}
   .online-game{grid-column:1/-1}
-  .online-tools{grid-column:2;grid-row:2}
+  .online-page .online-tools{grid-column:2;grid-row:2}
 }
 .automata-shell .hud .slot.top-left{flex-direction:row;flex-wrap:wrap;max-width:calc(100% - 54px - 2em)}
 .automata-shell .hud .chip.icon{padding-inline:.45em;gap:.4em}
@@ -44,7 +44,7 @@ function word(name: string): string {
 
 export function openPage({ link, change, changes, embed }: Awaited<ReturnType<typeof installDemo>>) {
   const style = document.createElement('style')
-  style.textContent = styles
+  style.textContent = styles(800)
   document.head.append(style)
   const page = document.createElement('div')
   page.className = 'online-page'
@@ -54,11 +54,44 @@ export function openPage({ link, change, changes, embed }: Awaited<ReturnType<ty
   const strip = document.createElement('div')
   strip.className = 'online-strip'
   page.append(root, strip)
-  if (embed) return { root, strip }
+  if (!embed) strip.before(makeTools({
+    link, changes,
+    setDelay: (delayMs) => change({ delayMs }),
+    toggleCut: () => change({ cut: !link.cut }, false),
+    breakMatch: () => change({ breakMatch: true }),
+  }))
+  return { root, strip }
+}
 
+type Controls = ReturnType<typeof openControls>
+
+export function openControlsPane(controls: Controls, { siteTheme, language }: { siteTheme: boolean; language?: string | null }) {
+  if (language === 'es' || language === 'en') document.documentElement.lang = language
+  const style = document.createElement('style')
+  style.textContent = styles(559) + `
+.online-tools{box-sizing:border-box;min-height:100dvh;border:0;color:white;font:500 14px/1.25 system-ui,sans-serif}
+.online-tools div button{flex:auto}
+@media(min-width:560px) and (max-width:719px){
+  .online-tools{gap:6px;padding:10px 6px;font-size:13px}
+  .online-tools button{padding-inline:4px}
+}
+`
+  if (siteTheme) style.textContent += `
+body{background:#112f2c}
+.online-tools{background:#112f2c;color:#fbe6a0}
+.online-tools span{color:#b5af7d}
+.online-tools button{background:#1f3a33}
+.online-tools button[aria-pressed=true]{background:#e2b540;color:#112f2c}
+.online-tools button:focus-visible{outline-color:#fbe6a0}
+@media(max-width:559px){.online-tools button[aria-pressed=true]:focus-visible{outline-color:#112f2c}}
+`
+  document.head.append(style)
+  document.body.append(makeTools(controls))
+}
+
+function makeTools({ link, changes, setDelay, toggleCut, breakMatch }: Omit<Controls, 'close'>) {
   const tools = document.createElement('section')
   tools.className = 'online-tools'
-  strip.before(tools)
   const label = document.createElement('span')
   const group = document.createElement('div')
   label.id = 'slow-line'
@@ -76,9 +109,9 @@ export function openPage({ link, change, changes, embed }: Awaited<ReturnType<ty
     return element
   }
   const choices = ([0, 100, 250] as const).map((delayMs) =>
-    ({ delayMs, element: button(group, () => change({ delayMs })) }))
-  const cut = button(tools, () => change({ cut: !link.cut }))
-  const split = button(tools, () => change({ breakMatch: true }))
+    ({ delayMs, element: button(group, () => setDelay(delayMs)) }))
+  const cut = button(tools, toggleCut)
+  const split = button(tools, breakMatch)
   function refresh() {
     label.textContent = word('slowLine')
     for (const { delayMs, element } of choices) {
@@ -96,5 +129,5 @@ export function openPage({ link, change, changes, embed }: Awaited<ReturnType<ty
   changes.addEventListener('change', refresh)
   new MutationObserver(refresh).observe(document.documentElement, { attributeFilter: ['lang'] })
   refresh()
-  return { root, strip }
+  return tools
 }

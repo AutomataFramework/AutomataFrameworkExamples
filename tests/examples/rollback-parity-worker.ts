@@ -22,9 +22,15 @@ mock.module('@automataframework/shell', () => ({
 }))
 for (const file of ['page.ts', 'pane.ts', 'demo.ts']) {
   const path = join(source, file)
-  if (existsSync(path)) mock.module(path, () => ({ openPage: () => ({ openPane() {} }), installDemo() {} }))
+  if (existsSync(path)) mock.module(path, () => ({
+    openPage: () => ({ openPane() {} }), installDemo() {},
+    openControls: () => assert.fail('Unexpected controls channel'),
+    openControlsPane: () => assert.fail('Unexpected controls pane'),
+  }))
 }
-Object.assign(globalThis, { localStorage: { getItem: () => null }, document: { documentElement: { lang: 'en' } } })
+Object.assign(globalThis, {
+  location: { search: '' }, localStorage: { getItem: () => null }, document: { documentElement: { lang: 'en' } },
+})
 await import(join(source, 'main.ts'))
 
 async function loaded() {
