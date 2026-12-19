@@ -6,15 +6,11 @@
   "above": "gameName",
   "items": [
     {
-      "type": "list",
-      "from": "credits",
-      "scrolls": true
-    },
-    {
       "type": "button",
       "id": "again",
       "label": "playAgain",
-      "does": "new-game"
+      "does": "new-game",
+      "main": true
     }
   ]
 }

@@ -14,12 +14,6 @@
       "label": "searches",
       "shows": "game.searches",
       "where": "top-left"
-    },
-    {
-      "type": "text",
-      "label": "map",
-      "shows": "game.symbol",
-      "where": "top-left"
     }
   ]
 }

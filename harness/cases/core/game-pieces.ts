@@ -16,6 +16,7 @@ type Example = keyof typeof destinations
 type Method = 'phone' | 'tablet' | 'computer' | 'pad'
 type Snapshot = {
   tick: number
+  outcome: string | null
   game: {
     x: number
     life: { respawn: { position2D: { x: number } }; deaths: number; health: { now: number } }
@@ -42,7 +43,7 @@ async function connectPad(page: Page) {
   await pressToTry(page)
 }
 
-async function walk(page: Page, target: number, method: Method) {
+async function walk(page: Page, target: number, method: Method, tolerance = 5) {
   const direction = Math.sign(target - (await read(page)).game.x)
   const key = direction > 0 ? 'd' : 'a'
   const finger = method === 'phone' || method === 'tablet' ? await page.context().newCDPSession(page) : null
@@ -54,8 +55,8 @@ async function walk(page: Page, target: number, method: Method) {
     await page.evaluate(value => Object.assign(navigator.getGamepads()[0]!.axes, { 0: value }), direction)
   } else await page.keyboard.down(key)
   try {
-    await page.waitForFunction(({ target, direction }) =>
-      ((window as unknown as Host).__automata.state().game.x - target) * direction >= -5, { direction, target }, { timeout: 8000 })
+    await page.waitForFunction(({ target, direction, tolerance }) =>
+      ((window as unknown as Host).__automata.state().game.x - target) * direction >= -tolerance, { direction, target, tolerance }, { timeout: 8000 })
   } finally {
     if (finger) {
       await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
@@ -63,6 +64,39 @@ async function walk(page: Page, target: number, method: Method) {
     } else if (method === 'pad') await page.evaluate(() => Object.assign(navigator.getGamepads()[0]!.axes, { 0: 0 }))
     else await page.keyboard.up(key)
   }
+}
+
+async function pressPad(page: Page, index: number) {
+  await page.evaluate(async button => {
+    const target = navigator.getGamepads()[0]!.buttons[button]!
+    const frame = () => new Promise(requestAnimationFrame)
+    Object.assign(target, { pressed: true, value: 1 })
+    await frame()
+    await frame()
+    Object.assign(target, { pressed: false, value: 0 })
+    await frame()
+  }, index)
+}
+
+async function finish(page: Page, method: Method) {
+  await walk(page, 575, method, 0)
+  await reaches(page, 'credits')
+  await page.locator('.credit').first().waitFor()
+  if (method === 'phone') await choose(page, /Back/)
+  if (method === 'computer') await page.keyboard.press('Escape')
+  if (method === 'pad') await pressPad(page, 1)
+  // Let the tablet roll to the end so the shell sends done.
+  await reaches(page, 'win', 35_000)
+  await page.getByRole('button', { name: 'Play again' }).waitFor()
+  if (method === 'pad') await pressPad(page, 0)
+  else if (method === 'computer') await page.keyboard.press('Enter')
+  else await choose(page, 'Play again')
+  await reaches(page, 'play')
+  const { game, outcome } = await read(page)
+  assert.equal(outcome, null)
+  assert.equal(game.levels.now, 'hall')
+  assert.equal(game.x, 235)
+  assert.equal(game.life.respawn.position2D.x, 235)
 }
 
 async function play(page: Page, name: Example, method: Method) {
@@ -73,9 +107,8 @@ async function play(page: Page, name: Example, method: Method) {
   if (method === 'computer') {
     if (name === 'take-a-hit') await page.keyboard.press('j')
     else await page.keyboard.press('e')
-  } else if (method === 'pad') {
-    await page.evaluate(() => Object.assign(navigator.getGamepads()[0]!.buttons[0]!, { pressed: true, value: 1 }))
-  } else await page.locator('.pad.button.main').tap()
+  } else if (method === 'pad') await pressPad(page, 0)
+  else await page.locator(name === 'find-the-way' ? '.act.lit' : '.pad.button.main').tap()
   await page.waitForFunction(name => {
     const { game } = (window as unknown as Host).__automata.state()
     switch (name) {
@@ -86,43 +119,61 @@ async function play(page: Page, name: Example, method: Method) {
       case 'find-the-way': return !game.blockers.closed.gate
     }
   }, name, { timeout: 5000 })
-  if (method !== 'computer') return
   const box = await boxOf(page.locator('[data-automata="box"]'), 'game')
-  const click = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' })
+  async function action(button: 'use' | 'big' | 'map') {
+    if (method === 'pad') return pressPad(page, { use: 0, big: 1, map: 3 }[button])
+    if (method === 'computer') {
+      return page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: button === 'map' ? 'middle' : 'right' })
+    }
+    if (name === 'find-the-way') await page.locator(button === 'map' ? '.pad.button' : '.act.lit').tap()
+    else await page.locator(button === 'use' ? '.pad.button.main' : '.pad.button:not(.main)').tap()
+  }
   if (name === 'take-a-hit') {
     await page.locator('.temporary.good').waitFor()
-    const until = (await read(page)).tick + 60
-    await page.waitForFunction(tick => (window as unknown as Host).__automata.state().tick >= tick, until)
-    await click()
+    const waitForSafetyToEnd = async () => {
+      const until = (await read(page)).tick + 60
+      await page.waitForFunction(tick => (window as unknown as Host).__automata.state().tick >= tick, until)
+    }
+    await waitForSafetyToEnd()
+    await action('big')
     await page.locator('.temporary.bad').waitFor({ timeout: 4000 })
+    if (method === 'computer') {
+      await waitForSafetyToEnd()
+      await page.keyboard.press('k')
+      await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.life.health.now === 0)
+    }
   } else if (name === 'find-the-way') {
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'middle' })
+    await action('map')
     await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.map === 'graph')
-    await click()
+    await action('use')
     await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.blockers.closed.gate)
+    if (method === 'computer') {
+      await page.keyboard.press('m')
+      await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.map === 'grid')
+    }
   } else if (name === 'signs-and-fair-play') {
-    await page.locator('.pausebtn').click()
+    if (method === 'pad') await pressPad(page, 9)
+    else if (method === 'computer') await page.locator('.pausebtn').click()
+    else await page.locator('.pausebtn').tap()
     await reaches(page, 'pause')
-    await choose(page, 'Resume')
+    if (method === 'pad') await pressPad(page, 9)
+    else await choose(page, 'Resume')
     await page.locator('.resume-count').waitFor()
     const frozen = (await read(page)).tick
     await page.locator('.resume-count').filter({ hasText: '1' }).waitFor()
     assert.equal((await read(page)).tick, frozen)
     await page.locator('.resume-count').waitFor({ state: 'hidden' })
   } else if (name === 'a-day-in-town') {
-    await click()
+    await action('use')
     await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.goal === 'festival')
   } else {
     await walk(page, 565, method)
-    await click()
+    await action('use')
     await page.waitForFunction(() => {
       const { levels } = (window as unknown as Host).__automata.state().game
       return levels.now === 'exit' && !levels.change
     })
-    await page.keyboard.down('d')
-    await reaches(page, 'win')
-    await page.keyboard.up('d')
-    await page.locator('.credit').first().waitFor()
+    await finish(page, method)
   }
 }
 
@@ -150,7 +201,10 @@ cases.push({
         const { life } = (window as unknown as Host).__automata.state().game
         return life.deaths === expected && life.health.now === 0
       }, count, { timeout: 5000 })
-      if (count < 3) await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.x === 130)
+      if (count < 3) await page.waitForFunction(() => {
+        const { game } = (window as unknown as Host).__automata.state()
+        return game.x === 130 && !game.levels.change
+      })
     }
     await reaches(page, 'lose')
     await page.getByText('Deaths: 3', { exact: true }).waitFor({ timeout: 5000 })

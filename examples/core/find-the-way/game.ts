@@ -1,13 +1,12 @@
 import {
   type Blockers, type BrainFile, type BrainState, type Game, type PathMap, type PathsFile, type RuleMemory,
   type Vector2D, type Walk, content, createBlockers, createBrainRunner, createPathMap, createRuleManager,
-  createRuleMemory, createWalk, registerWalkAction, setBlocker, wasPressed,
+  createRuleMemory, createWalk, hint, registerWalkAction, setBlocker, wasPressed,
 } from '@automataframework/core'
 
 type MapName = 'grid' | 'graph'
 export type Delivery = {
   map: MapName
-  symbol: string
   x: number
   blockers: Blockers
   walk: Walk
@@ -42,11 +41,12 @@ registerWalkAction(courier, delivery => {
   }
 })
 
+export const gateY = { grid: 195, graph: 152 }
 export const gateX = { grid: 305, graph: 165 }
 function start(map: MapName): Delivery {
   const paths = mapFor(map)
   return {
-    map, symbol: map === 'grid' ? '▦' : '◇', x: gateX[map] - 60,
+    map, x: gateX[map] - 60,
     position2D: { ...paths.positions2D[paths.places.get('home')!]! },
     blockers: createBlockers(content<PathsFile>(map)), walk: createWalk(), memory: createRuleMemory(),
     brain: { stack: [], path: [], waitUntil: 0 }, searches: 0, steps: 0,
@@ -64,8 +64,12 @@ export const game: Game<Delivery> = {
       delivery = next
     }
     delivery.x = state.game.x
-    if (wasPressed('use') && Math.abs(delivery.x - gateX[delivery.map]) <= 85)
-      setBlocker(delivery.blockers, 'gate', !delivery.blockers.closed['gate'])
+    const gate = gateX[delivery.map]
+    if (Math.abs(delivery.x - gate) <= 85) {
+      const y = delivery.map === 'grid' ? gateY.grid - 50 : gateY.graph + 50
+      hint({ thing: 'gate', label: 'use', at: { x: gate, y } })
+      if (wasPressed('use')) setBlocker(delivery.blockers, 'gate', !delivery.blockers.closed['gate'])
+    }
     courier.update(state, delivery.brain, content<BrainFile>('courier'), delivery.memory, delivery, true)
     delivery.steps = Math.max(0, delivery.walk.places.length - delivery.walk.index - 1)
     state.game = delivery

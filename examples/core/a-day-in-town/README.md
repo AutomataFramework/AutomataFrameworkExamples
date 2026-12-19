@@ -1,5 +1,6 @@
 # A day in town
 
+The Goal caption shows what to do next. The Baker caption follows the baker’s day.
 Walk to the bakery and **Use** it to buy bread. Use it again to help the baker, or walk left to
 help the miller instead. Feed the cat on the right if you like. Join the festival at the last house.
 Try **Take** at the bakery to take an unpaid loaf. The baker remembers the next day.

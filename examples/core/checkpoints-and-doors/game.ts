@@ -1,7 +1,7 @@
 import {
-  type Game, type Levels, type Life, type PlacesFile, type RuleMemory, type RulesFile, checkpoint, content,
+  type Game, type Levels, type Life, type PlacesFile, type RuleMemory, type RulesFile, content,
   createLevels, createLife, createRuleManager, createRuleMemory, hint, isDead, keepDeaths, levelBusy,
-  lose, popup, reachCheckpoint, registerLifeActions, updateLevels, updateLife, useDoor, wasPressed, win,
+  lose, popup, reachCheckpoint, registerLifeActions, requestLevel, updateLevels, updateLife, useDoor, wasPressed, win,
 } from '@automataframework/core'
 import { walk } from '../shared/walk.ts'
 
@@ -28,11 +28,12 @@ export const game: Game<Rooms> = {
   update(state) {
     const room = { ...state.game }
     const { levels, life } = room
-    if (state.tick === 0) checkpoint()
     if (isDead(life)) {
       if (updateLife(state, life) === 'respawn') {
         if (life.deaths % 3 === 0) lose(state)
-        else room.x = life.respawn.position2D.x
+        else requestLevel(levels, {
+          to: life.respawn.level, position2D: life.respawn.position2D, reason: 'respawn', urgent: true,
+        })
       }
     } else if (!levelBusy(levels)) {
       room.x = walk(room.x)
@@ -60,7 +61,7 @@ export const game: Game<Rooms> = {
     const arrival = updateLevels(state, levels)
     if (arrival) {
       const next = content<PlacesFile>(arrival.to)
-      room.x = next.doors.find(door => door.id === arrival.arrive)!.position2D.x
+      room.x = arrival.position2D?.x ?? next.doors.find(door => door.id === arrival.arrive)!.position2D.x
     }
     state.game = room
     return state

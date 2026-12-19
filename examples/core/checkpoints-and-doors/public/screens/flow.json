@@ -10,7 +10,7 @@
       "on": {
         "pause": "pause",
         "lose": "lose",
-        "win": "win"
+        "win": "credits"
       }
     },
     "pause": {
@@ -52,12 +52,20 @@
     "win": {
       "screen": "win",
       "on": {
-        "new-game": "play"
+        "new-game": "play",
+        "back": "win"
       }
     },
     "access": {
       "screen": "access",
       "on": {}
+    },
+    "credits": {
+      "screen": "roll",
+      "on": {
+        "back": "win",
+        "done": "win"
+      }
     }
   }
 }

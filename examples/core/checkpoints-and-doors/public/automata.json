@@ -63,6 +63,11 @@
       "path": "screens/lose.json"
     },
     {
+      "id": "roll",
+      "kind": "screen",
+      "path": "screens/roll.json"
+    },
+    {
       "id": "win",
       "kind": "screen",
       "path": "screens/win.json"

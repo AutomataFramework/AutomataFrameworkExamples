@@ -15,6 +15,7 @@ export type Town = {
   clock: string
   goal: 'bread' | 'help' | 'festival' | 'finished'
 }
+export const goalReach = 46
 export const places = { miller: 90, bread: 356, baker: 356, cat: 462, festival: 555 }
 const baker = createBrainRunner(createRuleManager<Town>())
 baker.registerAction('activity', (town, { id }) => {
@@ -39,10 +40,10 @@ export const game: Game<Town> = {
     const near = withinSteps({ x, y: 0 }, { x: places.baker, y: 0 }, plan.near.steps, plan.near.stepSize)
     baker.update(time, town.brain, plan, memory, town, near)
     const available = openGoals(goals, memory)
-    const target = available.find(goal => Math.abs(places[goal.id as keyof typeof places] - x) <= 46)
+    const target = available.find(goal => Math.abs(places[goal.id as keyof typeof places] - x) <= goalReach)
     if (target || near) {
       const place = target ? places[target.id as keyof typeof places] : places.baker
-      hint({ thing: target?.words ?? 'talk', label: 'use', at: { x: place, y: 180 } })
+      hint({ thing: target?.words ?? 'talk', label: 'use', at: { x: place, y: place === places.baker ? 122 : 180 } })
     }
     if (near && wasPressed('take') && !flagOf(memory, 'unpaid')) {
       setFlag(memory, 'unpaid', true)

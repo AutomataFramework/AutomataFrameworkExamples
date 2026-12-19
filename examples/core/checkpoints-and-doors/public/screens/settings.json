@@ -37,13 +37,15 @@
       "id": "buzz",
       "label": "buzz",
       "setting": "buzz",
+      "padLabel": "rumble",
       "when": "can-buzz"
     },
     {
       "type": "slider",
       "id": "rumble",
       "label": "rumbleStrength",
-      "setting": "rumbleStrength"
+      "setting": "rumbleStrength",
+      "when": "has-pad"
     }
   ]
 }

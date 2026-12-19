@@ -45,7 +45,7 @@ addVersionStep('little-helpers', 'world', 1, saved => {
   }
   return saved
 })
-const game = {
+export const game = {
   version: 2,
   ...round,
   systems: {

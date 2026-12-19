@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "kind": "screen",
+  "id": "roll",
+  "title": "credits",
+  "above": "gameName",
+  "items": [
+    {
+      "type": "list",
+      "from": "credits",
+      "scrolls": true
+    }
+  ]
+}
