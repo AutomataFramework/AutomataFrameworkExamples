@@ -8,7 +8,8 @@ export const cases: Case[] = [{
   check: 'Every core example restores and replays 50 seeded snapshots with the same hashes as uninterrupted play.',
   async run() {
     const worker = join(import.meta.dirname, '../../../tests/examples/rollback-parity-worker.ts')
+    const node = process.versions.bun ? 'node' : process.execPath
     for (const example of smallExamples().filter(({ id }) => id.startsWith('core/')))
-      execFileSync('bun', [worker, example.source])
+      execFileSync(node, [worker, example.source])
   },
 }]
