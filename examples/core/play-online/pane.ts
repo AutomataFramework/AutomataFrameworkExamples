@@ -3,11 +3,14 @@ import '@fontsource/opendyslexic/400.css'
 import '@fontsource/opendyslexic/700.css'
 import type { installDemo, openControls } from './demo.ts'
 
+const controlStyles = 'user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent'
+
 const styles = (compactWidth: number) => `
 body{margin:0;background:#14151f}
 .online-page{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;
   color:#fff;font:500 16px/1.25 var(--automata-letters,'Noto Sans'),system-ui,sans-serif}
 .online-game,.online-strip{position:relative;min-width:0}
+.online-tools,.online-tools span,.online-tools button{${controlStyles}}
 .online-tools{display:flex;gap:12px;align-items:center;justify-content:center;padding:10px;
   background:#1b1d29;border-top:1px solid #383b4a}
 .online-tools div{display:flex;gap:3px}
@@ -65,10 +68,17 @@ export function openPage({ link, change, changes, embed }: Awaited<ReturnType<ty
 
 type Controls = ReturnType<typeof openControls>
 
+function preventSelection(event: Event) {
+  event.preventDefault()
+}
+
 export function openControlsPane(controls: Controls, { siteTheme, language }: { siteTheme: boolean; language?: string | null }) {
   if (language === 'es' || language === 'en') document.documentElement.lang = language
+  document.addEventListener('contextmenu', preventSelection)
+  document.addEventListener('selectstart', preventSelection)
   const style = document.createElement('style')
   style.textContent = styles(559) + `
+html,body{${controlStyles}}
 .online-tools{box-sizing:border-box;min-height:100dvh;border:0;color:white;font:500 14px/1.25 system-ui,sans-serif}
 .online-tools div button{flex:auto}
 @media(min-width:560px) and (max-width:719px){
