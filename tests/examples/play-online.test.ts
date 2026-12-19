@@ -202,12 +202,22 @@ for (const windowId of ['1', '2']) {
       expect(link.delayMs).toBe(100)
       expect(sent).toEqual([])
       receive({ ask: true })
-      expect(sent.splice(0)).toEqual([windowId === '2' ? { delayMs: 100, cut: true } : { delayMs: 100 }])
+      expect(sent.splice(0)).toEqual([windowId === '2' ? { delayMs: 100, target: '2', cut: true } : { delayMs: 100 }])
       page.dispatchEvent(new MessageEvent('message', { data: { type: 'automata-online-demo', cut: false } }))
       expect(link.cut).toBe(false)
-      expect(sent).toEqual(windowId === '2' ? [{ cut: false }] : [])
+      expect(sent).toEqual(windowId === '2' ? [{ target: '2', cut: false }] : [])
     }))
 }
+
+test('window 1 syncs the delay without cutting its line and closes the channel on pagehide', () =>
+  withWindow('1', async ({ page, receive, closed }) => {
+    const { link } = await installDemo()
+    receive({ delayMs: 100, target: '2', cut: true })
+    expect(link.delayMs).toBe(100)
+    expect(link.cut).toBe(false)
+    page.dispatchEvent(new Event('pagehide'))
+    expect(closed).toEqual(['test:control'])
+  }))
 
 test('the outside controls sync, target the guest and close on pagehide', () =>
   withWindow('', ({ page, receive, sent, opened, closed }) => {
@@ -217,7 +227,9 @@ test('the outside controls sync, target the guest and close on pagehide', () =>
     expect(controls.link).toEqual({ delayMs: 0, cut: false })
     const states: object[] = []
     controls.changes.addEventListener('change', () => states.push({ ...controls.link }))
-    receive({ delayMs: 250, cut: true })
+    receive({ delayMs: 250, target: '2', cut: true })
+    expect(controls.link).toEqual({ delayMs: 250, cut: true })
+    receive({ target: '1', cut: false })
     receive({ delayMs: -1, cut: 'false' })
     expect(controls.link).toEqual({ delayMs: 250, cut: true })
     controls.setDelay(100)

@@ -77,6 +77,7 @@ export function openControlsPane(controls: Controls, { siteTheme, language }: { 
 }
 `
   if (siteTheme) style.textContent += `
+body{background:#112f2c}
 .online-tools{background:#112f2c;color:#fbe6a0}
 .online-tools span{color:#b5af7d}
 .online-tools button{background:#1f3a33}

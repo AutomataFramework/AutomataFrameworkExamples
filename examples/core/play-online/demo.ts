@@ -146,6 +146,7 @@ export async function installDemo() {
   const windowId = options.get('window') ?? ''
   const channel = options.get('channel') || 'automata-play-online'
   const bus = new BroadcastChannel(channel + ':control')
+  window.addEventListener('pagehide', () => bus.close(), { once: true })
   const loaders = (globalThis as typeof globalThis & { __automataRooms: { demo(): Promise<Rooms> } }).__automataRooms
   const rooms = await loaders.demo()
   const link = line(rooms.sameBrowser, channel)
@@ -170,13 +171,14 @@ export async function installDemo() {
   function change(next: Control, broadcast = true): void {
     link.change(next)
     if (broadcast && next.delayMs !== undefined) bus.postMessage({ delayMs: link.delayMs })
-    if (broadcast && next.cut !== undefined && windowId === '2') bus.postMessage({ cut: link.cut })
+    if (broadcast && next.cut !== undefined && windowId === '2') bus.postMessage({ target: '2', cut: link.cut })
     if (next.breakMatch === true)
       (window as Window & { __automata?: { online?: { nudge(): void } } }).__automata?.online?.nudge()
     changes.dispatchEvent(new Event('change'))
   }
   bus.addEventListener('message', ({ data }) => {
-    if (data?.ask === true) bus.postMessage({ delayMs: link.delayMs, ...(windowId === '2' ? { cut: link.cut } : {}) })
+    if (data?.ask === true)
+      bus.postMessage({ delayMs: link.delayMs, ...(windowId === '2' ? { target: '2', cut: link.cut } : {}) })
     if (isDelay(data?.delayMs)) change({ delayMs: data.delayMs }, false)
     if (data?.target !== undefined && data.target !== windowId) return
     if (typeof data?.cut === 'boolean') change({ cut: data.cut }, false)
@@ -198,9 +200,11 @@ export function openControls(channel: string) {
     changes.dispatchEvent(new Event('change'))
   }
   bus.addEventListener('message', ({ data }) => {
-    if (!isDelay(data?.delayMs) && typeof data?.cut !== 'boolean') return
-    if (isDelay(data.delayMs)) link.delayMs = data.delayMs
-    if (typeof data.cut === 'boolean') link.cut = data.cut
+    const hasDelay = isDelay(data?.delayMs)
+    const hasCut = typeof data?.cut === 'boolean' && (data.target === undefined || data.target === '2')
+    if (!hasDelay && !hasCut) return
+    if (hasDelay) link.delayMs = data.delayMs
+    if (hasCut) link.cut = data.cut
     refresh()
   })
   bus.postMessage({ ask: true })
