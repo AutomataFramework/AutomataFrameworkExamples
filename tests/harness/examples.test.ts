@@ -38,7 +38,10 @@ describe('the small examples', () => {
       expect(code).toMatch(/\bsystems: \{/)
       expect(code).toMatch(/\bset\('[a-z-]+'/)
       // Kept as it is given back, the game's door for a changed file goes to the page around it (Change it live).
-      expect(code).toMatch(/^(const \{ changeContent \} = )?startGame\(game\b/m)
+      if (example.id === 'core/play-online') {
+        expect(code).toContain("if (options.get('controls') === '1') {")
+        expect(code).toMatch(/^} else startGame\(game, openPage\(await installDemo\(\)\)\)$/m)
+      } else expect(code).toMatch(/^(const \{ changeContent \} = )?startGame\(game\b/m)
       // The old way: one array or object of things kept in the state, or the bare loop with no page around it.
       expect(code).not.toMatch(/\brun\(game\)/)
     }

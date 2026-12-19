@@ -4,6 +4,10 @@ type Rooms = typeof import('@automataframework/rooms/same-browser')
 type Delay = 0 | 100 | 250
 type Control = { delayMs?: Delay; cut?: boolean; breakMatch?: true }
 
+function isDelay(value: unknown): value is Delay {
+  return value === 0 || value === 100 || value === 250
+}
+
 // Keep earlier packets ahead of later ones even when the delay is turned down.
 function queue(delay: () => number) {
   const pending: { due: number; deliver: () => void }[] = []
@@ -84,7 +88,7 @@ export function line(connect: Rooms['sameBrowser'], channel: string) {
     get delayMs() { return delayMs },
     get cut() { return cut },
     change(next: Control) {
-      if (next.delayMs === 0 || next.delayMs === 100 || next.delayMs === 250) delayMs = next.delayMs
+      if (isDelay(next.delayMs)) delayMs = next.delayMs
       if (typeof next.cut === 'boolean') cut = next.cut
       if (cut) {
         const active = [...disconnects]
@@ -139,6 +143,7 @@ function startupTurn() {
 
 export async function installDemo() {
   const options = new URLSearchParams(location.search)
+  const windowId = options.get('window') ?? ''
   const channel = options.get('channel') || 'automata-play-online'
   const bus = new BroadcastChannel(channel + ':control')
   const loaders = (globalThis as typeof globalThis & { __automataRooms: { demo(): Promise<Rooms> } }).__automataRooms
@@ -150,8 +155,8 @@ export async function installDemo() {
     const stop = rooms.hostSameBrowser(channel)
     window.addEventListener('pagehide', stop, { once: true })
   }
-  if (options.get('window') === '1') host()
-  else if (options.get('window') !== '2') {
+  if (windowId === '1') host()
+  else if (windowId !== '2') {
     if (navigator.locks) {
       void navigator.locks.request('automata-play-online-host:' + channel, { ifAvailable: true }, (lock) => {
         if (!lock) return
@@ -165,13 +170,17 @@ export async function installDemo() {
   function change(next: Control, broadcast = true): void {
     link.change(next)
     if (broadcast && next.delayMs !== undefined) bus.postMessage({ delayMs: link.delayMs })
+    if (broadcast && next.cut !== undefined && windowId === '2') bus.postMessage({ cut: link.cut })
     if (next.breakMatch === true)
       (window as Window & { __automata?: { online?: { nudge(): void } } }).__automata?.online?.nudge()
     changes.dispatchEvent(new Event('change'))
   }
   bus.addEventListener('message', ({ data }) => {
-    if (data?.ask) bus.postMessage({ delayMs: link.delayMs })
-    if (data?.delayMs !== undefined) change({ delayMs: data.delayMs }, false)
+    if (data?.ask === true) bus.postMessage({ delayMs: link.delayMs, ...(windowId === '2' ? { cut: link.cut } : {}) })
+    if (isDelay(data?.delayMs)) change({ delayMs: data.delayMs }, false)
+    if (data?.target !== undefined && data.target !== windowId) return
+    if (typeof data?.cut === 'boolean') change({ cut: data.cut }, false)
+    if (data?.breakMatch === true) change({ breakMatch: true }, false)
   })
   bus.postMessage({ ask: true })
   window.addEventListener('message', (event) => {
@@ -179,4 +188,41 @@ export async function installDemo() {
   })
   if (navigator.locks) await startupTurn()
   return { link, change, changes, embed: options.get('embed') === '1' }
+}
+
+export function openControls(channel: string) {
+  const bus = new BroadcastChannel(channel + ':control')
+  const changes = new EventTarget()
+  const link: { delayMs: Delay; cut: boolean } = { delayMs: 0, cut: false }
+  function refresh() {
+    changes.dispatchEvent(new Event('change'))
+  }
+  bus.addEventListener('message', ({ data }) => {
+    if (!isDelay(data?.delayMs) && typeof data?.cut !== 'boolean') return
+    if (isDelay(data.delayMs)) link.delayMs = data.delayMs
+    if (typeof data.cut === 'boolean') link.cut = data.cut
+    refresh()
+  })
+  bus.postMessage({ ask: true })
+  function close() {
+    window.removeEventListener('pagehide', close)
+    bus.close()
+  }
+  window.addEventListener('pagehide', close, { once: true })
+  return {
+    link, changes, close,
+    setDelay(delayMs: Delay) {
+      link.delayMs = delayMs
+      refresh()
+      bus.postMessage({ delayMs })
+    },
+    toggleCut() {
+      link.cut = !link.cut
+      refresh()
+      bus.postMessage({ target: '2', cut: link.cut })
+    },
+    breakMatch() {
+      bus.postMessage({ target: '2', breakMatch: true })
+    },
+  }
 }

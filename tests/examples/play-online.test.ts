@@ -4,7 +4,7 @@ import { expect, test } from 'bun:test'
 import { createContext, loadGame } from '@automataframework/core'
 import type { RoomListener } from '@automataframework/rooms/protocol'
 import { shellKinds } from '@automataframework/shell/kinds'
-import { line } from '../../examples/core/play-online/demo.ts'
+import { installDemo, line, openControls } from '../../examples/core/play-online/demo.ts'
 import { missingLetters, wordsOf } from './letters.ts'
 
 const example = join(import.meta.dirname, '../../examples/core/play-online')
@@ -141,3 +141,90 @@ test('loss during connect closes the returned transport and leaves no active por
   link.change({ cut: true })
   expect(seen).toEqual(['closed', 'close'])
 })
+
+async function withWindow(windowId: string, run: (frame: {
+  page: EventTarget
+  receive(data: object): void
+  sent: unknown[]
+  opened: string[]
+  closed: string[]
+  nudges: string[]
+}) => void | Promise<void>) {
+  const sent: unknown[] = []
+  const opened: string[] = []
+  const closed: string[] = []
+  const nudges: string[] = []
+  const page = Object.assign(new EventTarget(), {
+    parent: null,
+    __automata: { online: { nudge: () => nudges.push(windowId) } },
+  })
+  const channels: EventTarget[] = []
+  class Channel extends EventTarget {
+    name: string
+    constructor(name: string) {
+      super()
+      channels.push(this)
+      this.name = name
+      opened.push(name)
+    }
+    postMessage(data: unknown) { sent.push(data) }
+    close() { closed.push(this.name) }
+  }
+  const globals = {
+    window: page, location: { search: '?channel=test&window=' + windowId }, BroadcastChannel: Channel,
+    __automataRooms: { demo: async () => ({ hostSameBrowser: () => () => {} }) },
+  }
+  const originals = Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const)
+  Object.assign(globalThis, globals)
+  try {
+    const receive = (data: object) => { channels[0]!.dispatchEvent(new MessageEvent('message', { data })) }
+    await run({ page, receive, sent, opened, closed, nudges })
+  } finally {
+    for (const [key, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+  }
+}
+
+for (const windowId of ['1', '2']) {
+  test('window ' + windowId + ' routes controls without echoing them', () =>
+    withWindow(windowId, async ({ page, receive, sent, nudges }) => {
+      const { link } = await installDemo()
+      expect(sent.splice(0)).toEqual([{ ask: true }])
+      receive({ target: '2', cut: true })
+      expect(link.cut).toBe(windowId === '2')
+      receive({ target: '2', breakMatch: true })
+      expect(nudges).toEqual(windowId === '2' ? ['2'] : [])
+      receive({ target: undefined, cut: true })
+      expect(link.cut).toBe(true)
+      receive({ delayMs: 100 })
+      expect(link.delayMs).toBe(100)
+      expect(sent).toEqual([])
+      receive({ ask: true })
+      expect(sent.splice(0)).toEqual([windowId === '2' ? { delayMs: 100, cut: true } : { delayMs: 100 }])
+      page.dispatchEvent(new MessageEvent('message', { data: { type: 'automata-online-demo', cut: false } }))
+      expect(link.cut).toBe(false)
+      expect(sent).toEqual(windowId === '2' ? [{ cut: false }] : [])
+    }))
+}
+
+test('the outside controls sync, target the guest and close on pagehide', () =>
+  withWindow('', ({ page, receive, sent, opened, closed }) => {
+    const controls = openControls('test')
+    expect(opened).toEqual(['test:control'])
+    expect(sent.splice(0)).toEqual([{ ask: true }])
+    expect(controls.link).toEqual({ delayMs: 0, cut: false })
+    const states: object[] = []
+    controls.changes.addEventListener('change', () => states.push({ ...controls.link }))
+    receive({ delayMs: 250, cut: true })
+    receive({ delayMs: -1, cut: 'false' })
+    expect(controls.link).toEqual({ delayMs: 250, cut: true })
+    controls.setDelay(100)
+    controls.toggleCut()
+    controls.breakMatch()
+    expect(states).toEqual([{ delayMs: 250, cut: true }, { delayMs: 100, cut: true }, { delayMs: 100, cut: false }])
+    expect(sent).toEqual([{ delayMs: 100 }, { target: '2', cut: false }, { target: '2', breakMatch: true }])
+    page.dispatchEvent(new Event('pagehide'))
+    expect(closed).toEqual(['test:control'])
+  }))

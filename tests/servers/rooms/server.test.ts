@@ -12,10 +12,11 @@ test('the local rooms server answers the hosting health check', async () => {
   }
 })
 
-test('the container entry point serves health on all IPv4 interfaces by default', () => {
+function probe(host?: string) {
   const env: NodeJS.ProcessEnv = { ...process.env, PORT: '0' }
-  delete env['HOST']
-  const output = execFileSync('node', ['--input-type=module', '--eval', `
+  if (host === undefined) delete env['HOST']
+  else env['HOST'] = host
+  return execFileSync('node', ['--input-type=module', '--eval', `
     import { tracingChannel } from 'node:diagnostics_channel'
     let bound
     tracingChannel('net.server.listen').asyncEnd.subscribe(({ server }) => { bound = server.address() })
@@ -24,5 +25,12 @@ test('the container entry point serves health on all IPv4 interfaces by default'
     console.log(bound.address, response.status)
     process.kill(process.pid, 'SIGTERM')
   `], { env, encoding: 'utf8', timeout: 4000 })
-  expect(output).toContain('0.0.0.0 200')
+}
+
+test('the container entry point serves health on all IPv4 interfaces by default', () => {
+  expect(probe()).toContain('0.0.0.0 200')
+})
+
+test('the container entry point honors a loopback HOST and serves health there', () => {
+  expect(probe('127.0.0.1')).toContain('127.0.0.1 200')
 })

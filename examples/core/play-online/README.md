@@ -27,6 +27,11 @@ Append `&embed=1` to hide the outside buttons. A parent page can send either fra
 `type: 'automata-online-demo'` and any of `delayMs` (0, 100 or 250), `cut` (true or false) and `breakMatch: true`.
 Send delay changes once. The two windows share the setting.
 
+For a page without scripts, add a third frame from the same example with
+`?controls=1&theme=site&channel=example`. It shares the delay across both games. **Cut the line** and
+**Break the match** act on Window 2. Use a height of 96 px below 560 px wide and 64 px elsewhere.
+Append `&lang=es` for Spanish.
+
 ## Patterns
 
 - **Entity Component System** gives each figure a place and position and the star a target position.

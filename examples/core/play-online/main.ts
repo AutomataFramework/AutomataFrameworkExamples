@@ -1,10 +1,8 @@
-import {
-  type Game, type State, clamp, isDown, playersJoined, playersLeft, popup, position2D, randomPick, set, stick, trait,
-} from '@automataframework/core'
+import { type Game, type State, clamp, isDown, playersJoined, playersLeft, popup, position2D, randomPick, set, stick, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 import { drawFigure, drawSky, drawStar } from './picture.ts'
-import { installDemo } from './demo.ts'
-import { openPage } from './pane.ts'
+import { installDemo, openControls } from './demo.ts'
+import { openControlsPane, openPage } from './pane.ts'
 
 type Race = { scores: number[] }
 const flyer = trait('flyer', { place: 0 })
@@ -21,8 +19,7 @@ function start(state: State<Race>): void {
 }
 
 function race(state: State<Race>): void {
-  for (const entity of state.world.query(flyer))
-    if (playersLeft().includes(entity.get(flyer)!.place)) entity.destroy()
+  for (const entity of state.world.query(flyer)) if (playersLeft().includes(entity.get(flyer)!.place)) entity.destroy()
   for (const place of playersJoined()) arrive(state, place)
   state.world.query(flyer, position2D).updateEach(([{ place }, at]) => {
     const [x, y] = stick('move', place)
@@ -37,8 +34,7 @@ function race(state: State<Race>): void {
     })
     if (!winner) return
     const player = winner.get(flyer)!.place
-    const scores = state.game.scores.map((score, place) => place === player ? score + 1 : score)
-    state.store.setKey('scores', scores)
+    state.store.setKey('scores', state.game.scores.map((score, place) => place === player ? score + 1 : score))
     popup('gotStar', { player })
     const [x, y] = randomPick(state, stops.filter(([next]) => Math.abs(next - target.x) > 80))!
     Object.assign(target, { x, y })
@@ -55,4 +51,8 @@ const game: Game<Race> = {
     state.world.query(flyer, position2D).readEach(([{ place }, at]) => drawFigure(at, place, offset))
   },
 }
-startGame(game, openPage(await installDemo()))
+const options = new URLSearchParams(location.search)
+if (options.get('controls') === '1') {
+  const controls = openControls(options.get('channel') || 'automata-play-online')
+  openControlsPane(controls, { siteTheme: options.get('theme') === 'site', language: options.get('lang') })
+} else startGame(game, openPage(await installDemo()))
