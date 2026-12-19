@@ -33,10 +33,24 @@ async function agree(first: Page, second: Page) {
   assert.deepEqual(left, right)
 }
 
+async function checkControls(page: Page, url: string) {
+  await page.goto(`${url}?controls=1&theme=site`)
+  await page.locator('.online-tools button').first().waitFor()
+  for (const selector of ['html', 'body', '.online-tools', '.online-tools span', '.online-tools button']) {
+    const result = await page.locator(selector).first().evaluate((element) => {
+      const { userSelect, touchAction } = getComputedStyle(element)
+      const prevented = (type: string) => !element.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))
+      return { userSelect, touchAction, contextmenu: prevented('contextmenu'), selectstart: prevented('selectstart') }
+    })
+    assert.deepEqual(result, { userSelect: 'none', touchAction: 'auto', contextmenu: true, selectstart: true }, selector)
+  }
+}
+
 async function play(first: Page, second: Page) {
   const channel = crypto.randomUUID()
   const pages = [first, second]
   const url = first.url()
+  await checkControls(second, url)
   async function open(page: Page, index: number) {
     await page.goto(`${url}?channel=${channel}&window=${index + 1}`)
     await pressToTry(page)

@@ -45,6 +45,7 @@ overflow:hidden;font:400 16px/22px ui-monospace,Menlo,Consolas,"Noto Sans Mono",
 font-size:13px;white-space:pre;user-select:none}
 .live-pane .lines b{color:#ffb4a8;font-weight:600}
 .live-pane textarea{flex:1;min-width:0;resize:none;border:0;margin:0;padding:8px 8px 8px 6px;background:none;
+user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;
 color:#e9ebf3;font:inherit;white-space:pre;overflow:auto;tab-size:2}
 .live-pane .says{flex:none;display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:9px 12px;
 font-size:14px;background:#17301f;color:#d9f5e3}
