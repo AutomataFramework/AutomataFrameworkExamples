@@ -6,6 +6,8 @@
         "scripts/**/*.ts",
         "harness/cases/*/*.ts",
         "tests/**/*.test.ts",
+        "tests/examples/rollback-parity-worker.ts",
+        "tests/examples/star-placements.ts",
         "spikes/*/main.ts",
         "spikes/*/vite.config.ts",
         "examples/*/*/main.ts",
@@ -20,6 +22,7 @@
         "examples/*/*/*.ts"
       ]
     },
+    "servers/rooms": { "entry": ["main.ts"], "project": ["**/*.ts"] },
     "servers/test-room": {
       "entry": [
         "main.ts"

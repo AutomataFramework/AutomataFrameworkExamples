@@ -1,0 +1,10 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Play online",
+  "howTo": "Race to the star. Hold Boost to fly faster.",
+  "slowLine": "Slow line", "none": "None", "cutLine": "Cut the line", "breakMatch": "Break the match",
+  "move": "Move",
+  "boost": "Boost",
+  "stars": "Stars",
+  "gotStar": "got the star!"
+}

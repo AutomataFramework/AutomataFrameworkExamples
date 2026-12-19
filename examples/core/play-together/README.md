@@ -3,8 +3,8 @@
 Race to the golden star on one screen. The first figure to touch it earns a point and the star moves.
 Hold **Boost** to fly faster. Each score belongs to a place, so a friend can take over your score.
 
-Choose **New game**. The person who opens it takes the first place. Take two to four places, then press
-again to get ready. When everyone is ready, the countdown starts. To try it alone, click **New game**,
+Choose **Multiplayer**. The person who opens it takes the first place. Take two to four places, then press
+again to get ready. When everyone is ready, the countdown starts. To try it alone, click **Multiplayer**,
 press **F** twice and press **Space**. You can steer both figures on one keyboard.
 
 | Device | Join, ready or boost | Move |
@@ -20,7 +20,7 @@ choose **Resume**. In **Pause → Settings → Controls**, choose a player to se
 
 ## How it was made
 
-[The flow](public/screens/flow.json) sets the limits and sends New game to the shell's join screen.
+[The flow](public/screens/flow.json) sets the limits and sends Multiplayer to the shell's join screen.
 [The controls](public/config/controls.json) give the two key sets different bindings.
 [main.ts](main.ts) uses the same place number for the figure, its stick and its score. Players who stay
 keep their numbers when somebody leaves. The [HUD](public/screens/hud.json) hides empty places.

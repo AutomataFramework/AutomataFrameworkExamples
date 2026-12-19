@@ -1,0 +1,10 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Jugar en línea",
+  "howTo": "Corre hacia la estrella. Mantén pulsado Turbo para volar más rápido.",
+  "slowLine": "Conexión lenta", "none": "Sin retraso", "cutLine": "Cortar la línea", "breakMatch": "Desincronizar",
+  "move": "Mover",
+  "boost": "Turbo",
+  "stars": "Estrellas",
+  "gotStar": "¡atrapó la estrella!"
+}

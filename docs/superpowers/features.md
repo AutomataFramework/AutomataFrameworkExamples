@@ -248,6 +248,18 @@ on screen at least three square widths away and that loading a save repeats the 
 | Save from pause, reload the page and load from pause. The gate stays open and its firing tick stays unchanged after Use. | `harness/cases/core/game-rules.ts` | `core/game-rules-load` |
 | On the computer the Rules tab shows all five winners in order, including the celebration when both bell rules are ready. | `harness/cases/core/game-rules.ts` | `core/game-rules-debug` |
 
+## Play online (`core`, step 10b-o, `examples/core/play-online`)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| Every core example restores 50 seeded snapshots and matches uninterrupted play after replay. | `harness/cases/core/rollback-parity.ts` | `core/rollback-parity` |
+| Join by code, ready both windows, race with delay and recover from a mismatch and a cut line on the phone. | `harness/cases/core/play-online.ts` | `core/play-online-phone` |
+| Join by code, ready both windows, race with delay and recover from a mismatch and a cut line on the tablet. | `harness/cases/core/play-online.ts` | `core/play-online-tablet` |
+| Join by code, ready both windows, race with delay and recover from a mismatch and a cut line on the computer. | `harness/cases/core/play-online.ts` | `core/play-online-computer` |
+| Keep the controls strip visible before and after starting on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-play-online-phone` |
+| Keep the controls strip visible before and after starting on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-play-online-tablet` |
+| Keep the controls strip visible before and after starting on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-play-online-computer` |
+
 ## Play together (`core`, step 10b-l, `examples/core/play-together`)
 
 | Journey | Case file | Case |

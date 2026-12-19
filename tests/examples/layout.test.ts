@@ -1,6 +1,6 @@
 // Every example keeps its files in three folders under `public/` (owner, 2026-12-02: "controls.json shouldn't be in
 // screens because it's not a screen"):
-// - `config/`: how the game is set up: its controls, the page around it and its look (kinds controls, page, theme).
+// - `config/`: how the game is set up: its controls, the page around it and its look (kinds controls, page, theme, online).
 // - `screens/`: what a player sees and moves between: screens, the flow between them and the HUD (screen, flow, hud).
 // - `content/`: what the game is made of: levels, episodes, credits and every kind a game makes itself.
 import { readFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { join, relative } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 import { smallExamples } from '../../harness/examples.ts'
 
-const CONFIG_KINDS = new Set(['controls', 'page', 'theme'])
+const CONFIG_KINDS = new Set(['controls', 'page', 'theme', 'online'])
 const SCREEN_KINDS = new Set(['screen', 'flow', 'hud'])
 
 /** The folder under `public/` that a file of this kind belongs in. */
@@ -34,7 +34,7 @@ const examples = (): string[] => smallExamples().map((example) => example.source
 
 describe('the folders', () => {
   test('controls, the page and the look are config; screens, the flow and the HUD are screens; the rest content', () => {
-    expect(['controls', 'page', 'theme'].map(folderFor)).toEqual(['config', 'config', 'config'])
+    expect(['controls', 'page', 'theme', 'online'].map(folderFor)).toEqual(['config', 'config', 'config', 'config'])
     expect(['screen', 'flow', 'hud'].map(folderFor)).toEqual(['screens', 'screens', 'screens'])
     expect(['level', 'episodes', 'credits', 'a-kind-of-its-own'].map(folderFor)).toEqual([
       'content',

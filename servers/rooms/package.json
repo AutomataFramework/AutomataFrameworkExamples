@@ -1,0 +1,9 @@
+{
+  "name": "rooms-server",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": { "start": "node main.ts" },
+  "dependencies": { "@automataframework/rooms": "0.0.1-preview.275.sha-b49eed5" }
+}
