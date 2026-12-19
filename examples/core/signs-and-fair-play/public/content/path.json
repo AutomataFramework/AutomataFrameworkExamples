@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "path",
+  "kind": "places",
+  "doors": [],
+  "checkpoints": [],
+  "signs": [
+    {
+      "id": "west",
+      "position2D": {
+        "x": 150,
+        "y": 0
+      },
+      "words": "firstSign",
+      "repeat": "once",
+      "reach": 60
+    },
+    {
+      "id": "east",
+      "position2D": {
+        "x": 475,
+        "y": 0
+      },
+      "words": "secondSign",
+      "repeat": "always",
+      "reach": 56
+    }
+  ]
+}

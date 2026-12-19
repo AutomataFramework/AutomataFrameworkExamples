@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "kind": "screen",
+  "id": "lose",
+  "title": "lose",
+  "above": "gameName",
+  "items": [
+    {
+      "type": "text",
+      "words": "deaths",
+      "shows": {
+        "count": "game.life.deaths"
+      }
+    },
+    {
+      "type": "button",
+      "id": "retry",
+      "label": "tryAgain",
+      "does": "retry",
+      "main": true
+    },
+    {
+      "type": "button",
+      "id": "again",
+      "label": "playAgain",
+      "does": "new-game"
+    }
+  ]
+}

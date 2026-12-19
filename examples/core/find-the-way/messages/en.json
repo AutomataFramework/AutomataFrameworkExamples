@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Find the way",
+  "move": "Walk",
+  "use": "Use",
+  "steps": "Steps left",
+  "searches": "Searches",
+  "map": "Map",
+  "gate": "Gate",
+  "home": "Home",
+  "market": "Market",
+  "well": "Well",
+  "mill": "Mill",
+  "square": "Square",
+  "bridge": "Bridge",
+  "grid": "Grid",
+  "graph": "Graph"
+}

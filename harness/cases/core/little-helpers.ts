@@ -12,7 +12,7 @@ import type { ProfileName } from '../../profiles.ts'
 import { pressToTry } from '../../ready.ts'
 import { looksApart, newGame, press, reaches, startAt } from '../../screen.ts'
 
-type Thing = { position2D: { x: number; y: number }; walker?: true; chest?: { open: boolean }; sign?: { read: boolean } }
+type Thing = { position2D: { x: number; y: number }; walker?: true; chest?: { open: boolean }; 'helper-sign'?: { read: boolean } }
 type Helpers = { reach: string; moving: string[]; holding: string[]; lit: number; opened: number; hearts: number; timeLeft: number }
 type Inputs = { down: string[]; sticks: Record<string, [number, number]> }
 type Replay = { tick: number; last: number; same: boolean | null }
@@ -356,7 +356,7 @@ async function playBoard(page: Page, board: Board): Promise<void> {
   else await tapBy(page, () => keys.use(page, true), () => keys.use(page, false))
   const message = page.locator('.popup .lbl').filter({ hasText: spanish ? 'Lleva la estrella' : 'Take the star' })
   await message.waitFor({ state: 'attached', timeout: 5000 })
-  assert((await things(page)).some((thing) => thing.sign?.read))
+  assert((await things(page)).some((thing) => thing['helper-sign']?.read))
   if (height === 360) {
     await ticks(page, 320)
     assert.equal(await message.count(), 1)

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Checkpoints and doors",
+  "move": "Walk",
+  "use": "Use",
+  "lostLives": "Deaths",
+  "lamp": "Lamp",
+  "trap": "Trap",
+  "door": "Door",
+  "savedLamp": "Checkpoint saved",
+  "doorsRole": "Rooms and rules",
+  "stageRole": "Graphics",
+  "playRole": "Player",
+  "you": "You"
+}

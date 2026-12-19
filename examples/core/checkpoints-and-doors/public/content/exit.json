@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "exit",
+  "kind": "places",
+  "doors": [
+    {
+      "id": "door",
+      "position2D": {
+        "x": 70,
+        "y": 0
+      },
+      "to": "hall",
+      "arrive": "door"
+    }
+  ],
+  "checkpoints": [],
+  "signs": []
+}

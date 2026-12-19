@@ -364,3 +364,44 @@ shares delay across both windows and sends cuts and mismatches to Window 2.
 | A room and a little walking figure show on a phone, the figure's limbs move, and the frame time is measured | `harness/cases/splat/shows.ts` | `splat/shows-on-phone` |
 | The same on a tablet | `harness/cases/splat/shows.ts` | `splat/shows-on-tablet` |
 | The same on a computer | `harness/cases/splat/shows.ts` | `splat/shows-on-computer` |
+
+## Game pieces and paths (step 14)
+
+| Journey | Case file | Case |
+| --- | --- | --- |
+| Land a hit and check the health bar by touch on a phone. | `harness/cases/core/game-pieces.ts` | `core/take-a-hit-phone` |
+| Land a hit and check the health bar by touch on a tablet. | `harness/cases/core/game-pieces.ts` | `core/take-a-hit-tablet` |
+| Land a hit and check the health bar with keys and a mouse. | `harness/cases/core/game-pieces.ts` | `core/take-a-hit-computer` |
+| Land a hit and check the health bar with a gamepad. | `harness/cases/core/game-pieces.ts` | `core/take-a-hit-pad` |
+| Check the cover hint and controls strip for take-a-hit on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-take-a-hit-phone` |
+| Check the cover hint and controls strip for take-a-hit on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-take-a-hit-tablet` |
+| Check the cover hint and controls strip for take-a-hit on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-take-a-hit-computer` |
+| Make a checkpoint at the lamp by touch on a phone. | `harness/cases/core/game-pieces.ts` | `core/checkpoints-and-doors-phone` |
+| Make a checkpoint at the lamp by touch on a tablet. | `harness/cases/core/game-pieces.ts` | `core/checkpoints-and-doors-tablet` |
+| Make a checkpoint at the lamp with keys and a mouse. | `harness/cases/core/game-pieces.ts` | `core/checkpoints-and-doors-computer` |
+| Make a checkpoint at the lamp with a gamepad. | `harness/cases/core/game-pieces.ts` | `core/checkpoints-and-doors-pad` |
+| Check the cover hint and controls strip for checkpoints-and-doors on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-checkpoints-and-doors-phone` |
+| Check the cover hint and controls strip for checkpoints-and-doors on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-checkpoints-and-doors-tablet` |
+| Check the cover hint and controls strip for checkpoints-and-doors on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-checkpoints-and-doors-computer` |
+| Collect three gems and open a target by touch on a phone. | `harness/cases/core/game-pieces.ts` | `core/signs-and-fair-play-phone` |
+| Collect three gems and open a target by touch on a tablet. | `harness/cases/core/game-pieces.ts` | `core/signs-and-fair-play-tablet` |
+| Collect three gems and open a target with keys and a mouse. | `harness/cases/core/game-pieces.ts` | `core/signs-and-fair-play-computer` |
+| Collect three gems and open a target with a gamepad. | `harness/cases/core/game-pieces.ts` | `core/signs-and-fair-play-pad` |
+| Check the cover hint and controls strip for signs-and-fair-play on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-signs-and-fair-play-phone` |
+| Check the cover hint and controls strip for signs-and-fair-play on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-signs-and-fair-play-tablet` |
+| Check the cover hint and controls strip for signs-and-fair-play on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-signs-and-fair-play-computer` |
+| Buy bread and unlock the choice of whom to help by touch on a phone. | `harness/cases/core/game-pieces.ts` | `core/a-day-in-town-phone` |
+| Buy bread and unlock the choice of whom to help by touch on a tablet. | `harness/cases/core/game-pieces.ts` | `core/a-day-in-town-tablet` |
+| Buy bread and unlock the choice of whom to help with keys and a mouse. | `harness/cases/core/game-pieces.ts` | `core/a-day-in-town-computer` |
+| Buy bread and unlock the choice of whom to help with a gamepad. | `harness/cases/core/game-pieces.ts` | `core/a-day-in-town-pad` |
+| Check the cover hint and controls strip for a-day-in-town on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-a-day-in-town-phone` |
+| Check the cover hint and controls strip for a-day-in-town on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-a-day-in-town-tablet` |
+| Check the cover hint and controls strip for a-day-in-town on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-a-day-in-town-computer` |
+| Open the gate on the courier’s route by touch on a phone. | `harness/cases/core/game-pieces.ts` | `core/find-the-way-phone` |
+| Open the gate on the courier’s route by touch on a tablet. | `harness/cases/core/game-pieces.ts` | `core/find-the-way-tablet` |
+| Open the gate on the courier’s route with keys and a mouse. | `harness/cases/core/game-pieces.ts` | `core/find-the-way-computer` |
+| Open the gate on the courier’s route with a gamepad. | `harness/cases/core/game-pieces.ts` | `core/find-the-way-pad` |
+| Check the cover hint and controls strip for find-the-way on the phone. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-find-the-way-phone` |
+| Check the cover hint and controls strip for find-the-way on the tablet. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-find-the-way-tablet` |
+| Check the cover hint and controls strip for find-the-way on the computer. | `harness/cases/core/controls-banner.ts` | `core/controls-strip-find-the-way-computer` |
+| Die three times and retry from the lamp with the death count preserved. | `harness/cases/core/game-pieces.ts` | `core/checkpoints-and-doors-retry` |

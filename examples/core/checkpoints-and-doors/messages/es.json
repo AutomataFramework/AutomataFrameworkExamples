@@ -1,0 +1,15 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Puntos de control y puertas",
+  "move": "Caminar",
+  "use": "Usar",
+  "lostLives": "Muertes",
+  "lamp": "Farol",
+  "trap": "Trampa",
+  "door": "Puerta",
+  "savedLamp": "Punto de control guardado",
+  "doorsRole": "Salas y reglas",
+  "stageRole": "Gráficos",
+  "playRole": "Jugador",
+  "you": "Tú"
+}
