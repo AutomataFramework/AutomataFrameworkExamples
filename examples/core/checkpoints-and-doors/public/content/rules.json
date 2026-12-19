@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "rules",
+  "kind": "rules",
+  "rules": [
+    {
+      "id": "trap",
+      "trigger": "trap",
+      "repeat": "always",
+      "when": [],
+      "then": [
+        {
+          "type": "custom",
+          "name": "life.kill",
+          "params": {}
+        }
+      ]
+    }
+  ]
+}

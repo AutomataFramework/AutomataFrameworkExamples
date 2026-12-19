@@ -1,0 +1,14 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Signs and fair play",
+  "move": "Walk",
+  "use": "Use",
+  "gems": "Gems",
+  "next": "Next",
+  "firstSign": "Follow the blue gems.",
+  "secondSign": "Turn to face a box or choose Next.",
+  "crate": "Crate",
+  "barrel": "Barrel",
+  "foundCrate": "You opened the crate.",
+  "foundBarrel": "You opened the barrel."
+}

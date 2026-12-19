@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "kind": "screen",
+  "id": "win",
+  "title": "win",
+  "above": "gameName",
+  "items": [
+    {
+      "type": "list",
+      "from": "credits",
+      "scrolls": true
+    },
+    {
+      "type": "button",
+      "id": "again",
+      "label": "playAgain",
+      "does": "new-game"
+    }
+  ]
+}

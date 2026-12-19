@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "id": "take-a-hit",
+  "name": "Take a hit",
+  "size": [
+    640,
+    360
+  ],
+  "languages": [
+    "en",
+    "es"
+  ],
+  "start": "play",
+  "content": [
+    {
+      "id": "page",
+      "kind": "page",
+      "path": "config/page.json"
+    },
+    {
+      "id": "controls",
+      "kind": "controls",
+      "path": "config/controls.json"
+    },
+    {
+      "id": "flow",
+      "kind": "flow",
+      "path": "screens/flow.json"
+    },
+    {
+      "id": "hud",
+      "kind": "hud",
+      "path": "screens/hud.json"
+    },
+    {
+      "id": "pause",
+      "kind": "screen",
+      "path": "screens/pause.json"
+    },
+    {
+      "id": "settings",
+      "kind": "screen",
+      "path": "screens/settings.json"
+    },
+    {
+      "id": "language",
+      "kind": "screen",
+      "path": "screens/language.json"
+    },
+    {
+      "id": "save",
+      "kind": "screen",
+      "path": "screens/save.json"
+    },
+    {
+      "id": "saves",
+      "kind": "screen",
+      "path": "screens/saves.json"
+    },
+    {
+      "id": "access",
+      "kind": "screen",
+      "path": "screens/access.json"
+    },
+    {
+      "id": "rules",
+      "kind": "rules",
+      "path": "content/rules.json"
+    }
+  ],
+  "assets": []
+}

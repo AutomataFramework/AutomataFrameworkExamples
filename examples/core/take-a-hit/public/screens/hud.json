@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "hud",
+  "kind": "hud",
+  "items": [
+    {
+      "type": "bar",
+      "label": "health",
+      "shows": "game.points",
+      "where": "top-left",
+      "of": "game.life.health.most",
+      "temporary": true
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "id": "graph",
+  "kind": "paths",
+  "graph": {
+    "places": [
+      {
+        "id": "home",
+        "position2D": {
+          "x": 75,
+          "y": 62
+        }
+      },
+      {
+        "id": "bridge",
+        "position2D": {
+          "x": 300,
+          "y": 62
+        }
+      },
+      {
+        "id": "market",
+        "position2D": {
+          "x": 525,
+          "y": 62
+        }
+      },
+      {
+        "id": "well",
+        "position2D": {
+          "x": 75,
+          "y": 202
+        }
+      },
+      {
+        "id": "mill",
+        "position2D": {
+          "x": 300,
+          "y": 202
+        }
+      },
+      {
+        "id": "square",
+        "position2D": {
+          "x": 525,
+          "y": 202
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "home",
+        "to": "bridge",
+        "cost": 4,
+        "blocker": "gate"
+      },
+      {
+        "from": "bridge",
+        "to": "market",
+        "cost": 4
+      },
+      {
+        "from": "home",
+        "to": "well",
+        "cost": 3
+      },
+      {
+        "from": "well",
+        "to": "mill",
+        "cost": 4
+      },
+      {
+        "from": "mill",
+        "to": "square",
+        "cost": 4
+      },
+      {
+        "from": "square",
+        "to": "market",
+        "cost": 3
+      }
+    ]
+  },
+  "blockers": [
+    {
+      "id": "gate",
+      "closed": true
+    }
+  ]
+}

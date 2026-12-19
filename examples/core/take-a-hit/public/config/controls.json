@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "kind": "controls",
+  "id": "controls",
+  "actions": [
+    {
+      "id": "small",
+      "label": "small",
+      "kind": "button",
+      "keys": [
+        "KeyJ"
+      ],
+      "pad": [
+        "button:0"
+      ],
+      "mouse": [
+        "click:left"
+      ]
+    },
+    {
+      "id": "big",
+      "label": "big",
+      "kind": "button",
+      "keys": [
+        "KeyK"
+      ],
+      "pad": [
+        "button:1"
+      ],
+      "mouse": [
+        "click:right"
+      ]
+    }
+  ],
+  "players": []
+}
