@@ -4,7 +4,3 @@ packages:
   - games/*
   - servers/*
   - spikes/ruken-test-game
-
-# Preview 269 predates the local example. Remove this row patch when the tools ship it.
-patchedDependencies:
-  '@automataframework/tools@0.0.1-preview.269.sha-2026294': patches/tools-play-together.patch

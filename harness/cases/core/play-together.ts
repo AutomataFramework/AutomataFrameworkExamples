@@ -94,7 +94,7 @@ async function play(page: Page, phone: boolean): Promise<void> {
   await page.reload()
   await pressToTry(page)
   await startAt(page, 'menu')
-  await page.getByRole('button', { name: 'New game' }).click()
+  await page.getByRole('button', { name: 'Multiplayer' }).click()
   await page.locator('.join').waitFor()
   await settle(page)
   if (phone) await touchPlace(page)
@@ -150,9 +150,10 @@ async function play(page: Page, phone: boolean): Promise<void> {
   await page.locator('.resume').click()
   await reaches(page, 'play')
   await settle(page)
-  assert.deepEqual((await read(page)).figures.map(({ place }) => place), [0, 1, 2, 3])
-  assert.equal(resumed.scores[0], 1)
-  assert.deepEqual(await page.locator('.hud .chip b').allTextContents(), resumed.scores.map(String))
+  const rejoined = await read(page)
+  assert.deepEqual(rejoined.figures.map(({ place }) => place), [0, 1, 2, 3])
+  assert.equal(rejoined.scores[0], 1)
+  assert.deepEqual(await page.locator('.hud .chip b').allTextContents(), rejoined.scores.map(String))
 }
 
 export const cases: Case[] = (['phone', 'tablet', 'computer'] as const).map((profile) => ({

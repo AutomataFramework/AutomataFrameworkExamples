@@ -23,7 +23,7 @@ export const types: Record<string, string> = {
 }
 
 /** Answers a request from a folder. `prefix` is where the folder sits, as GitHub Pages puts a game at /my-game/. */
-export function files(dir: string, prefix = '/'): (request: IncomingMessage, response: ServerResponse) => void {
+function files(dir: string, prefix = '/'): (request: IncomingMessage, response: ServerResponse) => void {
   return (request, response) => {
     const path = decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname)
     if (!path.startsWith(prefix)) return void response.writeHead(404).end()

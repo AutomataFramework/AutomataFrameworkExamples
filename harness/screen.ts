@@ -1,4 +1,4 @@
-// Reading what a game shows, for the cases: the colour of one pixel, and where a point of the game is on the page.
+// Read pixels, compare snapshots over time and operate the shell in browser cases.
 import type { Locator, Page } from 'playwright-core'
 
 /**
@@ -18,18 +18,6 @@ export function pixel(page: Page, x: number, y: number): Promise<[number, number
           resolve([out[0] ?? 0, out[1] ?? 0, out[2] ?? 0])
         }),
       ),
-    [x, y] as [number, number],
-  )
-}
-
-/** Where a point of the game's screen is on the page, for a finger. */
-export function onPage(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
-  return page.evaluate(
-    ([gx, gy]) => {
-      const canvas = document.querySelector('canvas') as HTMLCanvasElement
-      const box = canvas.getBoundingClientRect()
-      return { x: box.left + (gx * box.width) / canvas.width, y: box.top + (gy * box.height) / canvas.height }
-    },
     [x, y] as [number, number],
   )
 }

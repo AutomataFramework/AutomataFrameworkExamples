@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "controls",
+  "kind": "controls",
+  "actions": [
+    {
+      "id": "move", "label": "move", "kind": "stick",
+      "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+      "pad": ["stick:left", "dpad"], "mouse": ["scroll"]
+    },
+    { "id": "boost", "label": "boost", "kind": "button", "keys": ["Space"], "pad": ["button:0"], "mouse": ["click:right"] }
+  ],
+  "players": [
+    {},
+    { "keys": { "move": ["KeyA", "KeyD", "KeyW", "KeyS"], "boost": ["KeyF"] } },
+    { "keys": { "move": [], "boost": [] } },
+    { "keys": { "move": [], "boost": [] } }
+  ]
+}
