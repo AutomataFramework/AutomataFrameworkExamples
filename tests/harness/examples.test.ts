@@ -7,7 +7,28 @@ import { smallExamples } from '../../harness/examples.ts'
 describe('the small examples', () => {
   test('each is named for its folder in its automata.json', () => {
     const found = smallExamples()
-    expect(found.map((e) => e.id)).toEqual(['core/change-it-live', 'core/game-rules', 'core/little-helpers', 'core/move-with-anything', 'core/music-and-sounds', 'core/one-more-episode', 'core/open-a-window', 'core/page-around-the-game', 'core/play-online', 'core/play-together', 'core/record-and-replay', 'core/save-and-come-back', 'core/say-hello', 'core/settings-for-everyone', 'core/wide-world'])
+    expect(found.map((e) => e.id)).toEqual([
+      'core/a-day-in-town',
+      'core/change-it-live',
+      'core/checkpoints-and-doors',
+      'core/find-the-way',
+      'core/game-rules',
+      'core/little-helpers',
+      'core/move-with-anything',
+      'core/music-and-sounds',
+      'core/one-more-episode',
+      'core/open-a-window',
+      'core/page-around-the-game',
+      'core/play-online',
+      'core/play-together',
+      'core/record-and-replay',
+      'core/save-and-come-back',
+      'core/say-hello',
+      'core/settings-for-everyone',
+      'core/signs-and-fair-play',
+      'core/take-a-hit',
+      'core/wide-world',
+    ])
     for (const example of found) {
       const manifest = JSON.parse(readFileSync(join(example.source, 'public', 'automata.json'), 'utf8')) as { id: string }
       expect(manifest.id).toBe(example.id.split('/')[1] ?? '')

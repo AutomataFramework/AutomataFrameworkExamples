@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "id": "access",
+  "kind": "screen",
+  "title": "accessibility",
+  "back": true,
+  "items": [
+    {
+      "type": "section",
+      "id": "playing",
+      "label": "playing",
+      "items": [
+        {
+          "type": "steps",
+          "id": "motion",
+          "label": "motion",
+          "setting": "motion",
+          "levels": [
+            "motionNormal",
+            "motionLess",
+            "motionNone"
+          ]
+        },
+        {
+          "type": "slider",
+          "id": "game-speed",
+          "label": "gameSpeed",
+          "setting": "gameSpeed"
+        },
+        {
+          "type": "slider",
+          "id": "shake",
+          "setting": "shakeStrength",
+          "label": "shakeStrength"
+        },
+        {
+          "type": "switch",
+          "id": "flash",
+          "setting": "hitFlash",
+          "label": "hitFlash"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "settings",
+  "kind": "screen",
+  "above": "gameName",
+  "title": "settings",
+  "back": true,
+  "items": [
+    {
+      "type": "button",
+      "id": "language",
+      "label": "language",
+      "does": "language",
+      "opens": true,
+      "shows": "language"
+    },
+    {
+      "type": "steps",
+      "id": "text-size",
+      "label": "textSize",
+      "setting": "textSize",
+      "levels": [
+        "textNormal",
+        "textBig",
+        "textBigger"
+      ]
+    }
+  ]
+}

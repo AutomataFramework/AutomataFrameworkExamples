@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "courier",
+  "kind": "brain",
+  "near": {
+    "steps": 4,
+    "stepSize": 16
+  },
+  "dayTicks": 3600,
+  "schedule": [
+    {
+      "from": 0,
+      "want": "deliver"
+    }
+  ],
+  "wants": [
+    {
+      "id": "deliver",
+      "score": 1,
+      "tree": {
+        "type": "sequence",
+        "children": [
+          {
+            "type": "action",
+            "name": "walk-to",
+            "params": {
+              "place": "market"
+            }
+          },
+          {
+            "type": "wait",
+            "ticks": 30
+          },
+          {
+            "type": "action",
+            "name": "walk-to",
+            "params": {
+              "place": "home"
+            }
+          },
+          {
+            "type": "wait",
+            "ticks": 30
+          }
+        ]
+      }
+    }
+  ]
+}

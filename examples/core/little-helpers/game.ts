@@ -88,7 +88,7 @@ export const walker = trait('walker')
 export const chest = trait('chest', { open: false as boolean })
 /** The sign, with two actions: Read lights its board for good, Turn it turns it to face the other way. Both are kept
  * on the entity, so a save and a replay hold them. */
-export const sign = trait('sign', { read: false as boolean, turned: false as boolean })
+export const sign = trait('helper-sign', { read: false as boolean, turned: false as boolean })
 export const spike = trait('spike')
 /** The star's flight: from where, how high it rises first, to where, and the ticks the rise and the flight end on. */
 type Flight = { fromX: number; fromY: number; rise: number; toX: number; toY: number; risesUntil: number; landsAt: number }

@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "id": "baker",
+  "kind": "brain",
+  "near": {
+    "steps": 4,
+    "stepSize": 16
+  },
+  "dayTicks": 3600,
+  "schedule": [
+    {
+      "from": 0,
+      "want": "sleep"
+    },
+    {
+      "from": 6,
+      "want": "work"
+    },
+    {
+      "from": 17,
+      "want": "chat"
+    },
+    {
+      "from": 21,
+      "want": "sleep"
+    }
+  ],
+  "wants": [
+    {
+      "id": "work",
+      "score": 0,
+      "adds": [],
+      "tree": {
+        "type": "sequence",
+        "children": [
+          {
+            "type": "action",
+            "name": "activity",
+            "params": {
+              "id": "work"
+            }
+          },
+          {
+            "type": "wait",
+            "ticks": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "chat",
+      "score": 0,
+      "adds": [
+        {
+          "when": [
+            {
+              "type": "flag",
+              "name": "brain.baker.near",
+              "value": true
+            }
+          ],
+          "add": 65
+        }
+      ],
+      "tree": {
+        "type": "sequence",
+        "children": [
+          {
+            "type": "action",
+            "name": "activity",
+            "params": {
+              "id": "chat"
+            }
+          },
+          {
+            "type": "wait",
+            "ticks": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "sleep",
+      "score": 30,
+      "adds": [],
+      "tree": {
+        "type": "sequence",
+        "children": [
+          {
+            "type": "action",
+            "name": "activity",
+            "params": {
+              "id": "sleep"
+            }
+          },
+          {
+            "type": "wait",
+            "ticks": 90
+          }
+        ]
+      }
+    }
+  ]
+}

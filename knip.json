@@ -6,6 +6,7 @@
         "scripts/**/*.ts",
         "harness/cases/*/*.ts",
         "tests/**/*.test.ts",
+        "tests/examples/game-pieces.node.ts",
         "tests/examples/rollback-parity-worker.ts",
         "tests/examples/star-placements.ts",
         "spikes/*/main.ts",

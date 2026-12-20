@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "id": "flow",
+  "kind": "flow",
+  "start": "play",
+  "screens": {
+    "play": {
+      "play": true,
+      "hud": "hud",
+      "on": {
+        "pause": "pause",
+        "lose": "lose",
+        "win": "credits"
+      }
+    },
+    "pause": {
+      "screen": "pause",
+      "on": {
+        "resume": "play",
+        "back": "play",
+        "settings": "settings",
+        "save": "save",
+        "load": "saves"
+      }
+    },
+    "settings": {
+      "screen": "settings",
+      "on": {
+        "language": "language",
+        "accessibility": "access"
+      }
+    },
+    "language": {
+      "screen": "language",
+      "on": {}
+    },
+    "save": {
+      "screen": "save",
+      "on": {}
+    },
+    "saves": {
+      "screen": "saves",
+      "on": {}
+    },
+    "lose": {
+      "screen": "lose",
+      "on": {
+        "retry": "play",
+        "new-game": "play"
+      }
+    },
+    "win": {
+      "screen": "win",
+      "on": {
+        "new-game": "play"
+      }
+    },
+    "access": {
+      "screen": "access",
+      "on": {}
+    },
+    "credits": {
+      "screen": "roll",
+      "on": {
+        "back": "win",
+        "done": "win"
+      }
+    }
+  }
+}

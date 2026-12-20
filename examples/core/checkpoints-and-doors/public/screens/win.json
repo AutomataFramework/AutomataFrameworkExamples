@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "kind": "screen",
+  "id": "win",
+  "title": "win",
+  "above": "gameName",
+  "items": [
+    {
+      "type": "button",
+      "id": "again",
+      "label": "playAgain",
+      "does": "new-game",
+      "main": true
+    }
+  ]
+}

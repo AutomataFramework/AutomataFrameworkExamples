@@ -1,0 +1,163 @@
+.automata-shell .hud .caption {
+  background: var(--page);
+  border-radius: .45em;
+}
+
+.automata-shell.contrast-2 .hud .caption {
+  outline: 2px solid var(--words);
+}
+
+.automata-shell .hud .goal::before {
+  content: '⚑' / '';
+}
+
+/* Position the wide-screen speaker relative to the HUD, outside the row of counters. */
+.automata-shell .hud .slot.top-left:has(.goal) {
+  position: static;
+}
+
+/* Put the caption on the next row above the town or the top wall. */
+@container (min-height: 261px) {
+  .automata-shell .hud .slot.top-left:has(.goal, .map) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+  }
+
+  .automata-shell .hud .slot.top-left .caption {
+    grid-column: 1 / -1;
+  }
+}
+
+.automata-shell .hud .chip.speaker {
+  order: 1;
+  position: absolute;
+  top: 0;
+  left: 58%;
+  transform: translateX(-50%);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+@container (max-width: 500px) {
+  /* Make room for three rows above the playfield without shrinking the text. */
+  .automata-shell .hud .slot.top-left:has(.goal, .map) {
+    row-gap: .2em;
+  }
+
+  .automata-shell .hud .slot.top-left:has(.map) .chip {
+    min-height: 31px;
+    line-height: 1.25;
+  }
+
+  .automata-shell .hud .chip.speaker {
+    position: static;
+    transform: none;
+  }
+
+  /* A long Spanish goal needs the full width below Pause. */
+  .automata-shell .hud .slot.top-left:has(.goal) {
+    grid-template-rows: minmax(48px, auto);
+  }
+
+  .automata-shell .hud .chip.speaker b {
+    white-space: normal;
+  }
+
+  .automata-shell .hud .slot.top-left:has(.goal) .caption {
+    min-height: max(25px, 1.3em);
+    line-height: 1.25;
+    gap: .25em;
+    padding-inline: .5em;
+  }
+
+  /* Leave a gap after the last counter before the 48px Pause button. */
+  .automata-shell .hud .slot.top-left:has(.map) {
+    display: flex;
+    flex-flow: row wrap;
+    max-width: calc(100% - 1.8em - 48px);
+  }
+}
+
+@container (min-width: 750px) {
+  .automata-shell .hud .slot.top-left:has(.map) {
+    display: flex;
+    flex-direction: row;
+  }
+}
+
+.automata-shell .hud .chip.goal {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.15;
+}
+
+.automata-shell .hud .goal b {
+  white-space: normal;
+  min-width: 0;
+}
+
+.automata-shell .hud .goal.confirmation {
+  background: #ffdc61;
+  color: #352819;
+}
+
+@container (max-width: 500px) {
+  .automata-shell .hud .slot.top-left:has(.goal) {
+    grid-template-columns: auto minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .automata-shell .hud .chip.goal {
+    display: block;
+    font-size: calc(15px * var(--ts, 1));
+  }
+
+  .automata-shell .hud .goal span {
+    margin-inline: .3em;
+  }
+}
+
+@container (max-height: 260px) {
+  .automata-shell .hud:has(.goal) .pausebtn {
+    translate: 0 -7px;
+  }
+
+  .automata-shell .hud .slot.top-left:has(.goal) .chip:not(.speaker) {
+    gap: .2em;
+  }
+
+  .automata-shell .hud .slot.top-left:has(.goal) {
+    display: grid;
+    translate: 0 -8px;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 3px 6px;
+    max-width: calc(100% - 60px);
+    justify-items: start;
+  }
+
+  .automata-shell .hud .slot.top-left:has(.goal) .chip {
+    min-height: 24px;
+    font-size: calc(13px * var(--ts, 1));
+    line-height: 1.1;
+    padding: 2px 5px;
+  }
+
+  .automata-shell .hud .chip.speaker {
+    position: static;
+    transform: none;
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .automata-shell .hud .chip.goal {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: start;
+    display: block;
+  }
+
+  .automata-shell .hud .goal span {
+    margin-inline: .3em;
+  }
+}

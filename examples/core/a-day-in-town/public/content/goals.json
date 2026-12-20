@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "goals",
+  "kind": "goals",
+  "goals": [
+    {
+      "id": "bread",
+      "words": "bread"
+    },
+    {
+      "id": "baker",
+      "words": "baker",
+      "needs": [
+        "bread"
+      ],
+      "closes": [
+        "miller"
+      ]
+    },
+    {
+      "id": "miller",
+      "words": "miller",
+      "needs": [
+        "bread"
+      ],
+      "closes": [
+        "baker"
+      ]
+    },
+    {
+      "id": "festival",
+      "words": "festival",
+      "needsAny": [
+        "baker",
+        "miller"
+      ],
+      "final": true
+    },
+    {
+      "id": "cat",
+      "words": "cat",
+      "optional": true,
+      "needs": [
+        "bread"
+      ]
+    }
+  ]
+}

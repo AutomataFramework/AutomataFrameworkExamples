@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "credits",
+  "kind": "credits",
+  "lines": [
+    {
+      "role": "doorsRole",
+      "names": [
+        "Automata Framework"
+      ]
+    },
+    {
+      "role": "stageRole",
+      "names": [
+        "PixiJS"
+      ]
+    },
+    {
+      "role": "playRole",
+      "names": [
+        "★"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Señales y juego limpio",
+  "stickKeys": "Izquierda {left}, derecha {right}",
+  "move": "Caminar",
+  "use": "Usar",
+  "gems": "Gemas",
+  "next": "Siguiente",
+  "firstSign": "Sigue las gemas azules.",
+  "secondSign": "Mira una caja o pulsa Siguiente.",
+  "crate": "Caja",
+  "barrel": "Barril",
+  "foundCrate": "Abriste la caja.",
+  "foundBarrel": "Abriste el barril."
+}

@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "hud",
+  "kind": "hud",
+  "items": [
+    {
+      "type": "text",
+      "label": "steps",
+      "shows": "game.steps",
+      "where": "top-left"
+    },
+    {
+      "type": "text",
+      "label": "searches",
+      "shows": "game.searches",
+      "where": "top-left"
+    }
+  ]
+}

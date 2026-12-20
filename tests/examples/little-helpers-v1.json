@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "id": "little-helpers-1",
+  "game": "little-helpers",
+  "savedAt": 123,
+  "tick": 12,
+  "state": {
+    "tick": 12,
+    "seed": 42,
+    "players": [
+      {
+        "id": 0
+      }
+    ],
+    "outcome": null,
+    "physics": null,
+    "game": {
+      "moving": [
+        "walking"
+      ],
+      "holding": [
+        "empty"
+      ],
+      "lit": 0,
+      "reach": "",
+      "opened": 0,
+      "facing": 1,
+      "dashEnds": 0,
+      "dashReady": 0,
+      "hurtEnds": 0,
+      "roundEnds": 3900,
+      "hearts": 3,
+      "dashBar": 1,
+      "timeLeft": 3889
+    },
+    "entities": [
+      {
+        "position2D": {
+          "x": 60,
+          "y": 248
+        },
+        "walker": true
+      },
+      {
+        "chest": {
+          "open": false
+        },
+        "position2D": {
+          "x": 243,
+          "y": 280
+        }
+      },
+      {
+        "position2D": {
+          "x": 320,
+          "y": 280
+        },
+        "sign": {
+          "read": true,
+          "turned": true
+        }
+      },
+      {
+        "position2D": {
+          "x": 582,
+          "y": 280
+        },
+        "spike": true
+      },
+      {
+        "door": true,
+        "position2D": {
+          "x": 43,
+          "y": 280
+        }
+      }
+    ]
+  }
+}

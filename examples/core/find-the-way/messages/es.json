@@ -1,0 +1,19 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "gameName": "Encuentra el camino",
+  "stickKeys": "Izquierda {left}, derecha {right}",
+  "move": "Caminar",
+  "use": "Usar",
+  "steps": "Pasos",
+  "searches": "Búsquedas",
+  "map": "Mapa",
+  "gate": "Puerta",
+  "home": "Casa",
+  "market": "Mercado",
+  "well": "Pozo",
+  "mill": "Molino",
+  "square": "Plaza",
+  "bridge": "Puente",
+  "grid": "Cuadrícula",
+  "graph": "Grafo"
+}
