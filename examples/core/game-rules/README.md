@@ -4,7 +4,7 @@ Try the gate before you have the key. Walk left to pick up the key, ring the bel
 Watch **Last rule** each time you press **Use**. The bell counts a chime and draws a ring while it cools down.
 Open the gate and the same bell now gives a double gold burst every time.
 
-Walk with the arrows, a stick or the D-pad, or hold a finger or mouse button where you want to go. Press E,
+Walk with the arrows, a gamepad stick, the D-pad or the on-screen stick. Press E,
 the bottom gamepad button or Use on the screen. You can also tap or click the named action beside the marker.
 Settings offers English, Spanish and three text sizes.
 

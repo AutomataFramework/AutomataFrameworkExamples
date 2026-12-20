@@ -1,6 +1,6 @@
 // Record and replay (step 8): a square steered through three gates to a flag. The game slows for its last 20 ticks,
 // then the win card offers "Watch the replay": the round plays back with a dot on the line for each gate. Each case
-// drives the built example as a person would (a finger held on the picture walks the square, fed through the test
+// drives the built example as a person would (stick input walks the square, fed through the test
 // API so the round is the same every time; a tap or a click on a button) and reads what it shows. Spec: Framework
 // `docs/superpowers/specs/2026-12-09-step-8-record-and-replay-design.md`, criterion 25.
 import type { Page } from 'playwright-core'
@@ -41,16 +41,17 @@ async function replayIs(page: Page, wanted: string, check: (now: Replay) => bool
 }
 
 const still: Inputs = { down: [], sticks: {} }
-/** A finger held on a point of the picture: the square walks to it. */
-const to = (x: number, y: number): Inputs => ({ down: ['pointer'], sticks: { pointer: [x, y] } })
+/** A steady stick push for the given displacement in pixels, at up to 3 pixels per tick. */
+const walk = (ticks: number, x: number, y: number): [number, Inputs[]] =>
+  [ticks, [{ down: [], sticks: { move: [x / (ticks * 3), y / (ticks * 3)] } }]]
 
 /** The round every case plays: a wait, then a walk through each gate in turn and on to the flag. */
 const round: [number, Inputs[]][] = [
   [30, [still]],
-  [70, [to(184, 136)]],
-  [75, [to(336, 240)]],
-  [75, [to(472, 120)]],
-  [120, [to(600, 252)]],
+  walk(70, 112, -128),
+  walk(75, 152, 104),
+  walk(75, 136, -120),
+  walk(120, 128, 132),
 ]
 
 /** Plays the round from a new game to the win card, and gives the state's hash there. */
@@ -341,17 +342,21 @@ export const cases: Case[] = [
     profile,
     async run(page) {
       await newGame(page)
-      const start = await shell(page, (automata) => automata.state().tick)
       // Through the gates, then round below the flag and up into the space under its cloth, never touching it.
       const under: [number, Inputs[]][] = [
         ...round.slice(0, 4),
-        [80, [to(500, 330)]],
-        [50, [to(612, 330)]],
-        [40, [to(612, 264)]],
+        walk(80, 28, 210),
+        walk(50, 112, 0),
+        walk(40, 0, -66),
         [60, [still]],
       ]
       const ticks = under.reduce((sum, [count]) => sum + count, 0)
-      await page.evaluate(`window.__automata.feedRuns(${JSON.stringify(under)})`)
+      const start = await page.evaluate((inputs) => {
+        const api = (window as unknown as { __automata: Shell }).__automata
+        const tick = api.state().tick
+        api.feedRuns(inputs)
+        return tick
+      }, under)
       await page.waitForFunction(
         (until) => {
           const api = (window as unknown as { __automata: Shell }).__automata
@@ -364,7 +369,7 @@ export const cases: Case[] = [
       if (gatesPassed !== 3) throw new Error(`Only ${gatesPassed} of 3 gates were passed on the way.`)
       const now = await screenNow(page)
       if (now !== 'play') throw new Error(`Standing under the cloth, clear of the pole, the shell shows "${now}", not "play".`)
-      await page.evaluate(`window.__automata.feedRuns(${JSON.stringify([[60, [to(600, 252)]]])})`)
+      await page.evaluate(`window.__automata.feedRuns(${JSON.stringify([walk(60, -12, -12)])})`)
       await reaches(page, 'win', 30_000)
     },
   })),

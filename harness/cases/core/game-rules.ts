@@ -10,6 +10,7 @@ import { pressToTry } from '../../ready.ts'
 import { choose, looksApart, newGame, reaches, startAt, touchScreen } from '../../screen.ts'
 
 type Shell = {
+  feedRuns(runs: [number, { down: string[]; sticks: { move: [number, number] } }[]][]): void
   state(): { tick: number; entities: { position2D: { x: number } }[]; game: { rules: RuleMemory; lastRule: string } }
   debug: { at(label: string): { x: number; y: number } | undefined; rules(): string[] }
 }
@@ -48,27 +49,18 @@ async function capture(page: Page, name: string, rings: number[] = []): Promise<
 }
 
 async function walk(page: Page, centre: number): Promise<void> {
-  const box = await boxOf(page.locator('[data-automata="box"]'), 'game')
-  const scale = Math.min(box.width / 640, box.height / 360)
-  const x = box.x + box.width / 2 + (centre - 320) * scale
-  const y = box.y + box.height / 2 + 60 * scale
-  const finger = await touchScreen(page) ? await page.context().newCDPSession(page) : null
-  if (finger) await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
-  else {
-    await page.mouse.move(x, y)
-    await page.mouse.down()
-  }
-  try {
-    await page.waitForFunction((goal) => {
-      const square = (window as unknown as GameWindow).__automata.state().entities[0]
-      return square && Math.abs(square.position2D.x + 17 - goal) < 3
-    }, centre, { timeout: 10_000 })
-  } finally {
-    if (finger) {
-      await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      await finger.detach()
-    } else await page.mouse.up()
-  }
+  await page.evaluate((goal) => {
+    const api = (window as unknown as GameWindow).__automata
+    const square = api.state().entities[0]
+    if (!square) throw new Error('Missing square')
+    const distance = goal - square.position2D.x - 17
+    const ticks = Math.max(1, Math.ceil(Math.abs(distance) / 4))
+    api.feedRuns([[ticks, [{ down: [], sticks: { move: [distance / (4 * ticks), 0] } }]]])
+  }, centre)
+  await page.waitForFunction((goal) => {
+    const square = (window as unknown as GameWindow).__automata.state().entities[0]
+    return square && Math.abs(square.position2D.x + 17 - goal) < 3
+  }, centre, { timeout: 10_000 })
 }
 
 async function use(page: Page, winner: string): Promise<void> {

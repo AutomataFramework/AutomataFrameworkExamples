@@ -1,7 +1,7 @@
 # Save and come back
 
-A yellow square and a pink star. Walk with the arrow keys (or a gamepad's stick, or the on-screen stick, or hold a
-finger or the mouse where you want to go). Touch the star to collect it; a new one shows somewhere else. The number at
+A yellow square and a pink star. Walk with the arrow keys, a gamepad's stick or the on-screen stick.
+Touch the star to collect it; a new one shows somewhere else. The number at
 the top counts the stars. The point is saving: the game keeps your play when you leave, and you can keep a few saves
 of your own.
 

@@ -1,5 +1,5 @@
 import { clear2D, drawRect2D, drawSet2D, shape2D, view2D } from '@automataframework/2d'
-import { type Game, type State, checkpoint, content, isDown, position2D, set, stick, trait, win } from '@automataframework/core'
+import { type Game, type State, checkpoint, content, position2D, set, stick, trait, win } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 import { openPage } from './pane.ts'
 import { breakIfAsked, editionKept } from './visitor.ts'
@@ -18,14 +18,12 @@ function spawn(state: State<Episodes>): void {
   state.world.spawn(walker, position2D({ x: 260, y: ground - size - 8 }), shape2D({ kind: 'rect', width: size, height: size, color: '#ffe92e' }))
   state.world.spawn(star, position2D({ ...spots[0] ?? { x: 0, y: 0 } }), shape2D({ kind: 'circle', radius: 12, color: '#ff77a8' }))
 }
-/** Every tick: a finger or the mouse held on the picture pulls the square to it; else the "move" stick pushes it. */
+/** Move the square and keep it inside the picture. */
 function walk(state: State<Episodes>): void {
   state.world.query(walker, position2D).updateEach(([own, at]) => {
-    const pointing = isDown('pointer')
-    const [x, y] = pointing ? [stick('pointer')[0] - at.x - size / 2, stick('pointer')[1] - at.y - size / 2] : stick('move')
-    const pace = pointing ? Math.min(own.speed, Math.hypot(x, y)) / (Math.hypot(x, y) || 1) : own.speed
-    at.x = Math.min(Math.max(at.x + x * pace, 0), width - size)
-    at.y = Math.min(Math.max(at.y + y * pace, 0), height - size)
+    const [x, y] = stick('move')
+    at.x = Math.min(Math.max(at.x + x * own.speed, 0), width - size)
+    at.y = Math.min(Math.max(at.y + y * own.speed, 0), height - size)
   })
 }
 /** Every tick: a square on the star counts it and moves it on. Each star is a checkpoint; the episode's last one wins. */

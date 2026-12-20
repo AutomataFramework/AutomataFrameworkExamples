@@ -1,6 +1,6 @@
 // Change it live (step 9): a square catches stars, and the pane beside the game changes its level file while it plays.
 // Each case drives the built example as a person would: a finger taps where there is touch, a click elsewhere, keys
-// typed into the text, and a held finger on the picture fed through the test API so the walk is the same every time.
+// typed into the text, and stick input fed through the test API so the walk is the same every time.
 // Spec: Framework `docs/superpowers/specs/2026-12-09-step-9-content-files-design.md`, criterion 16.
 import type { Locator, Page } from 'playwright-core'
 import type { Case } from '../../cases.ts'
@@ -44,9 +44,13 @@ async function square(page: Page): Promise<{ x: number; y: number }> {
 
 /** Feeds `runs` and waits until they are played. */
 async function feed(page: Page, runs: [number, Inputs[]][]): Promise<void> {
-  const start = await shell(page, (automata) => automata.state().tick)
   const ticks = runs.reduce((sum, [count]) => sum + count, 0)
-  await page.evaluate(`window.__automata.feedRuns(${JSON.stringify(runs)})`)
+  const start = await page.evaluate((inputs) => {
+    const api = (window as unknown as { __automata: Shell }).__automata
+    const tick = api.state().tick
+    api.feedRuns(inputs)
+    return tick
+  }, runs)
   await page.waitForFunction(
     (until) => (window as unknown as { __automata: Shell }).__automata.state().tick >= until,
     start + ticks,
@@ -69,8 +73,6 @@ const starsOut = async (page: Page): Promise<number> =>
 const game = 'examples/core-change-it-live'
 const sizes: ProfileName[] = ['phone', 'tablet', 'computer']
 const forEachSize = (make: (profile: ProfileName) => Case): Case[] => sizes.map(make)
-/** A finger held on a point of the picture: the square walks to it. */
-const to = (x: number, y: number): Inputs => ({ down: ['pointer'], sticks: { pointer: [x, y] } })
 
 export const cases: Case[] = [
   ...forEachSize((profile) => ({
@@ -103,7 +105,7 @@ export const cases: Case[] = [
     profile,
     async run(page) {
       await newGame(page)
-      await feed(page, [[90, [to(115, 108)]]]) // to the first star
+      await feed(page, [[55, [{ down: [], sticks: { move: [-205 / 220, -72 / 220] } }]]]) // 55 ticks at 4 px from (320, 180) to (115, 108)
       if ((await starsShown(page)) !== '1 / 3') throw new Error(`After walking to the first star the HUD shows "${await starsShown(page)}", not "1 / 3".`)
       const calm = await pixelsPerTick(page)
       const before = await square(page)

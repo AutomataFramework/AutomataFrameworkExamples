@@ -1,5 +1,5 @@
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
-import { type Game, type State, checkpoint, isDown, position2D, set, stick, trait } from '@automataframework/core'
+import { type Game, type State, checkpoint, position2D, set, stick, trait } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 import { picture, size, somewhere } from './stars.ts'
 
@@ -17,15 +17,12 @@ function spawn(state: State<Stars>): void {
   state.world.spawn(star, position2D(somewhere(state, start)), shape2D({ kind: 'circle', radius: 12, color: '#ff77a8' }))
 }
 
-/** Every tick: a finger or the mouse held on the picture pulls the square to it; else the "move" stick pushes it. */
+/** Move the square and keep it inside the picture. */
 function walk(state: State<Stars>): void {
   state.world.query(walker, position2D).updateEach(([own, at]) => {
-    const pointing = isDown('pointer')
-    const [x, y] = pointing ? [stick('pointer')[0] - at.x - size / 2, stick('pointer')[1] - at.y - size / 2] : stick('move')
-    const length = Math.hypot(x, y)
-    const pace = pointing ? Math.min(own.speed, length) / (length || 1) : own.speed
-    at.x = Math.min(Math.max(at.x + x * pace, 0), picture.width - size)
-    at.y = Math.min(Math.max(at.y + y * pace, 0), picture.height - size)
+    const [x, y] = stick('move')
+    at.x = Math.min(Math.max(at.x + x * own.speed, 0), picture.width - size)
+    at.y = Math.min(Math.max(at.y + y * own.speed, 0), picture.height - size)
   })
 }
 
