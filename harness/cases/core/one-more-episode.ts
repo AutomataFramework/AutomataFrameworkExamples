@@ -1,7 +1,7 @@
 // One more episode (step 10): a square collects three stars an episode, Morning then Night (only in Deluxe), with
 // Winter coming soon, and the stars carry on. Beside the game the page's own pane picks the edition and can break the
 // newest save, so the shell offers the save from before it. Each case drives the built example as a person would: a
-// finger taps where there is touch, a click elsewhere, keys, and a held finger on the picture fed through the test API
+// finger taps where there is touch, a click elsewhere, keys, and stick input fed through the test API
 // so the walk to a star is the same every time. Spec: Framework
 // `docs/superpowers/specs/2026-12-16-step-10-episodes-and-editions-design.md`, criterion 9.
 import type { Locator, Page } from 'playwright-core'
@@ -49,7 +49,7 @@ async function pickEdition(page: Page, name: 'Standard' | 'Deluxe'): Promise<voi
 }
 
 /**
- * Walks to the star with a finger held on it, 20 ticks at a time, until it is collected: the store counts one more, or
+ * Walks to the star with the stick, 20 ticks at a time, until it is collected: the store counts one more, or
  * the episode is won and play ends.
  */
 async function collectStar(page: Page): Promise<void> {
@@ -58,12 +58,18 @@ async function collectStar(page: Page): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop -- one short walk, then a look
     if ((await screenNow(page)) !== 'play' || (await game(page)).stars > before) return
     // oxlint-disable-next-line no-await-in-loop
-    const at = await shell(page, (automata) => automata.state().entities?.find((thing) => 'star' in thing)?.position2D)
-    if (!at) throw new Error('The world holds no star.')
-    // oxlint-disable-next-line no-await-in-loop
-    const tick = await shell(page, (automata) => automata.state().tick)
-    // oxlint-disable-next-line no-await-in-loop
-    await page.evaluate(`window.__automata.feedRuns(${JSON.stringify([[20, [{ down: ['pointer'], sticks: { pointer: [at.x, at.y] } }]]])})`)
+    const tick = await page.evaluate(() => {
+      const api = (window as unknown as { __automata: Shell }).__automata
+      const { entities, tick } = api.state()
+      const star = entities?.find((thing) => 'star' in thing)?.position2D
+      const square = entities?.find((thing) => 'walker' in thing)?.position2D
+      if (!star || !square) throw new Error('Missing star or square')
+      const x = star.x - square.x - 16
+      const y = star.y - square.y - 16
+      const distance = Math.max(20 * 3, Math.hypot(x, y)) // at most 3 pixels per tick, stopping at the star
+      api.feedRuns([[20, [{ down: [], sticks: { move: [x / distance, y / distance] } }]]])
+      return tick
+    })
     // oxlint-disable-next-line no-await-in-loop
     await page.waitForFunction(
       (until) => {

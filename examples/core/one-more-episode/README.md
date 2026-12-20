@@ -1,8 +1,8 @@
 # One more episode
 
 A square collects stars, one episode at a time, in six languages. Three stars finish an episode, and the stars you
-collected come with you into the next one. Walk with the arrow keys (or a gamepad's stick, the on-screen stick under
-your thumb, or a finger held on the picture).
+collected come with you into the next one. Walk with the arrow keys (or a gamepad's stick or the on-screen stick under
+your thumb).
 
 - **Three episodes.** Morning is out for everyone. Night is only in the Deluxe edition. Winter is coming soon. The HUD
   shows your stars and the episode's name.

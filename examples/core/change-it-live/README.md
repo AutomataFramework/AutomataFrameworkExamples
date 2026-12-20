@@ -2,7 +2,7 @@
 
 A square catches stars, in six languages. Beside the game (under it in portrait mode) is the game's level
 file: pick another file, or change its text, and the game changes while you play. Walk with the arrow keys (or a
-gamepad's stick, the on-screen stick under your thumb, or a finger held on the picture).
+gamepad's stick or the on-screen stick under your thumb).
 
 - **Pick a file from the drop-down.** "Calm night" is the game's own level. "Busy day" has nine stars and a faster,
   smaller square. "Giant square" has a big slow one. The game does not start over: the square stays where it is, and

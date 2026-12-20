@@ -1,6 +1,6 @@
 import {
   type Game, type RuleMemory, type RulesFile, type State, clearFiredRules, content, createRuleManager,
-  createRuleMemory, hint, isDown, playSound, popup, position2D, set, setQuality, stick, trait, wasPressed,
+  createRuleMemory, hint, playSound, popup, position2D, set, setQuality, stick, trait, wasPressed,
 } from '@automataframework/core'
 import { startGame } from '@automataframework/shell'
 import { drawRoom, pictureY } from './picture.ts'
@@ -27,7 +27,7 @@ let rules: ReturnType<typeof registerRules>
 
 function play(state: State<Room>): void {
   state.world.query(position2D, walker).updateEach(([at]) => {
-    const step = isDown('pointer') ? (stick('pointer')[0] - at.x - 17) / 4 : stick('move')[0]
+    const step = stick('move')[0]
     at.x = Math.max(0, Math.min(606, at.x + 4 * Math.max(-1, Math.min(1, step))))
     const near = places.find((place) => Math.abs(place.x - at.x - 17) <= 80)
     if (!near || (near.thing === 'key' && state.game.rules.items['key'])) return

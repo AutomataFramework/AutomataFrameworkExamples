@@ -28,6 +28,7 @@ Cases run with `pnpm harness` (`pnpm test:ruken` for the Ruken pieces).
 
 | Journey | Case file | Case |
 | --- | --- | --- |
+| Holding the pointer on the picture pulls the square towards it | `harness/cases/core/pointer-walk.ts` | `core/pointer-walk-move-with-anything` |
 | The arrow keys move the square, seen 3 s apart; Space changes its colour once a press and the HUD counts it | `harness/cases/core/move-with-anything.ts` | `core/moves-by-keys` |
 | A two-finger scroll moves the square, a held click pulls it, a right click or Control and a click changes its colour; the page neither scrolls nor zooms | `harness/cases/core/move-with-anything.ts` | `core/moves-by-mouse-and-trackpad` |
 | A gamepad's left stick moves the square and A changes its colour once a press | `harness/cases/core/move-with-anything.ts` | `core/moves-by-pad` |
@@ -58,6 +59,7 @@ on screen at least three square widths away and that loading a save repeats the 
 
 | Journey | Case file | Case |
 | --- | --- | --- |
+| Holding the pointer on the picture leaves the square still | `harness/cases/core/pointer-walk.ts` | `core/pointer-walk-save-and-come-back` |
 | On the small phone, a new game plays: the walking square moves, seen 0.5 s and 3.5 s apart, and the HUD counts a star | `harness/cases/core/save-and-come-back.ts` | `core/collects-stars-seen-apart-phone` |
 | The same on the tablet | `harness/cases/core/save-and-come-back.ts` | `core/collects-stars-seen-apart-tablet` |
 | The same on the computer | `harness/cases/core/save-and-come-back.ts` | `core/collects-stars-seen-apart-computer` |
@@ -123,6 +125,7 @@ on screen at least three square widths away and that loading a save repeats the 
 
 | Journey | Case file | Case |
 | --- | --- | --- |
+| Holding the pointer on the picture leaves the square still | `harness/cases/core/pointer-walk.ts` | `core/pointer-walk-record-and-replay` |
 | On the small phone, a new game plays: the walking square moves, seen 0.5 s and 3.5 s apart, under the HUD's "Gates 0 / 3" | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-seen-apart-phone` |
 | The same on the tablet | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-seen-apart-tablet` |
 | The same on the computer | `harness/cases/core/record-and-replay.ts` | `core/record-and-replay-seen-apart-computer` |
@@ -149,6 +152,7 @@ on screen at least three square widths away and that loading a save repeats the 
 
 | Journey | Case file | Case |
 | --- | --- | --- |
+| Holding the pointer on the picture leaves the square still | `harness/cases/core/pointer-walk.ts` | `core/pointer-walk-change-it-live` |
 | On the small phone, a new game plays under the HUD's "Stars 0 / 3": the walking square moves, seen 0.5 s and 3.5 s apart, and the pane says "All good." | `harness/cases/core/change-it-live.ts` | `core/change-it-live-seen-apart-phone` |
 | The same on the tablet | `harness/cases/core/change-it-live.ts` | `core/change-it-live-seen-apart-tablet` |
 | The same on the computer | `harness/cases/core/change-it-live.ts` | `core/change-it-live-seen-apart-computer` |
@@ -176,6 +180,7 @@ on screen at least three square widths away and that loading a save repeats the 
 
 | Journey | Case file | Case |
 | --- | --- | --- |
+| Holding the pointer on the picture leaves the square still | `harness/cases/core/pointer-walk.ts` | `core/pointer-walk-one-more-episode` |
 | On the small phone, a new game plays Morning under the HUD's "Stars 0" and "Morning": the walking square moves, seen 0.5 s and 3.5 s apart | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-seen-apart-phone` |
 | The same on the tablet | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-seen-apart-tablet` |
 | The same on the computer | `harness/cases/core/one-more-episode.ts` | `core/one-more-episode-seen-apart-computer` |
@@ -240,6 +245,7 @@ on screen at least three square widths away and that loading a save repeats the 
 
 | Journey | Case file | Case |
 | --- | --- | --- |
+| Holding the pointer on the picture leaves the square still | `harness/cases/core/pointer-walk.ts` | `core/pointer-walk-game-rules` |
 | On the upright and sideways phone, take the key, ring the bell and open the gate by touch. The HUD and hints clear the controls even in the 212 px box. | `harness/cases/core/game-rules.ts` | `core/game-rules-phone` |
 | On the upright phone, the Spanish labels fit at Bigger text. | `harness/cases/core/game-rules.ts` | `core/game-rules-spanish` |
 | Try the locked gate on the upright tablet. Turn sideways and ring twice during the cooldown, then again when ready. | `harness/cases/core/game-rules.ts` | `core/game-rules-tablet` |

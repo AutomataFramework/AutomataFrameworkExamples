@@ -1,6 +1,6 @@
 import '@fontsource/opendyslexic/400.css' // the shell ships no font for the letters switch: a game brings OpenDyslexic
 import { clear2D, drawSet2D, shape2D } from '@automataframework/2d'
-import { type Game, type State, checkpoint, isDown, position2D, set, slowMotion, stick, trait, win } from '@automataframework/core'
+import { type Game, type State, checkpoint, position2D, set, slowMotion, stick, trait, win } from '@automataframework/core'
 import { playerColours, startGame } from '@automataframework/shell'
 // A square steered through three gates to a flag. Nothing here records or replays: the win screen's button is enough.
 const onSky: Record<string, string> = { '#987000': '#ffec27', '#0072b2': '#56b4e9', '#c2410c': '#ee7733' }
@@ -21,13 +21,12 @@ function spawn(state: State<Gates>): void {
   state.world.spawn(walker, position2D({ x: 56, y: 248 }), shape2D({ kind: 'rect', width: size, height: size, color: '#ffec27' }))
 }
 
-/** Every tick: a finger or the mouse held on the picture pulls the square to it; else the "move" stick pushes it. */
+/** Move the square and keep it inside the picture. */
 function walk(state: State<Gates>): void {
   state.world.query(walker, position2D, shape2D).updateEach(([own, at, look]) => {
-    const [x, y] = isDown('pointer') ? [stick('pointer')[0] - at.x - size / 2, stick('pointer')[1] - at.y - size / 2] : stick('move')
-    const pace = isDown('pointer') ? Math.min(own.speed, Math.hypot(x, y)) / (Math.hypot(x, y) || 1) : own.speed
-    at.x = Math.min(Math.max(at.x + x * pace, 0), 640 - size)
-    at.y = Math.min(Math.max(at.y + y * pace, 0), 360 - size)
+    const [x, y] = stick('move')
+    at.x = Math.min(Math.max(at.x + x * own.speed, 0), 640 - size)
+    at.y = Math.min(Math.max(at.y + y * own.speed, 0), 360 - size)
     look.color = onSky[playerColours.get()[0]!] ?? playerColours.get()[0]! // brighter shades for the dark sky
   })
 }

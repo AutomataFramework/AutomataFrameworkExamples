@@ -1,7 +1,7 @@
 # Record and replay
 
-A yellow square, three green gates and a red flag, in six languages. Walk with the arrow keys (or a gamepad's stick,
-the on-screen stick under your thumb, or a finger held on the picture) through all three gates, then to the flag.
+A yellow square, three green gates and a red flag, in six languages. Walk with the arrow keys (or a gamepad's stick or
+the on-screen stick under your thumb) through all three gates, then to the flag.
 The point is replays: once you win, you can watch your round again.
 
 - **The HUD counts the gates.** It reads "Gates 0 / 3" at the start and goes up by one at each gate. A gate you
