@@ -188,11 +188,21 @@ test('the courier keeps its step, then searches once for the shorter way', () =>
   assert.deepEqual(takeHints(), [])
 }))
 
+test('holding the pointer in town leaves walking to the movement stick', () =>
+  play('a-day-in-town', () => {
+    let state = newState(town, start)
+    const pointer = { down: ['pointer'], sticks: { pointer: [600, 0] as [number, number] } }
+    for (let tick = 0; tick < 10; tick++) state = step(town, state, [pointer])
+    assert.equal(state.game.x, 192)
+    state = step(town, state, [{ ...pointer, sticks: { ...pointer.sticks, move: [-1, 0] } }])
+    assert.equal(state.game.x, 188)
+  }))
+
 test('the west sign speaks once, the east sign on each visit, and a turn holds the last offer briefly', () =>
   play('signs-and-fair-play', () => {
     let state = newState(signs, start)
     function visit(x: number) {
-      state = step(signs, state, [{ down: ['pointer'], sticks: { pointer: [x, 0] } }])
+      state = step(signs, state, input(Math.max(-1, Math.min(1, (x - state.game.x) / 4))))
       return takeFeedback().filter(effect => effect.type === 'sign').map(effect => effect.words)
     }
     assert.deepEqual(visit(198), ['firstSign'])
@@ -226,10 +236,16 @@ test('the miller branch reaches the festival without feeding the cat and the bak
     const run = (frames: Inputs[]) => { for (const frame of frames) state = step(town, state, frame) }
     run([...walk(41, 1), press('use')])
     assert.equal(state.game.activity, 'chat')
-    assert.equal(takeHints().at(-1)?.label, 'talk')
+    assert.equal(takeHints().at(-1)?.label, 'bread')
+    assert(state.game.confirmUntil > state.tick)
+    run([input()])
+    assert.equal(takeHints().at(-1)?.label, 'baker')
     run([...walk(66, -1), press('use')])
+    assert.equal(takeHints().at(-1)?.label, 'miller')
     assert(state.game.memory.qualities['goal.baker.closed'])
     run([...walk(115, 1), press('use')])
+    assert.equal(takeHints().at(-1)?.label, 'festival')
+    assert(state.game.confirmUntil > state.tick)
     assert.equal(state.game.goal, 'finished')
     assert(!state.game.memory.qualities['goal.cat.done'])
     run(walk(1800))

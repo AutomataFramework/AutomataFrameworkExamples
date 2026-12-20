@@ -5,9 +5,9 @@ Use the gate while the courier is walking away. It finishes that step before loo
 route. Close it ahead of the courier to force a detour. Watch **Steps left** change between searches.
 
 The blue gatekeeper starts in reach. The Use hint by the gate disappears when you walk away.
-Walk with the touch stick, A and D, the gamepad stick or D-pad,
-or hold the mouse on the map. Tap **Use** or **Map**, press E or M, press gamepad A or Y, or right
-or middle click. The Map caption names the current map. Switching maps starts a trip from home
+Walk with the touch stick, A and D, or the gamepad stick or D-pad.
+Tap **Use** or **Map**, press E or M, press gamepad A or Y, or right or middle click.
+The Map caption names the current map. Switching maps starts a trip from home
 with the same gate and search count.
 
 ## How it was made

@@ -13,6 +13,7 @@ export type Town = {
   activity: 'sleep' | 'work' | 'chat'
   day: number
   clock: string
+  confirmUntil: number
   goal: 'bread' | 'help' | 'festival' | 'finished'
 }
 export const goalReach = 46
@@ -26,7 +27,7 @@ baker.registerAction('activity', (town, { id }) => {
 
 export const game: Game<Town> = {
   init: () => ({
-    x: 192, bakerX: places.baker, activity: 'work', memory: createRuleMemory(), goal: 'bread',
+    confirmUntil: 0, x: 192, bakerX: places.baker, activity: 'work', memory: createRuleMemory(), goal: 'bread',
     brain: { stack: [], path: [], waitUntil: 0 }, day: 1, clock: '08:00',
   }),
   update(state) {
@@ -41,10 +42,14 @@ export const game: Game<Town> = {
     baker.update(time, town.brain, plan, memory, town, near)
     const available = openGoals(goals, memory)
     const target = available.find(goal => Math.abs(places[goal.id as keyof typeof places] - x) <= goalReach)
-    if (target || near) {
+    const canTalk = near && town.goal !== 'bread' && town.goal !== 'help'
+    if (target || canTalk) {
       const place = target ? places[target.id as keyof typeof places] : places.baker
       const bakery = place === places.baker
-      hint({ thing: target?.words ?? 'talk', label: bakery ? 'talk' : 'use', at: { x: place, y: bakery ? 122 : 180 } })
+      const landmark = bakery ? { thing: 'bakery', x: 218 }
+        : target?.id === 'miller' ? { thing: 'mill', x: 177 }
+        : target?.id === 'cat' ? { thing: 'pet', x: 420 } : { thing: 'fair', x: 625 }
+      hint({ thing: landmark.thing, label: target?.words ?? 'talk', at: { x: landmark.x, y: 178 } })
     }
     if (near && wasPressed('take') && !flagOf(memory, 'unpaid')) {
       setFlag(memory, 'unpaid', true)
@@ -54,9 +59,14 @@ export const game: Game<Town> = {
     if (wasPressed('use')) {
       if (target && completeGoal(goals, memory, target.id)) {
         if (target.optional) popup('fed')
-        else if (finalDone(goals, memory)) town.goal = 'finished'
-        else town.goal = target.id === 'bread' ? 'help' : 'festival'
-      } else if (near) popup(flagOf(memory, 'unpaid') ? 'memory' : town.activity)
+        else if (finalDone(goals, memory)) {
+          town.goal = 'finished'
+          town.confirmUntil = state.tick + 180
+        } else if (target.id === 'bread') {
+          town.goal = 'help'
+          town.confirmUntil = state.tick + 180
+        } else town.goal = 'festival'
+      } else if (canTalk) popup(flagOf(memory, 'unpaid') ? 'memory' : town.activity)
     }
     state.game = town
     return state

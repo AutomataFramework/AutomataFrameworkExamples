@@ -5,7 +5,7 @@ Walk past the three gems to pull them in. Stand between the crate and barrel, tu
 watch the dotted ring change sides. Use **Next** to choose the other object. Pause and resume
 to see the countdown before the path starts moving again.
 
-Walk with the touch stick, A and D, the gamepad stick or D-pad, or hold the pointer on the path.
+Walk with the touch stick, A and D, or the gamepad stick or D-pad.
 Use the on-screen buttons, E and Tab, gamepad A and RB, or right and middle click for **Use** and **Next**.
 
 ## How it was made

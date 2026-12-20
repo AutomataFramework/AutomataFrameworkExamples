@@ -43,7 +43,7 @@ async function connectPad(page: Page) {
   await pressToTry(page)
 }
 
-async function walk(page: Page, target: number, method: Method, tolerance = 5) {
+export async function walk(page: Page, target: number, method: Method, tolerance = 5) {
   const direction = Math.sign(target - (await read(page)).game.x)
   const key = direction > 0 ? 'd' : 'a'
   const finger = method === 'phone' || method === 'tablet' ? await page.context().newCDPSession(page) : null
@@ -106,6 +106,7 @@ async function play(page: Page, name: Example, method: Method) {
   // Release the stick on entering the bakery's 46-unit reach. Touch-up can arrive several ticks later.
   const approachingBaker = name === 'a-day-in-town' && (method === 'phone' || method === 'tablet')
   if (target) await walk(page, target, method, approachingBaker ? 46 : undefined)
+  if (name === 'a-day-in-town') await page.locator('.act.lit').filter({ hasText: 'Buy bread' }).waitFor()
   if (method === 'computer') {
     if (name === 'take-a-hit') await page.keyboard.press('j')
     else await page.keyboard.press('e')
@@ -167,12 +168,20 @@ async function play(page: Page, name: Example, method: Method) {
     assert.equal((await read(page)).tick, frozen)
     await page.locator('.resume-count').waitFor({ state: 'hidden' })
   } else if (name === 'a-day-in-town') {
-    await page.locator('.hud .goal b').filter({ hasText: /^Help the baker$/ }).waitFor()
+    await page.locator('.hud .goal b').filter({ hasText: /^Help baker here, or miller left$/ }).waitFor()
+    await page.locator('.act.lit').filter({ hasText: 'Help baker' }).waitFor()
+    await page.locator('.goal.confirmation').filter({ hasText: 'Bought bread!' }).waitFor()
     // E and right-click both mean Use. Its rising edge needs one released tick between presses.
     const firstUse = (await read(page)).tick
     await page.waitForFunction(tick => (window as unknown as Host).__automata.state().tick > tick, firstUse)
     await action('use')
     await page.waitForFunction(() => (window as unknown as Host).__automata.state().game.goal === 'festival')
+    await page.locator('.act.lit').filter({ hasText: 'Talk' }).waitFor()
+    await walk(page, 555, method, 38)
+    await page.locator('.act.lit').filter({ hasText: 'Join festival' }).waitFor()
+    await action('use')
+    await page.locator('.goal.confirmation').filter({ hasText: 'Finished!' }).waitFor()
+    assert.equal((await read(page)).game.goal, 'finished')
   } else {
     await walk(page, 565, method)
     await action('use')

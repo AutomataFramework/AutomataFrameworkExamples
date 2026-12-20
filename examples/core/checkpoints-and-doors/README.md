@@ -6,8 +6,8 @@ restore the Autosave and keep the death count. To win, use the door, then walk t
 Hold Use to speed up the credits. Wait for the last name or choose Back, then choose Play again
 to start in the hall with the lamp unlit.
 
-Move with the touch stick, A and D, the gamepad stick or D-pad, or hold the mouse where you want
-to walk. Tap **Use**, press E or gamepad A, or right-click to interact. Pause offers Save and Load.
+Move with the touch stick, A and D, or the gamepad stick or D-pad.
+Tap **Use**, press E or gamepad A, or right-click to interact. Pause offers Save and Load.
 
 ## How it was made
 
